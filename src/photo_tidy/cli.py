@@ -10,7 +10,12 @@ from .config import KEEP_RULES, load_config
 
 
 def _date(s):
-    return dt.datetime.fromisoformat(s) if s else None
+    if not s:
+        return None
+    try:
+        return dt.datetime.fromisoformat(s)
+    except ValueError:
+        sys.exit(f"Not a date: {s!r}. Use YYYY-MM-DD, e.g. 2026-12-01.")
 
 
 def _cfg(args):
@@ -69,7 +74,16 @@ def cmd_predict(args):
     from .report import write_html
 
     cfg = _cfg(args)
-    df, n_missing = predict(cfg, _date(args.since), _date(args.until), args.threshold)
+    marker = cfg.work_dir / "last_predict_until.txt"
+    since = _date(args.since)
+    if since is None:
+        if not marker.exists():
+            sys.exit("First run: pass --since YYYY-MM-DD.")
+        since = _date(marker.read_text().strip())
+        print(f"Continuing from where the last predict ended: {since:%Y-%m-%d}")
+    until = _date(args.until)
+    df, n_missing = predict(cfg, since, until, args.threshold)
+    marker.write_text((until or dt.datetime.now()).strftime("%Y-%m-%dT%H:%M:%S"))
     if df.empty:
         sys.exit("No photos in that date range.")
     df[["uuid", "date", "filename", "prob", "bucket", "why", "img"]].to_csv(
@@ -152,7 +166,7 @@ def build_parser():
     t.set_defaults(fn=cmd_train)
 
     p = sp.add_parser("predict", parents=[common], help="dry run: score a date range, write report")
-    p.add_argument("--since", required=True, help="YYYY-MM-DD")
+    p.add_argument("--since", help="YYYY-MM-DD (default: where the last predict ended)")
     p.add_argument("--until", help="YYYY-MM-DD (exclusive)")
     p.add_argument("--threshold", type=float, help="override the auto-delete threshold (0–1)")
     p.add_argument("--disable-rule", action="append", choices=list(KEEP_RULES))
