@@ -11,14 +11,14 @@ photo-tidy 会看你已经放进“待删除”相册的照片，学习你自己
 ## 快速开始
 
 ```bash
-git clone https://github.com/WuXiang31/photo-tidy.git
-cd photo-tidy
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[mac]"          # 第一次运行还会下载 CLIP 模型（约 600MB）
+python3 -m venv ~/.photo-tidy-venv && source ~/.photo-tidy-venv/bin/activate
+pip install "photo-tidy[mac]"    # 第一次运行还会下载 CLIP 模型（约 600MB）
 ```
 
+（从源码安装：`git clone https://github.com/WuXiang31/photo-tidy.git && cd photo-tidy && pip install -e ".[mac]"`）
+
 1. 给你用的终端 App 打开 **完全磁盘访问权限**（系统设置 → 隐私与安全性），然后重启终端。
-2. 把 [`examples/config.toml`](examples/config.toml) 复制到 `~/.photo-tidy/config.toml`，改成你自己的相册名，例如：
+2. 把 [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) 复制到 `~/.photo-tidy/config.toml`，改成你自己的相册名，例如：
    ```toml
    delete_album = "待删除照片 2"
    delete_prefix = "待删除照片"

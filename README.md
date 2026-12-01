@@ -2,7 +2,7 @@
 
 **Teach your Mac which photos you consider junk — then let it sort the rest of your library for you.**
 
-[中文说明](README.zh-CN.md)
+[中文说明](https://github.com/WuXiang31/photo-tidy/blob/main/README.zh-CN.md)
 
 photo-tidy looks at the photos you've already put into a "to delete" album in Apple Photos, learns *your* idea of junk — blurry shots, black frames, pocket/floor/finger-on-lens accidents, burst duplicates, throwaway screenshots — and then queues up new photos for you to check.
 
@@ -13,11 +13,11 @@ photo-tidy looks at the photos you've already put into a "to delete" album in Ap
 ## Quick start
 
 ```bash
-git clone https://github.com/WuXiang31/photo-tidy.git
-cd photo-tidy
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[mac]"          # first run also downloads the CLIP model (~600 MB)
+python3 -m venv ~/.photo-tidy-venv && source ~/.photo-tidy-venv/bin/activate
+pip install "photo-tidy[mac]"    # first run also downloads the CLIP model (~600 MB)
 ```
+
+(From source: `git clone https://github.com/WuXiang31/photo-tidy.git && cd photo-tidy && pip install -e ".[mac]"`.)
 
 1. Give your terminal app **Full Disk Access** (System Settings → Privacy & Security), then restart it.
 2. In Photos, make an album called **To Delete** and drag in a few hundred photos you don't want from a period you've gone through carefully. That's what photo-tidy learns from.
@@ -35,7 +35,7 @@ photo-tidy run
 
 It removes the finished review album (photos stay in your library), learns from what you chose, and queues up the photos taken since last time. Delete the contents of **To Delete** whenever you like.
 
-Using other album names (e.g. 待删除照片 2 / 待确认)? Copy [`examples/config.toml`](examples/config.toml) to `~/.photo-tidy/config.toml` and edit it.
+Using other album names (e.g. 待删除照片 2 / 待确认)? Copy [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) to `~/.photo-tidy/config.toml` and edit it.
 
 ## How it works
 
@@ -94,8 +94,8 @@ Useful options: `train --precision 0.95` (more conservative), `--disable-rule sa
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Tests run on any OS with a synthetic library: `pip install -e ".[test]" && pytest`.
+See [CONTRIBUTING.md](https://github.com/WuXiang31/photo-tidy/blob/main/CONTRIBUTING.md). Tests run on any OS with a synthetic library: `pip install -e ".[test]" && pytest`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/WuXiang31/photo-tidy/blob/main/LICENSE)

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,13 +8,21 @@ version = "0.2.0"
 description = "Learns which photos you consider junk from albums you've already sorted, then sorts new photos in Apple Photos for you. Never deletes anything."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "Wu Xiang" }]
 keywords = ["photos", "apple-photos", "macos", "clip", "duplicate-detection", "blur-detection"]
 classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: MacOS :: MacOS X",
   "Programming Language :: Python :: 3",
-  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Multimedia :: Graphics",
+  "Topic :: Scientific/Engineering :: Image Recognition",
 ]
 dependencies = [
   "numpy",
@@ -26,6 +34,11 @@ dependencies = [
   "opencv-python-headless",
   "imagehash",
 ]
+
+[project.urls]
+Homepage = "https://github.com/WuXiang31/photo-tidy"
+Issues = "https://github.com/WuXiang31/photo-tidy/issues"
+Changelog = "https://github.com/WuXiang31/photo-tidy/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Everything needed to run against a real Photos library on a Mac.
