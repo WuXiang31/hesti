@@ -9,8 +9,18 @@ final class AppModel {
         case needsAccess
         case denied
         case idle
-        case scanning(done: Int, total: Int)
+        case scanning(done: Int, total: Int)   // only shown before there is anything to review
         case ready
+    }
+
+    struct ScanProgress: Equatable {
+        var done: Int
+        var total: Int
+    }
+
+    private struct UndoStep {
+        var changes: [(id: String, previous: Decision?)]
+        var position: Int
     }
 
     // Album names shared with the photo-tidy command-line tool.
@@ -18,22 +28,60 @@ final class AppModel {
     let reviewAlbum = "To Review"
 
     var phase: Phase = .needsAccess
+    /// Non-nil while a scan is running in the background.
+    var scanProgress: ScanProgress?
     var candidates: [Candidate] = []
     var position = 0
     var decisions: [String: Decision] = [:]
     var message: String?
     var markedBytes: Int64?
     var busy = false
+    private var undoStack: [UndoStep] = []
 
     @ObservationIgnored private var features: [String: PhotoFeatures] = [:]
     @ObservationIgnored private var assetsByID: [String: PHAsset] = [:]
-    private var undoStack: [(id: String, previous: Decision?, position: Int)] = []
+    @ObservationIgnored private var allAssets: [PHAsset] = []
+    @ObservationIgnored private var scanning = false
     @ObservationIgnored private let store = Store()
-    @ObservationIgnored private let rules = Rules()
+    @ObservationIgnored private var imported: [String: PhotoFeatures] = [:]
+
+    /// The learned model, once there's enough to learn from.
+    var junkModel: JunkModel?
+    var training = false
+    /// Non-nil while importing past deletions.
+    var importProgress: ScanProgress?
+    var importedCount: Int { imported.count }
+
+    var preferences = Preferences() {
+        didSet {
+            guard preferences != oldValue else { return }
+            store.save(preferences, as: "preferences.json")
+            rebuildSuggestions()
+        }
+    }
+
+    private var rules: Rules {
+        var rules = Rules()
+        rules.keep.favorites = preferences.keepFavorites
+        rules.keep.edited = preferences.keepEdited
+        rules.keep.inOtherAlbum = preferences.keepInOtherAlbum
+        rules.keep.savedImages = preferences.keepSavedImages
+        return rules
+    }
 
     init() {
         features = store.load("features.json", as: [String: PhotoFeatures].self) ?? [:]
         decisions = store.load("decisions.json", as: [String: Decision].self) ?? [:]
+        imported = store.load("imported.json", as: [String: PhotoFeatures].self) ?? [:]
+        junkModel = store.load("model.json", as: JunkModel.self)
+        if imported.values.contains(where: { !$0.isCurrent }) || (junkModel?.featureVersion ?? 0) < PhotoFeatures.currentVersion {
+            // Measured the old way: they'd no longer match photos measured from the library.
+            imported = imported.filter { $0.value.isCurrent }
+            store.save(imported, as: "imported.json")
+            junkModel = nil
+            store.remove("model.json")
+        }
+        preferences = store.load("preferences.json", as: Preferences.self) ?? Preferences()
         refreshAuthorization()
     }
 
@@ -54,16 +102,37 @@ final class AppModel {
 
     // MARK: - Scanning
 
-    /// Measures every photo not measured yet (from small previews), then rebuilds suggestions.
+    /// Measures every photo not measured yet (from small previews). You can start reviewing
+    /// as soon as the first few hundred are done; suggestions refresh as the scan goes on.
     func scan() async {
+        guard !scanning else { return }
+        scanning = true
+        defer { scanning = false }
+
         let assets = PhotoLibrary.fetchPhotos()
+        allAssets = assets
         assetsByID = Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { a, _ in a })
-        let todo = assets.filter { features[$0.localIdentifier] == nil }
-        phase = .scanning(done: 0, total: todo.count)
+        let todo = assets.filter { !(features[$0.localIdentifier]?.isCurrent ?? false) }
+
+        if todo.isEmpty {
+            rebuildSuggestions()
+            phase = .ready
+            if junkModel == nil { await train() }
+            return
+        }
+        // With a usable cache, show the review screen right away and scan in the background.
+        if features.count > 200 {
+            rebuildSuggestions()
+            phase = .ready
+        } else {
+            phase = .scanning(done: 0, total: todo.count)
+        }
+        scanProgress = ScanProgress(done: 0, total: todo.count)
 
         var done = 0
         var next = 0
-        let parallel = 4
+        // Leave a couple of cores free so the app (and your Mac) stay responsive while scanning.
+        let parallel = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
         await withTaskGroup(of: (String, PhotoFeatures?).self) { group in
             while next < min(parallel, todo.count) {
                 let asset = todo[next]
@@ -74,9 +143,14 @@ final class AppModel {
                 if let measured = result.1 { features[result.0] = measured }
                 done += 1
                 if done % 20 == 0 || done == todo.count {
-                    phase = .scanning(done: done, total: todo.count)
+                    scanProgress = ScanProgress(done: done, total: todo.count)
+                    if case .scanning = phase { phase = .scanning(done: done, total: todo.count) }
                 }
-                if done % 500 == 0 { saveFeatures() }
+                if done % 500 == 0 {
+                    saveFeatures()
+                    rebuildSuggestions()
+                    phase = .ready
+                }
                 if next < todo.count {
                     let asset = todo[next]
                     next += 1
@@ -85,27 +159,71 @@ final class AppModel {
             }
         }
         saveFeatures()
-        rebuildSuggestions(assets)
+        rebuildSuggestions()
+        scanProgress = nil
         phase = .ready
+        await train()
     }
+
+    /// Heavy, blocking work (pixels + Vision) runs on its own queue so it never ties up Swift's
+    /// shared task threads — otherwise the previews in the UI wait until the scan is finished.
+    nonisolated private static let analysisQueue =
+        DispatchQueue(label: "PhotoTidy.analysis", qos: .utility, attributes: .concurrent)
 
     nonisolated static func measure(_ asset: PHAsset) async -> PhotoFeatures? {
         guard let image = await PhotoLibrary.cgImage(for: asset, side: 512) else { return nil }
-        return ImageAnalyzer.analyze(image)
+        return await withCheckedContinuation { continuation in
+            analysisQueue.async {
+                continuation.resume(returning: ImageAnalyzer.analyze(image))
+            }
+        }
     }
 
     func rescan() {
-        phase = .idle   // ContentView starts a scan when idle
+        guard !scanning else { return }
+        Task { await scan() }
     }
 
-    private func rebuildSuggestions(_ assets: [PHAsset]) {
+    /// Recomputes suggestions, keeping the photo you're looking at in front.
+    /// Rules find black frames, blur and similar shots; once trained, the learned model adds
+    /// photos that look like ones you deleted, drops weak rule picks, and sorts by likelihood.
+    private func rebuildSuggestions() {
+        let currentID = current?.id
+        let rules = self.rules
         let protectedIDs = PhotoLibrary.idsInUserAlbums(excluding: [deleteAlbum, reviewAlbum])
-        let reasons = rules.suggestions(for: assets, features: features, protectedIDs: protectedIDs)
-        candidates = assets.compactMap { asset in
+        let result = rules.suggestions(for: allAssets, features: features, protectedIDs: protectedIDs)
+        let model = junkModel
+        let threshold = model?.threshold(recall: preferences.targetRecall) ?? 2
+
+        var fresh: [Candidate] = []
+        for asset in allAssets {
             let id = asset.localIdentifier
-            guard let why = reasons[id], decisions[id] == nil else { return nil }
-            return Candidate(id: id, asset: asset, reasons: why)
+            guard decisions[id] == nil, let f = features[id] else { continue }
+            var why = result.reasons[id] ?? []
+            var probability: Float?
+            if let model, let x = Learner.vector(f) {
+                let p = model.probability(x)
+                probability = p
+                // With a model, keep only the rule picks it doesn't think are fine.
+                why.removeAll { ($0 == "Blurry" || $0 == "Looks accidental") && p < threshold * 0.5 }
+                if p >= threshold {
+                    let alreadyChecked = result.reasons[id] != nil
+                    if alreadyChecked || !rules.isProtected(asset, protectedIDs: protectedIDs) {
+                        why.append("Like photos you deleted · \(Int((p * 100).rounded()))%")
+                    }
+                }
+            }
+            guard !why.isEmpty else { continue }
+            fresh.append(Candidate(id: id, asset: asset, reasons: why,
+                                   group: result.groups[id], probability: probability))
         }
+        if model != nil {
+            fresh.sort { ($0.probability ?? 0) > ($1.probability ?? 0) }
+        }
+        if let currentID, let index = fresh.firstIndex(where: { $0.id == currentID }) {
+            fresh.insert(fresh.remove(at: index), at: 0)
+        }
+        candidates = fresh
         position = 0
         undoStack = []
         refreshMarkedBytes()
@@ -121,24 +239,51 @@ final class AppModel {
         position < candidates.count ? candidates[position] : nil
     }
 
+    var remaining: Int {
+        candidates[min(position, candidates.count)...].filter { decisions[$0.id] == nil }.count
+    }
+
     func decide(_ decision: Decision) {
         guard let candidate = current else { return }
-        undoStack.append((candidate.id, decisions[candidate.id], position))
-        decisions[candidate.id] = decision
-        position += 1
+        apply([(candidate.id, decision)])
+    }
+
+    /// For a group of similar shots: keep the chosen ones, mark the rest for deletion.
+    func decideGroup(_ ids: [String], keep: Set<String>) {
+        apply(ids.map { ($0, keep.contains($0) ? Decision.keep : .delete) })
+    }
+
+    private func apply(_ changes: [(String, Decision)]) {
+        undoStack.append(UndoStep(changes: changes.map { (id: $0.0, previous: decisions[$0.0]) }, position: position))
+        for (id, decision) in changes { decisions[id] = decision }
+        advance()
         store.save(decisions, as: "decisions.json")
-        if decision == .delete { refreshMarkedBytes() }
+        refreshMarkedBytes()
+    }
+
+    /// Moves to the next photo that hasn't been decided yet.
+    private func advance() {
+        while position < candidates.count, decisions[candidates[position].id] != nil {
+            position += 1
+        }
     }
 
     func undo() {
-        guard let last = undoStack.popLast() else { return }
-        decisions[last.id] = last.previous
-        position = last.position
+        guard let step = undoStack.popLast() else { return }
+        for change in step.changes { decisions[change.id] = change.previous }
+        position = step.position
         store.save(decisions, as: "decisions.json")
         refreshMarkedBytes()
     }
 
     var canUndo: Bool { !undoStack.isEmpty }
+
+    /// Direct change from the grid view (nil = undecided).
+    func setDecision(_ id: String, _ decision: Decision?) {
+        decisions[id] = decision
+        store.save(decisions, as: "decisions.json")
+        refreshMarkedBytes()
+    }
 
     // MARK: - Marked for deletion
 
@@ -175,15 +320,21 @@ final class AppModel {
         do {
             try await PhotoLibrary.delete(assets)
             rememberDeleted(ids)
+            let gone = Set(ids)
             for id in ids {
                 decisions[id] = nil
                 assetsByID[id] = nil
             }
+            allAssets.removeAll { gone.contains($0.localIdentifier) }
             store.save(decisions, as: "decisions.json")
-            candidates.removeAll { ids.contains($0.id) }
-            position = min(position, candidates.count)
+            let currentID = current?.id
+            candidates.removeAll { gone.contains($0.id) }
+            position = currentID.flatMap { id in candidates.firstIndex { $0.id == id } } ?? min(position, candidates.count)
+            advance()
+            undoStack = []
             message = "Moved \(ids.count) photos to Recently Deleted. You can restore them there for 30 days."
             refreshMarkedBytes()
+            Task { await train() }
         } catch {
             message = "Nothing was deleted. (\(error.localizedDescription))"
         }
@@ -204,7 +355,7 @@ final class AppModel {
         }
     }
 
-    /// Deleted photos are remembered so the learning step (stage 2) can use them.
+    /// Deleted photos are remembered (with their features) so the learning step can use them.
     private func rememberDeleted(_ ids: [String]) {
         var junk = Set(store.load("junk.json", as: [String].self) ?? [])
         junk.formUnion(ids)
@@ -214,8 +365,106 @@ final class AppModel {
     var cacheSize: Int64 { store.sizeOnDisk() }
 
     func clearCache() {
+        guard !scanning else { return }
         features = [:]
         store.remove("features.json")
         rescan()
+    }
+
+    // MARK: - Learning
+
+    /// Trains the model from: photos you deleted or marked (junk), photos you chose to keep,
+    /// everything else in your library (counted as a weak "keep"), and imported past deletions.
+    func train(explain: Bool = false) async {
+        guard !training else { return }
+        training = true
+        defer { training = false }
+
+        let junk = Set(store.load("junk.json", as: [String].self) ?? [])
+        let pending = Set(candidates.filter { decisions[$0.id] == nil }.map(\.id))
+        var examples: [Learner.Example] = []
+        for (id, f) in features where f.isCurrent {
+            guard let x = Learner.vector(f) else { continue }
+            if decisions[id] == .delete || junk.contains(id) {
+                examples.append(.init(id: id, x: x, label: 1, weight: 1))
+            } else if decisions[id] == .keep {
+                examples.append(.init(id: id, x: x, label: 0, weight: 1))
+            } else if assetsByID[id] != nil, !pending.contains(id) {
+                examples.append(.init(id: id, x: x, label: 0, weight: 0.3))
+            }
+        }
+        for (id, f) in imported {
+            if let x = Learner.vector(f) {
+                examples.append(.init(id: "imported:" + id, x: x, label: 1, weight: 1))
+            }
+        }
+        let importedCount = imported.count
+        let model: JunkModel? = await withCheckedContinuation { continuation in
+            AppModel.analysisQueue.async {
+                continuation.resume(returning: Learner.train(examples, imported: importedCount))
+            }
+        }
+        if let model {
+            junkModel = model
+            store.save(model, as: "model.json")
+            if explain {
+                message = "Trained on \(model.positives) photos you didn't want and \(model.negatives) you kept. Accuracy: \(Int((model.averagePrecision * 100).rounded()))%"
+                    + (model.measuredInApp ? "." : " — measured mostly on imported photos, so it may be optimistic. Review some suggestions to get a fair number.")
+            }
+        } else if explain {
+            let junkCount = examples.filter { $0.label > 0.5 }.count
+            message = "Not enough to learn from yet: \(junkCount) photos you didn't want (it needs at least 20, ideally a few hundred). Import your past deletions, or review and delete more photos first."
+        }
+        rebuildSuggestions()
+    }
+
+    /// Imports the previews made by `photo-tidy export-deleted` (photos in Recently Deleted,
+    /// which the app itself can't see) and learns from them as junk.
+    func importPastDeletions(from folder: URL) async {
+        let accessing = folder.startAccessingSecurityScopedResource()
+        defer { if accessing { folder.stopAccessingSecurityScopedResource() } }
+        let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+            .filter { ["jpg", "jpeg"].contains($0.pathExtension.lowercased()) }
+        guard !files.isEmpty else {
+            message = "No exported photos in that folder. Run `photo-tidy export-deleted` in Terminal first."
+            return
+        }
+        let todo = files.filter { imported[$0.deletingPathExtension().lastPathComponent] == nil }
+        importProgress = ScanProgress(done: 0, total: todo.count)
+
+        var done = 0
+        var next = 0
+        let parallel = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
+        await withTaskGroup(of: (String, PhotoFeatures?).self) { group in
+            while next < min(parallel, todo.count) {
+                let url = todo[next]
+                next += 1
+                group.addTask { (url.deletingPathExtension().lastPathComponent, await AppModel.measureFile(url)) }
+            }
+            while let result = await group.next() {
+                if let measured = result.1 { imported[result.0] = measured }
+                done += 1
+                if done % 20 == 0 || done == todo.count {
+                    importProgress = ScanProgress(done: done, total: todo.count)
+                }
+                if next < todo.count {
+                    let url = todo[next]
+                    next += 1
+                    group.addTask { (url.deletingPathExtension().lastPathComponent, await AppModel.measureFile(url)) }
+                }
+            }
+        }
+        store.save(imported, as: "imported.json")
+        importProgress = nil
+        message = "Imported \(imported.count) past deletions. Photo Tidy is learning from them now — you can delete that folder."
+        await train()
+    }
+
+    nonisolated static func measureFile(_ url: URL) async -> PhotoFeatures? {
+        await withCheckedContinuation { continuation in
+            analysisQueue.async {
+                continuation.resume(returning: ImageAnalyzer.loadImage(at: url).map { ImageAnalyzer.analyze($0) })
+            }
+        }
     }
 }

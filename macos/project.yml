@@ -30,7 +30,17 @@ targets:
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.personal-information.photos-library: true
+        com.apple.security.files.user-selected.read-only: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.phototidy
         PRODUCT_NAME: Photo Tidy
+schemes:
+  PhotoTidy:
+    build:
+      targets:
+        PhotoTidy: all
+    run:
+      config: Release
+    archive:
+      config: Release

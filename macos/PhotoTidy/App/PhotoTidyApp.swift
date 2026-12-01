@@ -21,5 +21,10 @@ struct PhotoTidyApp: App {
                     .keyboardShortcut("r")
             }
         }
+
+        Settings {
+            SettingsView()
+                .environment(model)
+        }
     }
 }

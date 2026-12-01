@@ -213,3 +213,14 @@ def test_apply_refuses_stale_or_repeated(env, monkeypatch):
 def test_bad_date_is_friendly():
     with pytest.raises(SystemExit, match="YYYY-MM-DD"):
         cli._date("上次整理到的日期")
+
+
+def test_export_deleted(env, tmp_path):
+    recs, truth, work = env
+    for r in recs[:5]:
+        r["trashed"] = True
+    out = tmp_path / "exported"
+    cli.main(["export-deleted", *_common(work), str(out)])
+    import json
+    m = json.loads((out / "manifest.json").read_text())
+    assert len(m["photos"]) == 5 and len(list(out.glob("*.jpg"))) == 5

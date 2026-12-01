@@ -209,6 +209,77 @@ def cmd_extract(args):
     print("Done.")
 
 
+def _export_preview(path):
+    """Upright, sRGB, at most 640 px."""
+    import io
+
+    from PIL import Image, ImageCms, ImageOps
+    try:
+        import pillow_heif
+        pillow_heif.register_heif_opener()
+    except Exception:
+        pass
+    im = Image.open(path)
+    im = ImageOps.exif_transpose(im)
+    icc = im.info.get("icc_profile")
+    im = im.convert("RGB")
+    if icc:
+        try:
+            src = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+            im = ImageCms.profileToProfile(im, src, ImageCms.createProfile("sRGB"),
+                                           renderingIntent=ImageCms.Intent.PERCEPTUAL)
+        except Exception:
+            pass
+    im.thumbnail((640, 640), Image.LANCZOS)
+    return im
+
+
+def cmd_export_deleted(args):
+    """Export small previews of photos in Recently Deleted, so the Photo Tidy Mac app (which
+    can't see Recently Deleted) can learn from them."""
+    import json
+    from pathlib import Path
+
+    from .features import load_image
+    from .library import load_library
+
+    cfg = _cfg(args)
+    out = Path(args.folder).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    print("Reading Photos library (including Recently Deleted)…")
+    trashed = [r for r in load_library(cfg, include_trash=True) if r.get("trashed")]
+    if not trashed:
+        sys.exit("Recently Deleted is empty — nothing to export.")
+    # Format 2: 640 px, converted to sRGB, quality 90 — the app resizes and compresses it the
+    # same way it does library photos, so the two sources can't be told apart.
+    manifest_path = out / "manifest.json"
+    try:
+        fresh = json.loads(manifest_path.read_text()).get("format") == 2
+    except Exception:
+        fresh = False
+    manifest, skipped = [], 0
+    for i, r in enumerate(trashed, 1):
+        target = out / f"{r['uuid']}.jpg"
+        if not (fresh and target.exists()):
+            try:
+                im = _export_preview(r["img"]) if r["img"] else None
+            except Exception:
+                im = None
+            if im is None:
+                skipped += 1
+                continue
+            im.save(target, "JPEG", quality=90)
+        manifest.append({"uuid": r["uuid"], "date": r["date"].isoformat(), "filename": r["filename"]})
+        if i % 500 == 0:
+            print(f"  {i}/{len(trashed)}")
+    (out / "manifest.json").write_text(json.dumps({"kind": "photo-tidy deleted photos", "format": 2, "photos": manifest}))
+    size = sum(f.stat().st_size for f in out.glob("*.jpg"))
+    print(f"Exported {len(manifest)} previews ({size / 1e6:.0f} MB) to {out}"
+          + (f"; {skipped} had no local preview and were skipped" if skipped else ""))
+    print("In Photo Tidy for Mac: Learning → Import Past Deletions…, pick this folder. "
+          "Delete the folder afterwards.")
+
+
 def build_parser():
     ap = argparse.ArgumentParser(
         prog="photo-tidy",
@@ -260,6 +331,12 @@ def build_parser():
     s.add_argument("--top", type=int, default=120, help="how many (default 120)")
     s.add_argument("--yes", action="store_true")
     s.set_defaults(fn=cmd_suspects)
+
+    x = sp.add_parser("export-deleted", parents=[common],
+                      help="export previews of Recently Deleted photos for the Mac app to learn from")
+    x.add_argument("folder", nargs="?", default="~/photo-tidy-deleted",
+                   help="where to put them (default ~/photo-tidy-deleted)")
+    x.set_defaults(fn=cmd_export_deleted)
 
     e = sp.add_parser("extract", parents=[common], help="pre-compute image features for a range")
     e.add_argument("--since")

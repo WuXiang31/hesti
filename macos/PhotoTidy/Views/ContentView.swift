@@ -80,8 +80,8 @@ struct ScanningView: View {
                 .frame(width: 360)
             Text("Looking at your photos… \(done) of \(total)")
                 .font(.headline)
-            Text("Only small previews are used, so nothing extra is downloaded or stored.\nThe first scan takes a while; later scans only look at new photos.")
-                .font(.callout)
+            Text("Only small previews are used, so nothing extra is downloaded or stored.\nYou can start reviewing after the first few hundred photos.")
+                .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -101,10 +101,12 @@ struct MainView: View {
                     HStack {
                         Text("To Review")
                         Spacer()
-                        Text("\(max(0, model.candidates.count - model.position))").foregroundStyle(.secondary)
+                        Text("\(model.remaining)").foregroundStyle(.secondary)
                     }
                 } icon: { Image(systemName: "rectangle.stack") }
                 .tag(SidebarItem.review)
+                Label("Grid", systemImage: "square.grid.3x3")
+                    .tag(SidebarItem.grid)
                 Label {
                     HStack {
                         Text("Marked to Delete")
@@ -113,12 +115,48 @@ struct MainView: View {
                     }
                 } icon: { Image(systemName: "trash") }
                 .tag(SidebarItem.marked)
+                Label {
+                    HStack {
+                        Text("Learning")
+                        Spacer()
+                        if model.training {
+                            ProgressView().controlSize(.small)
+                        } else if let ap = model.junkModel?.averagePrecision {
+                            Text("\(Int((ap * 100).rounded()))%").foregroundStyle(.secondary)
+                        }
+                    }
+                } icon: { Image(systemName: "brain") }
+                .tag(SidebarItem.learning)
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 220)
+            .safeAreaInset(edge: .bottom) {
+                if let progress = model.importProgress {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
+                        Text("Importing \(progress.done) of \(progress.total)…")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(12)
+                } else if let progress = model.scanProgress {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
+                        Text("Scanning \(progress.done) of \(progress.total)…")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                        Text("You can start reviewing now.")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .padding(12)
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 210, ideal: 230)
         } detail: {
             switch selection ?? .review {
             case .review: ReviewView()
+            case .grid: GridReviewView()
             case .marked: MarkedView()
+            case .learning: LearningView()
             }
         }
         .toolbar {

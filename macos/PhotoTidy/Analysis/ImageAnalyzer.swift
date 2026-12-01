@@ -1,15 +1,19 @@
+import Accelerate
 import CoreGraphics
 import Foundation
+import ImageIO
 import Vision
 
 /// Measures one photo from a small preview. Pure computation, safe to call off the main thread.
 enum ImageAnalyzer {
-    static func analyze(_ image: CGImage) -> PhotoFeatures {
+    static func analyze(_ input: CGImage) -> PhotoFeatures {
+        // Everything is measured on the same 512 px version, whether the picture came from
+        // Photos or from an imported folder — otherwise sizes alone could tell them apart.
+        let image = normalized(input, maxSide: 512)
         let gray = grayscale(image, maxSide: 512)
         let w = gray.width, h = gray.height
-        let whole = laplacianVariance(gray.pixels, w, h, x0: 0, y0: 0, x1: w, y1: h)
-        let center = laplacianVariance(gray.pixels, w, h, x0: w / 4, y0: h / 4, x1: 3 * w / 4, y1: 3 * h / 4)
 
+        // Brightness and dark share.
         var sum = 0
         var dark = 0
         for value in gray.pixels {
@@ -17,20 +21,79 @@ enum ImageAnalyzer {
             if value < 25 { dark += 1 }
         }
         let count = max(1, gray.pixels.count)
-        let scores = aestheticsScores(image)
+
+        // Sharpness from the Laplacian, computed once with Accelerate.
+        let laplacian = laplacianImage(gray)
+        let whole = variance(laplacian, w, h, x0: 1, y0: 1, x1: w - 1, y1: h - 1)
+        let center = variance(laplacian, w, h, x0: w / 4, y0: h / 4, x1: 3 * w / 4, y1: 3 * h / 4)
+        var peak = 0.0
+        for ty in 0..<4 {
+            for tx in 0..<4 {
+                let v = variance(laplacian, w, h,
+                                 x0: max(1, tx * w / 4), y0: max(1, ty * h / 4),
+                                 x1: min(w - 1, (tx + 1) * w / 4), y1: min(h - 1, (ty + 1) * h / 4))
+                peak = max(peak, v)
+            }
+        }
+
+        let vision = visionMeasurements(image)
 
         return PhotoFeatures(
+            version: PhotoFeatures.currentVersion,
             sharpness: Float(log1p(whole)),
             sharpnessCenter: Float(log1p(center)),
+            sharpnessPeak: Float(log1p(peak)),
             brightness: Float(sum) / Float(count) / 255,
             darkFraction: Float(dark) / Float(count),
             dhash: differenceHash(image),
-            aesthetics: scores?.overall,
-            isUtility: scores?.isUtility
+            aesthetics: vision.aesthetics,
+            isUtility: vision.isUtility,
+            embedding: vision.embedding,
+            embeddingScale: vision.embeddingScale
         )
     }
 
     // MARK: - Pixels
+
+    /// Redraws the picture into an sRGB canvas at most `maxSide` pixels long, then passes it
+    /// through JPEG (quality 80) once. Every photo — from Photos or from an imported folder —
+    /// goes through exactly these steps, so colour profiles, resizing and compression can't
+    /// tell the two sources apart.
+    static func normalized(_ image: CGImage, maxSide: Int) -> CGImage {
+        let longest = max(image.width, image.height)
+        let scale = longest > maxSide ? Double(maxSide) / Double(longest) : 1
+        let width = max(1, Int((Double(image.width) * scale).rounded()))
+        let height = max(1, Int((Double(image.height) * scale).rounded()))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+        else { return image }
+        context.interpolationQuality = .high
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let drawn = context.makeImage() else { return image }
+        return jpegRoundTrip(drawn) ?? drawn
+    }
+
+    static func jpegRoundTrip(_ image: CGImage) -> CGImage? {
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data as CFMutableData, "public.jpeg" as CFString, 1, nil)
+        else { return nil }
+        CGImageDestinationAddImage(destination, image,
+                                   [kCGImageDestinationLossyCompressionQuality as String: 0.8] as CFDictionary)
+        guard CGImageDestinationFinalize(destination),
+              let source = CGImageSourceCreateWithData(data as CFData, nil)
+        else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    }
+
+    /// Loads an image file (used when importing previews exported by the command-line tool).
+    static func loadImage(at url: URL) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    }
 
     struct GrayImage {
         let pixels: [UInt8]
@@ -60,26 +123,54 @@ enum ImageAnalyzer {
         return GrayImage(pixels: pixels, width: width, height: height)
     }
 
-    /// Variance of the 4-neighbour Laplacian inside a rectangle — the classic blur measure.
-    static func laplacianVariance(_ p: [UInt8], _ w: Int, _ h: Int,
-                                  x0: Int, y0: Int, x1: Int, y1: Int) -> Double {
-        guard w >= 3, h >= 3 else { return 0 }
-        var sum = 0.0
-        var sumSquares = 0.0
-        var n = 0.0
-        for y in stride(from: max(1, y0), to: min(h - 1, y1), by: 1) {
-            let row = y * w
-            for x in stride(from: max(1, x0), to: min(w - 1, x1), by: 1) {
-                let i = row + x
-                let v = Double(p[i - 1]) + Double(p[i + 1]) + Double(p[i - w]) + Double(p[i + w]) - 4 * Double(p[i])
-                sum += v
-                sumSquares += v * v
-                n += 1
+    /// 4-neighbour Laplacian of the image (border pixels are 0).
+    static func laplacianImage(_ gray: GrayImage) -> [Float] {
+        let n = gray.pixels.count
+        var input = [Float](repeating: 0, count: n)
+        var output = [Float](repeating: 0, count: n)
+        guard gray.width >= 3, gray.height >= 3 else { return output }
+        gray.pixels.withUnsafeBufferPointer { src in
+            input.withUnsafeMutableBufferPointer { dst in
+                vDSP_vfltu8(src.baseAddress!, 1, dst.baseAddress!, 1, vDSP_Length(n))
             }
         }
-        guard n > 0 else { return 0 }
-        let mean = sum / n
-        return max(0, sumSquares / n - mean * mean)
+        let kernel: [Float] = [0, 1, 0,
+                               1, -4, 1,
+                               0, 1, 0]
+        input.withUnsafeBufferPointer { a in
+            kernel.withUnsafeBufferPointer { k in
+                output.withUnsafeMutableBufferPointer { c in
+                    vDSP_imgfir(a.baseAddress!, vDSP_Length(gray.height), vDSP_Length(gray.width),
+                                k.baseAddress!, c.baseAddress!, 3, 3)
+                }
+            }
+        }
+        return output
+    }
+
+    /// Variance of `values` inside a rectangle, using Accelerate row by row.
+    static func variance(_ values: [Float], _ w: Int, _ h: Int,
+                         x0: Int, y0: Int, x1: Int, y1: Int) -> Double {
+        let left = max(0, x0), right = min(w, x1)
+        let top = max(0, y0), bottom = min(h, y1)
+        guard right > left, bottom > top else { return 0 }
+        let length = right - left
+        var sum: Float = 0
+        var sumSquares: Float = 0
+        values.withUnsafeBufferPointer { p in
+            for y in top..<bottom {
+                let start = p.baseAddress! + y * w + left
+                var s: Float = 0
+                var sq: Float = 0
+                vDSP_sve(start, 1, &s, vDSP_Length(length))
+                vDSP_svesq(start, 1, &sq, vDSP_Length(length))
+                sum += s
+                sumSquares += sq
+            }
+        }
+        let n = Double(length * (bottom - top))
+        let mean = Double(sum) / n
+        return max(0, Double(sumSquares) / n - mean * mean)
     }
 
     /// 64-bit dHash: shrink to 9×8 gray, compare each pixel with its right neighbour.
@@ -90,7 +181,7 @@ enum ImageAnalyzer {
         for y in 0..<8 {
             for x in 0..<8 {
                 if small.pixels[y * 9 + x] > small.pixels[y * 9 + x + 1] {
-                    hash |= (1 << bit)
+                    hash |= (UInt64(1) << bit)
                 }
                 bit += 1
             }
@@ -104,16 +195,65 @@ enum ImageAnalyzer {
 
     // MARK: - Apple Vision
 
-    /// Apple's on-device aesthetics model: overall score (-1…1) and whether it's a "utility" shot.
-    static func aestheticsScores(_ image: CGImage) -> (overall: Float, isUtility: Bool)? {
-        let request = VNCalculateImageAestheticsScoresRequest()
+    struct VisionMeasurements {
+        var aesthetics: Float?
+        var isUtility: Bool?
+        var embedding: Data?
+        var embeddingScale: Float?
+    }
+
+    /// Apple's on-device models: aesthetics score, "utility" flag and an image feature print.
+    static func visionMeasurements(_ image: CGImage) -> VisionMeasurements {
+        let aestheticsRequest = VNCalculateImageAestheticsScoresRequest()
+        let printRequest = VNGenerateImageFeaturePrintRequest()
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        var result = VisionMeasurements()
         do {
-            try handler.perform([request])
+            try handler.perform([aestheticsRequest, printRequest])
         } catch {
-            return nil
+            return result
         }
-        guard let result = request.results?.first else { return nil }
-        return (result.overallScore, result.isUtility)
+        if let scores = aestheticsRequest.results?.first {
+            result.aesthetics = scores.overallScore
+            result.isUtility = scores.isUtility
+        }
+        if let print = printRequest.results?.first, print.elementType == .float {
+            let floats: [Float] = print.data.withUnsafeBytes { raw in
+                Array(raw.bindMemory(to: Float.self).prefix(print.elementCount))
+            }
+            let (bytes, scale) = compress(floats)
+            result.embedding = bytes
+            result.embeddingScale = scale
+        }
+        return result
+    }
+
+    static let embeddingSize = 128
+
+    /// Random projection to 128 numbers (same matrix every time), unit length, 1 byte each.
+    static func compress(_ input: [Float]) -> (Data, Float) {
+        let n = input.count
+        var projected = [Float](repeating: 0, count: embeddingSize)
+        for i in 0..<embeddingSize {
+            var acc: Float = 0
+            for j in 0..<n {
+                acc += input[j] * projectionWeight(i * n + j)
+            }
+            projected[i] = acc
+        }
+        let norm = sqrt(projected.reduce(0) { $0 + $1 * $1 })
+        if norm > 0 { projected = projected.map { $0 / norm } }
+        let scale = max(projected.map { abs($0) }.max() ?? 1, 1e-6)
+        let bytes = projected.map { UInt8(bitPattern: Int8(clamping: Int(($0 / scale * 127).rounded()))) }
+        return (Data(bytes), scale)
+    }
+
+    /// Deterministic pseudo-random weight in [-1, 1) (splitmix64 of the index).
+    static func projectionWeight(_ index: Int) -> Float {
+        var z = UInt64(truncatingIfNeeded: index) &+ 0x9E3779B97F4A7C15
+        z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+        z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+        z = z ^ (z >> 31)
+        return Float(z >> 40) / Float(1 << 23) - 1
     }
 }
