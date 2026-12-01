@@ -230,6 +230,10 @@ def predict(cfg: Config, since: dt.datetime, until: dt.datetime | None = None,
     if df.empty:
         return df, len(missing)
 
+    if "in_other_album" not in cfg.keep_rules:
+        # The model learned "in another album ⇒ keep" from your history. When that rule is
+        # turned off (e.g. to cull a trip album), score photos as if they weren't in one.
+        df["in_other_album"] = False
     p = score(df, E, M)
     sure = M["sure"] if sure_override is None else sure_override
     low = min(M["low"], sure)

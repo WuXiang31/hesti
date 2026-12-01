@@ -100,9 +100,15 @@ def cmd_apply(args):
     if not path.exists():
         sys.exit("Run `photo-tidy predict` first.")
     df = pd.read_csv(path)
-    todo = {cfg.delete_album: df[df.bucket == "delete"].uuid.tolist()}
-    if not args.no_review:
-        todo[cfg.review_album] = df[df.bucket == "review"].uuid.tolist()
+    if args.min_prob is not None:
+        df = df[df.prob >= args.min_prob]
+    delete = df[df.bucket == "delete"].uuid.tolist()
+    review = [] if args.no_review else df[df.bucket == "review"].uuid.tolist()
+    if args.review_only:
+        # put everything in the review album so you can pick before anything reaches delete_album
+        todo = {cfg.review_album: delete + review}
+    else:
+        todo = {cfg.delete_album: delete, cfg.review_album: review}
     for name, uu in todo.items():
         print(f"  {name}: {len(uu)} photos")
     if not args.yes and input("Add to these albums? Nothing is deleted. [y/N] ").strip().lower() != "y":
@@ -155,6 +161,9 @@ def build_parser():
     a = sp.add_parser("apply", parents=[common], help="add the last prediction to albums")
     a.add_argument("--yes", action="store_true", help="don't ask for confirmation")
     a.add_argument("--no-review", action="store_true", help="only add confident junk")
+    a.add_argument("--review-only", action="store_true",
+                   help="put confident junk in the review album too, so you pick everything yourself")
+    a.add_argument("--min-prob", type=float, help="only add photos scoring at least this (0–1)")
     a.set_defaults(fn=cmd_apply)
 
     s = sp.add_parser("suspects", parents=[common],
