@@ -37,7 +37,31 @@ def cmd_train(args):
         ("Model says junk, but you kept it (risk of false positives)", res.errors_fp.to_dict("records")),
         ("You marked it junk, but the model would keep it (missed)", res.errors_fn.to_dict("records")),
     ])
+    res.errors_fp[["uuid", "date", "filename", "prob"]].to_csv(cfg.work_dir / "suspects.csv", index=False)
     print(f"Saved to {cfg.work_dir}: model.joblib, train_report.txt, train_errors.html")
+    print(f"Tip: `photo-tidy suspects` puts the photos the model thinks you missed into "
+          f"'{cfg.review_album}' so you can check them in Photos.")
+
+
+def cmd_suspects(args):
+    import pandas as pd
+
+    from .albums import add_to_album
+
+    cfg = _cfg(args)
+    path = cfg.work_dir / "suspects.csv"
+    if not path.exists():
+        sys.exit("Run `photo-tidy train` first.")
+    df = pd.read_csv(path).nlargest(args.top, "prob")
+    print(f"Adding {len(df)} photos the model thinks are junk (but aren't in a delete album) "
+          f"to '{cfg.review_album}'. Nothing is deleted.")
+    if not args.yes and input("Continue? [y/N] ").strip().lower() != "y":
+        sys.exit("Cancelled.")
+    add_to_album(cfg.review_album, df.uuid.tolist())
+    print(f"Done. In Photos, open '{cfg.review_album}', select the real junk and drag it into "
+          f"'{cfg.delete_album}'. Then delete the '{cfg.review_album}' album (album only, not the "
+          "photos) and run `photo-tidy train` again.\n"
+          f"(Photos still sitting in '{cfg.review_album}' are left out of training.)")
 
 
 def cmd_predict(args):
@@ -132,6 +156,12 @@ def build_parser():
     a.add_argument("--yes", action="store_true", help="don't ask for confirmation")
     a.add_argument("--no-review", action="store_true", help="only add confident junk")
     a.set_defaults(fn=cmd_apply)
+
+    s = sp.add_parser("suspects", parents=[common],
+                      help="put likely-missed junk from the training period into the review album")
+    s.add_argument("--top", type=int, default=120, help="how many (default 120)")
+    s.add_argument("--yes", action="store_true")
+    s.set_defaults(fn=cmd_suspects)
 
     e = sp.add_parser("extract", parents=[common], help="pre-compute image features for a range")
     e.add_argument("--since"); e.add_argument("--until")
