@@ -1,5 +1,8 @@
 # Copy to ~/.photo-tidy/config.toml and edit.
 
+# Photos library to use. Leave out to use the system library.
+# library = "~/Pictures/Photos Library.photoslibrary"
+
 # Album that confident junk is added to.
 delete_album = "待删除照片 2"
 # Every album whose name starts with this counts as "junk" when training

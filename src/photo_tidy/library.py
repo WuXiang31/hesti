@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+from pathlib import Path
 
 from .config import Config
 
@@ -90,12 +91,39 @@ def photo_meta(p, cfg: Config) -> dict:
     }
 
 
+DEFAULT_LIBRARY = Path.home() / "Pictures" / "Photos Library.photoslibrary"
+
+FDA_HELP = (
+    "Can't read the Photos library. Usually this means your terminal app lacks Full Disk Access:\n"
+    "  System Settings → Privacy & Security → Full Disk Access → enable the terminal you use\n"
+    "  (Terminal, iTerm, Warp, PyCharm…), then quit and reopen it.\n"
+    "If your library isn't in ~/Pictures, set `library = \"/path/to/X.photoslibrary\"` in\n"
+    "~/.photo-tidy/config.toml or pass --library."
+)
+
+
+def open_photos_db(cfg: Config):
+    """Open the Photos database: configured path, else system library, else ~/Pictures default."""
+    import osxphotos
+
+    candidates = [Path(cfg.library).expanduser()] if cfg.library else [None, DEFAULT_LIBRARY]
+    last_err = None
+    for lib in candidates:
+        try:
+            if lib is None:
+                return osxphotos.PhotosDB()
+            if not lib.exists():
+                continue
+            return osxphotos.PhotosDB(dbfile=str(lib))
+        except (FileNotFoundError, PermissionError, OSError) as e:
+            last_err = e
+    raise SystemExit(f"{FDA_HELP}\n\n(details: {last_err})")
+
+
 def load_library(cfg: Config, since: dt.datetime | None = None,
                  until: dt.datetime | None = None) -> list[dict]:
     """All still photos (videos excluded) captured in [since, until), sorted by date."""
-    import osxphotos
-
-    db = osxphotos.PhotosDB()
+    db = open_photos_db(cfg)
     out = []
     for p in db.photos(images=True, movies=False):
         if _g(p, "ismovie", False) or _g(p, "intrash", False):

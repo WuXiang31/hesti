@@ -22,6 +22,8 @@ DEFAULT_CONFIG_PATH = Path.home() / ".photo-tidy" / "config.toml"
 @dataclass
 class Config:
     work_dir: Path = Path.home() / ".photo-tidy"
+    # Path to a .photoslibrary bundle. Empty = the system library (auto-detected).
+    library: str = ""
     # Confident junk is added here.
     delete_album: str = "To Delete"
     # Every album whose name starts with this prefix counts as "marked as junk" for training.

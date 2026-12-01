@@ -14,7 +14,7 @@ def _date(s):
 
 
 def _cfg(args):
-    cfg = load_config(args.config, work_dir=args.work_dir, delete_album=args.delete_album,
+    cfg = load_config(args.config, work_dir=args.work_dir, library=args.library, delete_album=args.delete_album,
                       delete_prefix=args.delete_prefix, review_album=args.review_album,
                       precision=getattr(args, "precision", None),
                       review_recall=getattr(args, "review_recall", None))
@@ -105,6 +105,7 @@ def build_parser():
     ap.add_argument("--version", action="version", version=__version__)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--config", help="config file (default ~/.photo-tidy/config.toml)")
+    common.add_argument("--library", help="path to a .photoslibrary (default: system library)")
     common.add_argument("--work-dir", help="cache/model/report folder (default ~/.photo-tidy)")
     common.add_argument("--delete-album", help="album for confident junk")
     common.add_argument("--delete-prefix", help="albums starting with this count as junk for training")
