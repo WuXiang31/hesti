@@ -93,9 +93,9 @@ def env(tmp_path, monkeypatch):
     img_dir.mkdir()
     recs, truth = make_library(img_dir)
 
-    def fake_load(cfg, since=None, until=None):
-        return [dict(r) for r in recs
-                if (not since or r["date"] >= since) and (not until or r["date"] < until)]
+    def fake_load(cfg, since=None, until=None, include_trash=False):
+        return [dict(r) for r in recs if not r.get("gone")
+                and (not since or r["date"] >= since) and (not until or r["date"] < until)]
 
     monkeypatch.setattr(features, "CLIP_FACTORY", FakeClip)
     monkeypatch.setattr(library, "load_library", fake_load)
@@ -112,7 +112,7 @@ def test_train_and_predict(env, capsys):
     assert "average precision" in out
     assert (work / "model.joblib").exists() and (work / "train_errors.html").exists()
 
-    cli.main(["predict", *common, "--since", "2024-03-15", "--until", "2024-04-10"])
+    cli.main(["predict", *common, "--since", "2024-03-15"])
     df = pd.read_csv(work / "predictions.csv")
     df["truth"] = df.uuid.map(truth)
     moved = df[df.bucket.isin(["delete", "review"])]
@@ -140,6 +140,19 @@ def test_thresholds_keep_margin():
     p = np.array([0.1, 0.2, 0.3, 0.7, 0.8, 0.9])
     sure, low = model.pick_thresholds(y, p, 0.95, 0.95)
     assert 0.3 < sure < 0.7 and low <= sure
+
+
+def test_deleted_junk_is_remembered(env, capsys):
+    recs, truth, work = env
+    common = ["--work-dir", str(work), "--config", str(work / "none.toml"), "--delete-album", DELETE]
+    cli.main(["train", *common])
+    for r in recs:  # user deletes all junk from the library
+        if r["in_delete_album"]:
+            r["gone"] = True
+    capsys.readouterr()
+    cli.main(["train", *common])
+    out = capsys.readouterr().out
+    assert "already deleted for good" in out and "average precision" in out
 
 
 def test_suspects(env, monkeypatch):
