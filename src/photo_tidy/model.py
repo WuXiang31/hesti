@@ -151,8 +151,9 @@ def train(cfg: Config, train_from=None, train_until=None, progress=print) -> Tra
     if y.sum() < 20 or (1 - y).sum() < 20:
         raise SystemExit(f"Too few examples ({y.sum()} junk / {(1 - y).sum()} kept); need ≥20 of each.")
 
-    cnt = Counter(lab for labs in df.labels for lab in set(labs))
-    vocab = [lab for lab, c in cnt.most_common(150) if c >= 5]
+    # Apple's scene labels are not used: Photos drops them for photos in Recently Deleted,
+    # so "no labels" would leak "this was deleted" into training. CLIP covers the semantics.
+    vocab = []
     Xtab, Xall = design(df, E, vocab)
     groups = df.date.dt.strftime("%Y-%m-%d").values
     progress("Cross-validating…")
