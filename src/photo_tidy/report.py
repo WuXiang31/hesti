@@ -37,8 +37,11 @@ def train_summary(res, cfg) -> str:
         f"({res.n_missing} skipped: no local preview)",
         "",
         f"Auto-add to '{cfg.delete_album}'  (threshold {res.sure:.3f})",
-        f"  {res.at_sure['precision']:.0%} of these are photos you'd delete (target ≥ {cfg.precision:.0%})",
-        f"  catches {res.at_sure['recall']:.0%} of all your junk automatically",
+        *([f"  {res.at_sure['precision']:.0%} of these are photos you'd delete (target ≥ {cfg.precision:.0%})",
+           f"  catches {res.at_sure['recall']:.0%} of all your junk automatically"]
+          if res.at_sure["selected"] else
+          [f"  nothing reaches the {cfg.precision:.0%} precision target yet — everything goes to review.",
+           "  Try `--precision 0.85`, or clean up labels (see train_errors.html) and retrain."]),
         f"Add to '{cfg.review_album}' for you to check  (threshold {res.low:.3f}–{res.sure:.3f})",
         f"  {review_n} photos ({review_n / max(1, res.n):.1%}); together these catch "
         f"{res.at_low['recall']:.0%} of your junk",

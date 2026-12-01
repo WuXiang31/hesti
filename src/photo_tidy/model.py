@@ -134,7 +134,7 @@ def train(cfg: Config, train_from=None, train_until=None, progress=print) -> Tra
     extract(cfg, recs, progress=progress)
 
     df, E, missing = build_table(cfg, recs)
-    sel = ((df.date >= start) & (df.date < end) & ~df.in_review_album).values
+    sel = ((df.date >= start) & (df.date < end) & ~df.in_review_album).to_numpy(dtype=bool, copy=True)
     df, E = df[sel].reset_index(drop=True), E[sel]
     y = df.in_delete_album.astype(int).values
     if y.sum() < 20 or (1 - y).sum() < 20:
@@ -215,9 +215,9 @@ def predict(cfg: Config, since: dt.datetime, until: dt.datetime | None = None,
     df, E, missing = build_table(cfg, recs)
     if df.empty:
         return df, len(missing)
-    sel = (df.date >= since).values
+    sel = (df.date >= since).to_numpy(dtype=bool, copy=True)
     if until:
-        sel &= (df.date < until).values
+        sel = sel & (df.date < until).to_numpy(dtype=bool)
     df, E = df[sel].reset_index(drop=True), E[sel]
     missing = [r for r in missing if r["date"] >= since and (not until or r["date"] < until)]
     if df.empty:

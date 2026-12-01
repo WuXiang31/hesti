@@ -112,7 +112,7 @@ def test_train_and_predict(env, capsys):
     assert "average precision" in out
     assert (work / "model.joblib").exists() and (work / "train_errors.html").exists()
 
-    cli.main(["predict", *common, "--since", "2024-03-15"])
+    cli.main(["predict", *common, "--since", "2024-03-15", "--until", "2024-04-10"])
     df = pd.read_csv(work / "predictions.csv")
     df["truth"] = df.uuid.map(truth)
     moved = df[df.bucket.isin(["delete", "review"])]
