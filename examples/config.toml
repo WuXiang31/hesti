@@ -4,12 +4,12 @@
 # library = "~/Pictures/Photos Library.photoslibrary"
 
 # Album your junk goes into.
-delete_album = "待删除照片 2"
+delete_album = "To Delete"
 # Every album whose name starts with this counts as "junk" when training
-# (so both "待删除照片" and "待删除照片 2" are learned from).
-delete_prefix = "待删除照片"
+# (so both "To Delete" and "To Delete 2" are learned from).
+delete_prefix = "To Delete"
 # Album where suggestions wait for you to check.
-review_album = "待确认"
+review_album = "To Review"
 
 # `run`: false = every suggestion goes to review_album and you pick yourself;
 #        true  = confident junk goes straight to delete_album.

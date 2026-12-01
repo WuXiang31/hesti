@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-01
+
+- Docs and example config use English album names (To Delete / To Review).
+
 ## 0.2.0 — 2026-12-01
 
 - `photo-tidy run`: one command for the routine — finish the last review, learn, score new photos, queue them for review.

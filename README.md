@@ -35,7 +35,7 @@ photo-tidy run
 
 It removes the finished review album (photos stay in your library), learns from what you chose, and queues up the photos taken since last time. Delete the contents of **To Delete** whenever you like.
 
-Using other album names (e.g. 待删除照片 2 / 待确认)? Copy [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) to `~/.photo-tidy/config.toml` and edit it.
+Want different album names, thresholds or keep rules? Copy [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) to `~/.photo-tidy/config.toml` and edit it.
 
 ## How it works
 

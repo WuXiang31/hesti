@@ -2,7 +2,7 @@
 
 **让 Mac 学会你眼中的“废片”，然后帮你整理剩下的照片。**
 
-photo-tidy 会看你已经放进“待删除”相册的照片，学习你自己的标准（模糊、全黑、口袋/地板/手指挡镜头之类的误拍、连拍重复、没用的截图），再把新照片里可能是废片的挑出来给你确认。
+photo-tidy 会看你已经放进 **To Delete** 相册的照片，学习你自己的标准（模糊、全黑、口袋/地板/手指挡镜头之类的误拍、连拍重复、没用的截图），再把新照片里可能是废片的挑出来给你确认。
 
 - **从不删除任何照片**，只往相册里“添加”，删不删由你决定
 - **视频一律跳过**
@@ -18,21 +18,15 @@ pip install "photo-tidy[mac]"    # 第一次运行还会下载 CLIP 模型（约
 （从源码安装：`git clone https://github.com/WuXiang31/photo-tidy.git && cd photo-tidy && pip install -e ".[mac]"`）
 
 1. 给你用的终端 App 打开 **完全磁盘访问权限**（系统设置 → 隐私与安全性），然后重启终端。
-2. 把 [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) 复制到 `~/.photo-tidy/config.toml`，改成你自己的相册名，例如：
-   ```toml
-   delete_album = "待删除照片 2"
-   delete_prefix = "待删除照片"
-   review_album = "待确认"
-   review_min_prob = 0.7
-   ```
-3. 在「照片」里建好待删除相册，把一段你认真整理过的时间里不要的照片拖进去（几百张就够），这是它学习的材料。
+2. （可选）想改相册名、阈值或保留规则，把 [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) 复制到 `~/.photo-tidy/config.toml` 再修改。默认相册名是 **To Delete** 和 **To Review**。
+3. 在「照片」里建一个 **To Delete** 相册，把一段你认真整理过的时间里不要的照片拖进去（几百张就够），这是它学习的材料。
 4. 运行：
 
 ```bash
 photo-tidy run --since 2025-01-01     # 填你**还没整理过**的第一天
 ```
 
-它会学习你的相册、给之后的照片打分，把可能的废片放进「待确认」。你在「照片」里把真正的废片从「待确认」拖进待删除相册就行。
+它会学习你的相册、给之后的照片打分，把可能的废片放进 **To Review**。你在「照片」里把真正的废片从 To Review 拖进 To Delete 就行。
 
 **以后每次（比如每个月）只要一行：**
 
@@ -40,7 +34,7 @@ photo-tidy run --since 2025-01-01     # 填你**还没整理过**的第一天
 photo-tidy run
 ```
 
-它会自动：删掉上次的「待确认」相册（照片还在图库里）→ 学习你这次的选择 → 把上次之后新拍的照片放进新的「待确认」。待删除相册里的照片你随时可以 ⌘A → ⌘⌫ 删掉。
+它会自动：删掉上次的 To Review 相册（照片还在图库里）→ 学习你这次的选择 → 把上次之后新拍的照片放进新的 To Review。To Delete 里的照片你随时可以 ⌘A → ⌘⌫ 删掉。
 
 ## 安全机制
 
@@ -54,11 +48,11 @@ photo-tidy run
 
 | 命令 | 作用 |
 |---|---|
-| `photo-tidy run` | 日常流程：收尾上次 → 学习 → 给新照片打分 → 放进「待确认」 |
+| `photo-tidy run` | 日常流程：收尾上次 → 学习 → 给新照片打分 → 放进 To Review |
 | `photo-tidy train` | 训练并输出报告（准确度、规则冲突、每月准确度） |
 | `photo-tidy predict [--since 日期] [--until 日期]` | 给一段时间打分，生成 `~/.photo-tidy/report.html`，不改动任何东西 |
 | `photo-tidy apply [--review-only] [--min-prob 0.7]` | 把最近一次预测加进相册 |
-| `photo-tidy suspects` | 把模型认为你**漏掉**的废片放进「待确认」——提升准确度最快的办法 |
+| `photo-tidy suspects` | 把模型认为你**漏掉**的废片放进 To Review——提升准确度最快的办法 |
 
 ## 怎么看训练报告
 

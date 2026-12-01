@@ -2,4 +2,4 @@
 
 Never deletes anything — it only adds photos to albums in Apple Photos."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

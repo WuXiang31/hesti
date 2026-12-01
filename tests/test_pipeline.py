@@ -127,10 +127,10 @@ def test_train_and_predict(env, capsys):
 
 
 def test_config_prefix_and_rules(tmp_path):
-    cfg = load_config(tmp_path / "missing.toml", work_dir=tmp_path, delete_album="待删除照片 2",
-                      delete_prefix="待删除照片")
-    assert cfg.is_delete_album("待删除照片") and cfg.is_delete_album("待删除照片 2")
-    assert not cfg.is_delete_album("旅行")
+    cfg = load_config(tmp_path / "missing.toml", work_dir=tmp_path, delete_album="To Delete 2",
+                      delete_prefix="To Delete")
+    assert cfg.is_delete_album("To Delete") and cfg.is_delete_album("To Delete 2")
+    assert not cfg.is_delete_album("Holiday")
     with pytest.raises(ValueError):
         load_config(tmp_path / "missing.toml", work_dir=tmp_path, keep_rules=["nope"])
 
