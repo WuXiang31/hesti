@@ -37,6 +37,8 @@ ZS_PROMPTS = [
     ("a photo of people", "people"),
     ("a landscape or travel photo", "landscape"),
     ("a photo of food", "food"),
+    ("a photo of a movie or TV screen", "movie/TV screen"),
+    ("a still frame from a film", "film still"),
 ]
 PROMPTS = [p for p, _ in ZS_PROMPTS]
 
