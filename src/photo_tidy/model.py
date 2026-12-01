@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -78,6 +79,18 @@ def keep_mask(df, rules):
     return m
 
 
+def reviewed_window(pos_dates, coverage=0.9):
+    """Guess the period you actually reviewed: the shortest date span that contains
+    `coverage` of your junk photos. A few stray photos added to the delete album from
+    other periods would otherwise stretch the range over months you never sorted, and
+    every photo in those months would wrongly count as "keep"."""
+    d = sorted(pos_dates)
+    k = max(1, math.ceil(coverage * len(d)))
+    i = min(range(len(d) - k + 1), key=lambda j: d[j + k - 1] - d[j])
+    day = dict(hour=0, minute=0, second=0, microsecond=0)
+    return d[i].replace(**day), (d[i + k - 1] + dt.timedelta(days=1)).replace(**day)
+
+
 @dataclass
 class TrainResult:
     start: dt.datetime
@@ -109,8 +122,13 @@ def train(cfg: Config, train_from=None, train_until=None, progress=print) -> Tra
     if not pos_dates:
         raise SystemExit(f"No photos found in albums starting with '{cfg.delete_prefix}'. "
                          "Sort some junk into that album first so there is something to learn from.")
-    start = train_from or min(pos_dates).replace(hour=0, minute=0, second=0, microsecond=0)
-    end = train_until or (max(pos_dates) + dt.timedelta(seconds=1))
+    auto_start, auto_end = reviewed_window(pos_dates)
+    start = train_from or auto_start
+    end = train_until or auto_end
+    outside = sum(1 for d in pos_dates if not (start <= d < end))
+    if outside:
+        progress(f"Note: {outside} of {len(pos_dates)} junk photos fall outside the training range "
+                 "and are ignored (use --train-from/--train-until to change the range).")
     recs = [r for r in all_recs if start - PAD <= r["date"] < end + PAD]
     progress(f"Training range: {start:%Y-%m-%d} → {end:%Y-%m-%d}")
     extract(cfg, recs, progress=progress)
