@@ -3,18 +3,27 @@
 # Photos library to use. Leave out to use the system library.
 # library = "~/Pictures/Photos Library.photoslibrary"
 
-# Album that confident junk is added to.
+# Album your junk goes into.
 delete_album = "待删除照片 2"
 # Every album whose name starts with this counts as "junk" when training
 # (so both "待删除照片" and "待删除照片 2" are learned from).
 delete_prefix = "待删除照片"
-# Album for photos the model isn't sure about.
+# Album where suggestions wait for you to check.
 review_album = "待确认"
 
-# Target precision for auto-adding to delete_album (higher = more conservative).
-precision = 0.95
-# Share of junk that delete_album + review_album together should catch.
-review_recall = 0.95
+# `run`: false = every suggestion goes to review_album and you pick yourself;
+#        true  = confident junk goes straight to delete_album.
+auto_delete = false
+# `run`: only suggest photos scoring at least this (0 = use the model's own threshold).
+review_min_prob = 0.7
+
+# Target precision for "confident junk" (higher = more conservative).
+precision = 0.9
+# Share of your junk the suggestions should catch.
+review_recall = 0.85
+
+# First day you have reviewed. Leave empty to let photo-tidy work it out.
+# train_from = "2023-04-01"
 
 # Photos matching any of these are never suggested. Remove a rule to turn it off.
 keep_rules = ["favorite", "edited", "has_title", "has_desc", "in_other_album", "named_person", "saved_image"]

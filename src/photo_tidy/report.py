@@ -27,6 +27,24 @@ def explain(row, ref) -> str:
     return ", ".join(why)
 
 
+def leak_warning(res) -> list[str]:
+    if res.ap[res.kind] < 0.98:
+        return []
+    return ["",
+            "⚠️  Accuracy this high is suspicious. Usually something other than the photo itself",
+            "    gives the answer away (e.g. metadata that differs for deleted photos).",
+            "    Check train_errors.html and please open an issue before trusting this model."]
+
+
+def train_brief(res, cfg) -> str:
+    review_n = res.at_low["selected"] - res.at_sure["selected"]
+    auto = (f"auto-add catches {res.at_sure['recall']:.0%} of junk at {res.at_sure['precision']:.0%} precision"
+            if res.at_sure["selected"] else "nothing confident enough to auto-add")
+    lines = [f"  {res.n} photos, {res.n_pos} junk · avg precision {res.ap[res.kind]:.2f} · {auto} · "
+             f"review share {review_n / max(1, res.n):.0%}", *leak_warning(res)]
+    return "\n".join(lines)
+
+
 def train_summary(res, cfg) -> str:
     review_n = res.at_low["selected"] - res.at_sure["selected"]
     lines = [
@@ -46,6 +64,7 @@ def train_summary(res, cfg) -> str:
         f"  {review_n} photos ({review_n / max(1, res.n):.1%}); together these catch "
         f"{res.at_low['recall']:.0%} of your junk",
         f"  the remaining {1 - res.at_low['recall']:.0%} of junk is left alone (kept, never harmed)",
+        *leak_warning(res),
         "",
         "Keep rules (photos hit / of which you had marked junk):",
     ]

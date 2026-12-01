@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "photo-tidy"
-version = "0.1.0"
+version = "0.2.0"
 description = "Learns which photos you consider junk from albums you've already sorted, then sorts new photos in Apple Photos for you. Never deletes anything."
 readme = "README.md"
 license = "MIT"

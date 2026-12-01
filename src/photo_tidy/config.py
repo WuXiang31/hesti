@@ -32,9 +32,16 @@ class Config:
     # Uncertain photos are added here for a human to check.
     review_album: str = "To Review"
     # Target precision for photos added automatically to delete_album.
-    precision: float = 0.95
+    precision: float = 0.9
     # Share of junk that delete_album + review_album together should catch.
-    review_recall: float = 0.95
+    review_recall: float = 0.85
+    # `run`: False = put every suggestion in review_album so you pick everything yourself;
+    # True = confident junk goes straight to delete_album.
+    auto_delete: bool = False
+    # `run`: only suggest photos scoring at least this (0 = use the model's own threshold).
+    review_min_prob: float = 0.0
+    # First day you have reviewed (YYYY-MM-DD). Empty = guessed from your delete albums.
+    train_from: str = ""
     keep_rules: list[str] = field(default_factory=lambda: list(KEEP_RULES))
 
     def __post_init__(self):

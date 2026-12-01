@@ -164,3 +164,52 @@ def test_suspects(env, monkeypatch):
     monkeypatch.setattr(albums, "add_to_album", lambda name, uu: added.setdefault(name, uu) and len(uu))
     cli.main(["suspects", *common, "--top", "5", "--yes"])
     assert len(added["To Review"]) == 5
+
+
+def _common(work):
+    return ["--work-dir", str(work), "--config", str(work / "none.toml"), "--delete-album", DELETE]
+
+
+def test_run_routine(env, monkeypatch, capsys):
+    recs, truth, work = env
+    import photo_tidy.albums as albums
+    added, review_left = {}, {"n": 0}
+    monkeypatch.setattr(albums, "add_to_album", lambda name, uu: added.setdefault(name, list(uu)) and len(uu))
+    monkeypatch.setattr(albums, "album_size", lambda name: review_left["n"])
+    removed = []
+    monkeypatch.setattr(albums, "remove_album", lambda name: removed.append(name) or True)
+
+    cli.main(["run", *_common(work), "--since", "2024-03-15", "--yes"])
+    # by default everything goes to the review album, nothing straight to the delete album
+    assert set(added) == {"To Review"} and len(added["To Review"]) > 0
+    assert sum(truth[u] for u in added["To Review"]) / len(added["To Review"]) > 0.5
+
+    # next run: review album still has photos -> removed (with --yes), then nothing new to do
+    review_left["n"] = 5
+    capsys.readouterr()
+    cli.main(["run", *_common(work), "--yes"])
+    out = capsys.readouterr().out
+    assert removed == ["To Review"]
+    assert "Continuing from where the last predict ended" in out and "No new photos" in out
+
+
+def test_apply_refuses_stale_or_repeated(env, monkeypatch):
+    recs, truth, work = env
+    import photo_tidy.albums as albums
+    monkeypatch.setattr(albums, "add_to_album", lambda name, uu: len(uu))
+    cli.main(["train", *_common(work)])
+    cli.main(["predict", *_common(work), "--since", "2024-03-15"])
+    cli.main(["apply", *_common(work), "--yes"])
+    with pytest.raises(SystemExit, match="already applied"):
+        cli.main(["apply", *_common(work), "--yes"])
+    cli.main(["apply", *_common(work), "--yes", "--again"])
+    import time
+    time.sleep(1.1)
+    cli.main(["train", *_common(work)])
+    with pytest.raises(SystemExit, match="retrained"):
+        cli.main(["apply", *_common(work), "--yes", "--again"])
+
+
+def test_bad_date_is_friendly():
+    with pytest.raises(SystemExit, match="YYYY-MM-DD"):
+        cli._date("上次整理到的日期")

@@ -18,5 +18,7 @@ Thanks for helping! A few ground rules:
 | `features.py` | image features (CLIP, sharpness, exposure, phash), SQLite cache, feature table with temporal / near-duplicate context |
 | `model.py` | training with grouped cross-validation, threshold selection, prediction + safety nets |
 | `report.py` | explanations, text summary, HTML contact sheets |
-| `albums.py` | adds photos to albums via photoscript (AppleScript) |
+| `albums.py` | adds photos to / removes albums via photoscript (AppleScript) |
+| `history.py` | remembers junk photos after they are deleted |
+| `state.py` | last predict range, prediction metadata (stale-result guard) |
 | `cli.py` | command-line interface |

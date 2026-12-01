@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import datetime as dt
 import math
-from collections import Counter
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -133,9 +132,22 @@ def train(cfg: Config, train_from=None, train_until=None, progress=print) -> Tra
     if not pos_dates:
         raise SystemExit(f"No photos found in albums starting with '{cfg.delete_prefix}'. "
                          "Sort some junk into that album first so there is something to learn from.")
-    auto_start, auto_end = reviewed_window(pos_dates)
-    start = train_from or auto_start
-    end = train_until or auto_end
+    from .state import predicted_until
+
+    day = dict(hour=0, minute=0, second=0, microsecond=0)
+    if train_from is None and cfg.train_from:
+        train_from = dt.datetime.fromisoformat(cfg.train_from)
+    reviewed_to = predicted_until(cfg)
+    if reviewed_to:
+        # You've been using predict/run: everything up to the last predict has been offered to
+        # you for review (photos still in the review album are left out below).
+        start = train_from or min(pos_dates).replace(**day)
+        end = train_until or reviewed_to
+    else:
+        # First time: guess the period you sorted by hand from where your junk is concentrated.
+        auto_start, auto_end = reviewed_window(pos_dates)
+        start = train_from or auto_start
+        end = train_until or auto_end
     outside = sum(1 for d in pos_dates if not (start <= d < end))
     if outside:
         progress(f"Note: {outside} of {len(pos_dates)} junk photos fall outside the training range "

@@ -4,85 +4,93 @@
 
 [中文说明](README.zh-CN.md)
 
-photo-tidy looks at the photos you've already put into a "to delete" album in Apple Photos, learns *your* idea of junk (blurry shots, black frames, pocket/floor/finger-on-lens accidents, burst duplicates, throwaway screenshots), and then sorts newer photos into two albums:
+photo-tidy looks at the photos you've already put into a "to delete" album in Apple Photos, learns *your* idea of junk — blurry shots, black frames, pocket/floor/finger-on-lens accidents, burst duplicates, throwaway screenshots — and then queues up new photos for you to check.
 
-- **To Delete** — confident junk
-- **To Review** — the few it isn't sure about, for you to glance at
+- **It never deletes anything.** It only *adds* photos to albums; you delete them yourself.
+- **Videos are always skipped.**
+- **Everything runs locally.** No photo leaves your Mac.
 
-**It never deletes anything.** It only *adds* photos to albums; you empty them yourself. Videos are always skipped. Everything runs locally — no photo leaves your Mac.
-
-## How it works
-
-| signal | source |
-|---|---|
-| Your past decisions | photos in albums starting with your delete-album name are positives; the rest of that period are negatives |
-| What the photo shows | [OpenCLIP](https://github.com/mlfoundations/open_clip) embedding + zero-shot prompts ("a photo of the floor", "a receipt", "anime illustration"…) |
-| Apple's own analysis | scene labels and aesthetic scores Photos already computed, via [osxphotos](https://github.com/RhetTbull/osxphotos) |
-| Image quality | sharpness (Laplacian / Tenengrad, whole frame and centre), brightness, contrast, dark fraction |
-| Context | time gap to neighbouring shots, perceptual-hash / CLIP similarity, near-duplicate groups and which shot is best |
-
-A logistic regression and a gradient-boosted model are compared with day-grouped cross-validation (so bursts can't leak between folds) and the better one (or their average) is kept. Thresholds are chosen from out-of-fold predictions to hit a target precision (default 95%).
-
-Safety nets on top of the model:
-
-- **Keep rules** — favourites, edited photos, photos with a title/caption, photos in any other album, photos with a named person, and saved images (not from a camera, not screenshots) are never suggested. Each rule can be turned off; `train` tells you when a rule conflicts with your past choices.
-- **Best-of-group** — in a group of near-duplicates, the best shot is always kept.
-
-## Requirements
-
-- macOS with Apple Photos, Python 3.11+ (Apple Silicon recommended — CLIP runs on the GPU via MPS)
-- Your terminal app needs **Full Disk Access** (System Settings → Privacy & Security) to read the Photos library, and will ask for permission to control Photos the first time you run `apply`.
-
-## Install
+## Quick start
 
 ```bash
 git clone https://github.com/WuXiang31/photo-tidy.git
 cd photo-tidy
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[mac]"
+pip install -e ".[mac]"          # first run also downloads the CLIP model (~600 MB)
 ```
 
-Optional config (album names, thresholds, keep rules): copy [`examples/config.toml`](examples/config.toml) to `~/.photo-tidy/config.toml`.
-
-## Usage
+1. Give your terminal app **Full Disk Access** (System Settings → Privacy & Security), then restart it.
+2. In Photos, make an album called **To Delete** and drag in a few hundred photos you don't want from a period you've gone through carefully. That's what photo-tidy learns from.
+3. Run it:
 
 ```bash
-# 1. Train on what you've already sorted; prints precision / recall and rule conflicts
-photo-tidy train
-
-# 2. Dry run on a date range — writes ~/.photo-tidy/report.html, changes nothing
-photo-tidy predict --since 2024-08-25 --until 2024-11-01
-open ~/.photo-tidy/report.html
-
-# 3. Add the photos to the albums
-photo-tidy apply
+photo-tidy run --since 2025-01-01     # the first day you have NOT sorted yet
 ```
 
-Also worth opening after training: `~/.photo-tidy/train_errors.html` — the photos where the model disagrees with your past choices.
+That learns from your album, scores the newer photos, and puts the likely junk into a **To Review** album. In Photos, drag the real junk from **To Review** into **To Delete**. When you're done — or next month — just run:
 
-### Getting better over time
+```bash
+photo-tidy run
+```
 
-1. Go through **To Review**: drag real junk into your delete album, then delete the review *album* (not the photos).
-2. Remove any mistakes from the delete album.
-3. Retrain including the newly sorted period: `photo-tidy train --train-until 2024-11-01`.
+It removes the finished review album (photos stay in your library), learns from what you chose, and queues up the photos taken since last time. Delete the contents of **To Delete** whenever you like.
 
-### Useful options
+Using other album names (e.g. 待删除照片 2 / 待确认)? Copy [`examples/config.toml`](examples/config.toml) to `~/.photo-tidy/config.toml` and edit it.
 
-| option | effect |
+## How it works
+
+| signal | source |
 |---|---|
-| `train --precision 0.98` | more conservative auto-adding |
-| `train --disable-rule saved_image` | stop protecting saved images (repeatable for any rule) |
-| `train --train-from / --train-until` | limit training to periods you actually reviewed |
-| `predict --threshold 0.9` | override the auto-add threshold for one run |
-| `apply --no-review` | only add confident junk |
-| `--delete-album / --delete-prefix / --review-album / --work-dir` | override config per command |
+| Your past decisions | photos in albums whose name starts with your delete album's name are junk; photos you've reviewed and left alone are keepers |
+| What the photo shows | [OpenCLIP](https://github.com/mlfoundations/open_clip) embedding + zero-shot prompts ("a photo of the floor", "a receipt", "a movie or TV screen"…) |
+| Image quality | sharpness (whole frame and centre), brightness, contrast, dark fraction, Apple's aesthetic scores via [osxphotos](https://github.com/RhetTbull/osxphotos) |
+| Context | time to neighbouring shots, perceptual-hash / CLIP similarity, near-duplicate groups and which shot is best |
+
+A logistic regression and a gradient-boosted model are compared with day-grouped cross-validation (so bursts can't leak between folds); the better one, or their average, is kept. Thresholds are picked from out-of-fold predictions to hit a target precision.
+
+**Safety nets on top of the model**
+
+- **Keep rules** — favourites, edited photos, photos with a title/caption, photos in any other album, photos with a named person, and saved images (not from a camera, not screenshots) are never suggested. Each can be turned off; `train` tells you when a rule conflicts with your past choices.
+- **Best of group** — in a group of near-duplicates, the best shot is always kept.
+- **Deleting doesn't make it forget** — photos in *Recently Deleted* count as junk, and every junk photo is remembered in `~/.photo-tidy/history.sqlite`, so the model keeps learning after Photos empties the trash.
+- **Stale-result guard** — `apply` refuses a prediction made with an older model or one that was already applied.
+- **Leak warning** — if accuracy comes out suspiciously high (≥ 0.98), `train` warns you: that usually means something other than the photo gives the answer away.
+
+## Commands
+
+| command | what it does |
+|---|---|
+| `photo-tidy run` | the routine: finish last review → learn → score new photos → add to the review album |
+| `photo-tidy train` | train and print a report (accuracy, keep-rule conflicts, per-month accuracy) |
+| `photo-tidy predict [--since D] [--until D]` | score a date range and write `~/.photo-tidy/report.html`; changes nothing |
+| `photo-tidy apply [--review-only] [--min-prob P]` | add the last prediction to albums |
+| `photo-tidy suspects [--top N]` | put photos the model thinks you *missed* during review into the review album — the fastest way to clean up your labels |
+| `photo-tidy extract` | pre-compute image features |
+
+Useful options: `train --precision 0.95` (more conservative), `--disable-rule saved_image` (repeatable, also on `predict`), `train --train-from/--train-until`, `--delete-album/--review-album/--work-dir/--library`.
+
+## Reading the training report
+
+- **average precision** — how well the model ranks your junk above your keepers. Compare it with each month's junk share: a model that guesses at random scores about the junk share.
+- **A month with much lower precision** usually means mixed criteria (e.g. you also deleted ordinary-looking photos you just didn't want) or photos you didn't actually review.
+- **A rule conflict** (`← conflicts with your past choices`) means you often deleted photos that rule protects.
+- `train_errors.html` shows where the model disagrees with you. Many of the "model says junk, you kept it" photos are junk you missed — `photo-tidy suspects` puts them in front of you.
+
+## Troubleshooting
+
+| symptom | fix |
+|---|---|
+| `Could not get path to photo library database` | give your terminal app Full Disk Access and restart it, or set `library = "…/X.photoslibrary"` in the config |
+| `Not authorised to send Apple events to Photos (-1743)` | run `tccutil reset AppleEvents "$__CFBundleIdentifier"` then `osascript -e 'tell application "Photos" to count albums'` in the same terminal and click OK |
+| Photos asks to confirm adding photos | expected once per `apply`; click Apply |
+| Your movie stills / screen photos keep getting suggested | put them in their own album — photos in other albums are kept |
+| A trip album you *do* want to cull | `photo-tidy predict --since … --until … --disable-rule in_other_album` |
 
 ## Roadmap
 
-- [ ] Native macOS app (SwiftUI) with a swipe-to-confirm review screen
-- [ ] Learn directly from review decisions instead of album edits
+- [ ] Native macOS app (SwiftUI + PhotoKit + Core ML) with a swipe-to-confirm review screen
+- [ ] Publish to PyPI
 - [ ] Optional local vision-language model (e.g. via Ollama) for borderline photos
-- [ ] Faster incremental runs on a schedule
 
 ## Contributing
 
