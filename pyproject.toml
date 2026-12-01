@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photo-tidy"
+version = "0.1.0"
+description = "Learns which photos you consider junk from albums you've already sorted, then sorts new photos in Apple Photos for you. Never deletes anything."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Wu Xiang" }]
+keywords = ["photos", "apple-photos", "macos", "clip", "duplicate-detection", "blur-detection"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: MacOS",
+  "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+  "numpy",
+  "pandas",
+  "scikit-learn",
+  "joblib",
+  "pillow",
+  "pillow-heif",
+  "opencv-python-headless",
+  "imagehash",
+]
+
+[project.optional-dependencies]
+# Everything needed to run against a real Photos library on a Mac.
+mac = ["osxphotos>=0.68", "photoscript", "torch", "torchvision", "open_clip_torch"]
+test = ["pytest"]
+
+[project.scripts]
+photo-tidy = "photo_tidy.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

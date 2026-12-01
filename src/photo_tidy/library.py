@@ -1,0 +1,108 @@
+"""Read photo metadata from the macOS Photos library via osxphotos."""
+from __future__ import annotations
+
+import datetime as dt
+import os
+
+from .config import Config
+
+SCORE_FIELDS = [
+    "overall", "curation", "promotion", "highlight_visibility", "behavioral", "failure",
+    "harmonious_color", "immersiveness", "interaction", "interesting_subject",
+    "intrusive_object_presence", "lively_color", "low_light", "noise", "pleasant_camera_tilt",
+    "pleasant_composition", "pleasant_lighting", "pleasant_pattern", "pleasant_perspective",
+    "pleasant_post_processing", "pleasant_reflection", "pleasant_symmetry",
+    "sharply_focused_subject", "tastefully_blurred", "well_chosen_subject",
+    "well_framed_subject", "well_timed_shot",
+]
+SCREENSHOT_PREFIXES = ("screenshot", "screen shot", "屏幕快照", "截屏")
+
+
+def naive_local(d: dt.datetime) -> dt.datetime:
+    """Wall-clock capture time with the timezone dropped (what Photos displays)."""
+    return d.replace(tzinfo=None) if d.tzinfo else d
+
+
+def _g(obj, attr, default=None):
+    try:
+        v = getattr(obj, attr)
+        return default if v is None else v
+    except Exception:
+        return default
+
+
+def image_path(p) -> str | None:
+    """A local preview (derivative) if available, else the original file."""
+    for d in _g(p, "path_derivatives", []) or []:
+        if d and os.path.exists(d):
+            return d
+    path = _g(p, "path")
+    if path and os.path.exists(path):
+        return path
+    return None
+
+
+def photo_meta(p, cfg: Config) -> dict:
+    albums = list(_g(p, "albums", []) or [])
+    other_albums = [a for a in albums if not cfg.is_delete_album(a) and a != cfg.review_album]
+    persons = list(_g(p, "persons", []) or [])
+    named = [x for x in persons if x and x != "_UNKNOWN_"]
+    exif = _g(p, "exif_info")
+    make = _g(exif, "camera_make", "") if exif else ""
+    fn = _g(p, "original_filename", "") or ""
+    lat, _ = _g(p, "location", (None, None)) or (None, None)
+    score = _g(p, "score")
+    scores = {f"s_{f}": float(_g(score, f, 0.0) or 0.0) for f in SCORE_FIELDS} if score else {}
+    screenshot = bool(_g(p, "screenshot", False)) or fn.lower().startswith(SCREENSHOT_PREFIXES)
+    from_camera = bool(make)
+    return {
+        "uuid": p.uuid,
+        "date": naive_local(p.date),
+        "filename": fn,
+        "img": image_path(p),
+        "albums": albums,
+        "in_delete_album": any(cfg.is_delete_album(a) for a in albums),
+        "in_review_album": cfg.review_album in albums,
+        "screenshot": screenshot,
+        "screen_recording": bool(_g(p, "screen_recording", False)),
+        "burst": bool(_g(p, "burst", False)),
+        "burst_selected": bool(_g(p, "burst_selected", False)),
+        "burst_key": bool(_g(p, "burst_key", False)),
+        "favorite": bool(_g(p, "favorite", False)),
+        "edited": bool(_g(p, "hasadjustments", False)),
+        "has_title": bool(_g(p, "title", "")),
+        "has_desc": bool(_g(p, "description", "")),
+        "in_other_album": bool(other_albums),
+        "named_person": bool(named),
+        "n_faces": len(persons),
+        "from_camera": from_camera,
+        "saved_image": (not from_camera) and (not screenshot),
+        "selfie": bool(_g(p, "selfie", False)),
+        "portrait": bool(_g(p, "portrait", False)),
+        "live_photo": bool(_g(p, "live_photo", False)),
+        "hidden": bool(_g(p, "hidden", False)),
+        "shared": bool(_g(p, "shared", False)),
+        "has_location": lat is not None,
+        "width": int(_g(p, "width", 0) or 0),
+        "height": int(_g(p, "height", 0) or 0),
+        "labels": [str(x).lower() for x in (_g(p, "labels", []) or [])],
+        **scores,
+    }
+
+
+def load_library(cfg: Config, since: dt.datetime | None = None,
+                 until: dt.datetime | None = None) -> list[dict]:
+    """All still photos (videos excluded) captured in [since, until), sorted by date."""
+    import osxphotos
+
+    db = osxphotos.PhotosDB()
+    out = []
+    for p in db.photos(images=True, movies=False):
+        if _g(p, "ismovie", False) or _g(p, "intrash", False):
+            continue
+        d = naive_local(p.date)
+        if (since and d < since) or (until and d >= until):
+            continue
+        out.append(photo_meta(p, cfg))
+    out.sort(key=lambda r: r["date"])
+    return out

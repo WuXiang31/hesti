@@ -1,0 +1,17 @@
+# Copy to ~/.photo-tidy/config.toml and edit.
+
+# Album that confident junk is added to.
+delete_album = "待删除照片 2"
+# Every album whose name starts with this counts as "junk" when training
+# (so both "待删除照片" and "待删除照片 2" are learned from).
+delete_prefix = "待删除照片"
+# Album for photos the model isn't sure about.
+review_album = "待确认"
+
+# Target precision for auto-adding to delete_album (higher = more conservative).
+precision = 0.95
+# Share of junk that delete_album + review_album together should catch.
+review_recall = 0.95
+
+# Photos matching any of these are never suggested. Remove a rule to turn it off.
+keep_rules = ["favorite", "edited", "has_title", "has_desc", "in_other_album", "named_person", "saved_image"]
