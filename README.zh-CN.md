@@ -1,5 +1,11 @@
 # photo-tidy（中文说明）
 
+[![PyPI](https://img.shields.io/pypi/v/photo-tidy)](https://pypi.org/project/photo-tidy/)
+[![CI](https://github.com/WuXiang31/photo-tidy/actions/workflows/ci.yml/badge.svg)](https://github.com/WuXiang31/photo-tidy/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/pypi/pyversions/photo-tidy)](https://pypi.org/project/photo-tidy/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/WuXiang31/photo-tidy/blob/main/LICENSE)
+[![macOS](https://img.shields.io/badge/platform-macOS-lightgrey)](#)
+
 **让 Mac 学会你眼中的“废片”，然后帮你整理剩下的照片。**
 
 photo-tidy 会看你已经放进 **To Delete** 相册的照片，学习你自己的标准（模糊、全黑、口袋/地板/手指挡镜头之类的误拍、连拍重复、没用的截图），再把新照片里可能是废片的挑出来给你确认。
