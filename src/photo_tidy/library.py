@@ -121,16 +121,33 @@ def open_photos_db(cfg: Config):
 
 
 def load_library(cfg: Config, since: dt.datetime | None = None,
-                 until: dt.datetime | None = None) -> list[dict]:
-    """All still photos (videos excluded) captured in [since, until), sorted by date."""
+                 until: dt.datetime | None = None, include_trash: bool = False) -> list[dict]:
+    """All still photos (videos excluded) captured in [since, until), sorted by date.
+
+    With include_trash, photos in Recently Deleted are included too and count as junk
+    (you deleted them), so deleting your junk doesn't erase what the model learns from."""
     db = open_photos_db(cfg)
-    out = []
-    for p in db.photos(images=True, movies=False):
-        if _g(p, "ismovie", False) or _g(p, "intrash", False):
+    photos = list(db.photos(images=True, movies=False))
+    if include_trash:
+        try:
+            photos += list(db.photos(images=True, movies=False, intrash=True))
+        except TypeError:
+            pass
+    out, seen = [], set()
+    for p in photos:
+        if p.uuid in seen or _g(p, "ismovie", False):
+            continue
+        seen.add(p.uuid)
+        trashed = bool(_g(p, "intrash", False))
+        if trashed and not include_trash:
             continue
         d = naive_local(p.date)
         if (since and d < since) or (until and d >= until):
             continue
-        out.append(photo_meta(p, cfg))
+        r = photo_meta(p, cfg)
+        r["trashed"] = trashed
+        if trashed:
+            r["in_delete_album"] = True
+        out.append(r)
     out.sort(key=lambda r: r["date"])
     return out

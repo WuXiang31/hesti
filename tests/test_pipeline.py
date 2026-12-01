@@ -112,7 +112,7 @@ def test_train_and_predict(env, capsys):
     assert "average precision" in out
     assert (work / "model.joblib").exists() and (work / "train_errors.html").exists()
 
-    cli.main(["predict", *common, "--since", "2024-03-15"])
+    cli.main(["predict", *common, "--since", "2024-03-15", "--until", "2024-04-10"])
     df = pd.read_csv(work / "predictions.csv")
     df["truth"] = df.uuid.map(truth)
     moved = df[df.bucket.isin(["delete", "review"])]
@@ -140,3 +140,14 @@ def test_thresholds_keep_margin():
     p = np.array([0.1, 0.2, 0.3, 0.7, 0.8, 0.9])
     sure, low = model.pick_thresholds(y, p, 0.95, 0.95)
     assert 0.3 < sure < 0.7 and low <= sure
+
+
+def test_suspects(env, monkeypatch):
+    recs, truth, work = env
+    common = ["--work-dir", str(work), "--config", str(work / "none.toml"), "--delete-album", DELETE]
+    cli.main(["train", *common])
+    added = {}
+    import photo_tidy.albums as albums
+    monkeypatch.setattr(albums, "add_to_album", lambda name, uu: added.setdefault(name, uu) and len(uu))
+    cli.main(["suspects", *common, "--top", "5", "--yes"])
+    assert len(added["To Review"]) == 5

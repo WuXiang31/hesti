@@ -117,7 +117,18 @@ def train(cfg: Config, train_from=None, train_until=None, progress=print) -> Tra
     from sklearn.metrics import average_precision_score, roc_auc_score
 
     progress("Reading Photos library…")
-    all_recs = load_library(cfg)
+    from .history import recall_junk, remember_junk
+
+    all_recs = load_library(cfg, include_trash=True)
+    remember_junk(cfg, [r for r in all_recs if r["in_delete_album"]])
+    known = {r["uuid"] for r in all_recs}
+    gone = [r for r in recall_junk(cfg) if r["uuid"] not in known]
+    if gone:
+        progress(f"Also learning from {len(gone)} junk photos you've already deleted for good.")
+        all_recs = sorted(all_recs + gone, key=lambda r: r["date"])
+    n_trash = sum(1 for r in all_recs if r.get("trashed"))
+    if n_trash:
+        progress(f"Counting {n_trash} photos in Recently Deleted as junk.")
     pos_dates = [r["date"] for r in all_recs if r["in_delete_album"]]
     if not pos_dates:
         raise SystemExit(f"No photos found in albums starting with '{cfg.delete_prefix}'. "

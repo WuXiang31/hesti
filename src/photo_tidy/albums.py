@@ -12,7 +12,8 @@ AUTOMATION_HELP = (
 )
 
 
-def add_to_album(album_name: str, uuids: list[str], batch: int = 100) -> int:
+def add_to_album(album_name: str, uuids: list[str], batch: int = 10000) -> int:
+    # Photos asks for confirmation once per AppleScript call, so add in one big batch.
     import photoscript
 
     if not uuids:
