@@ -56,7 +56,10 @@ def train_summary(res, cfg) -> str:
         lines.append(f"  [{on}] {col:<15} {KEEP_RULES[col]}: {hit} / {pos}{warn}")
     lines += ["", "Per month (photos / junk). A month with 0 junk may not have been reviewed —",
               "exclude it with --train-from/--train-until:"]
-    lines += [f"  {m}: {n} / {k}" for m, n, k in res.monthly]
+    lines.append("  month     photos  junk  junk%   avg-precision")
+    lines += [f"  {m}  {n:6d}  {k:4d}  {k / max(1, n):4.0%}   "
+              f"{'  –  ' if ap != ap else f'{ap:.2f}'}" for m, n, k, ap, _ in res.monthly]
+    lines.append("  (a month with much lower avg-precision is where your choices are hardest to predict)")
     lines.append("=" * 64)
     return "\n".join(lines)
 

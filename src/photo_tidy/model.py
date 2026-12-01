@@ -106,7 +106,7 @@ class TrainResult:
     at_sure: dict
     at_low: dict
     rule_hits: dict  # rule -> (photos hit, of which you had marked junk)
-    monthly: list    # (YYYY-MM, photos, junk)
+    monthly: list    # (YYYY-MM, photos, junk, avg precision, auto-add precision)
     errors_fp: object = None  # DataFrame: model says junk, you kept
     errors_fn: object = None  # DataFrame: you marked junk, model says keep
     extra: dict = field(default_factory=dict)
@@ -169,7 +169,14 @@ def train(cfg: Config, train_from=None, train_until=None, progress=print) -> Tra
     for col in KEEP_RULES:
         m = df[col].astype(bool).values
         rule_hits[col] = (int(m.sum()), int((m & (y == 1)).sum()))
-    mon = df.assign(y=y).groupby(df.date.dt.strftime("%Y-%m")).y.agg(["count", "sum"])
+    months = df.date.dt.strftime("%Y-%m").values
+    monthly = []
+    for m in sorted(set(months)):
+        mm = months == m
+        ym, pm = y[mm], p_eff[mm]
+        ap_m = float(average_precision_score(ym, pm)) if 0 < ym.sum() < len(ym) else float("nan")
+        st = at_threshold(ym, pm, sure)
+        monthly.append((m, int(mm.sum()), int(ym.sum()), ap_m, st["precision"] if st["selected"] else float("nan")))
     df["prob"] = p_eff
     from .report import explain
     df["why"] = [explain(r, ref) for _, r in df.iterrows()]
@@ -178,7 +185,7 @@ def train(cfg: Config, train_from=None, train_until=None, progress=print) -> Tra
         ap=aps, roc_auc=float(roc_auc_score(y, p)), sure=sure, low=low,
         at_sure=at_threshold(y, p_eff, sure), at_low=at_threshold(y, p_eff, low),
         rule_hits=rule_hits,
-        monthly=[(m, int(r["count"]), int(r["sum"])) for m, r in mon.iterrows()],
+        monthly=monthly,
         errors_fp=df[y == 0].nlargest(120, "prob"), errors_fn=df[y == 1].nsmallest(120, "prob"))
 
 
