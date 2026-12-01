@@ -36,7 +36,7 @@ Safety nets on top of the model:
 ## Install
 
 ```bash
-git clone https://github.com/<you>/photo-tidy.git
+git clone https://github.com/WuXiang31/photo-tidy.git
 cd photo-tidy
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[mac]"
