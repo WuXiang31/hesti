@@ -37,6 +37,7 @@ struct OnboardingView: View {
                 Label("Finds blurry, dark, accidental and duplicate shots", systemImage: "sparkle.magnifyingglass")
                 Label("Everything runs on this Mac — nothing is uploaded", systemImage: "lock.shield")
                 Label("Never deletes anything without asking you first", systemImage: "hand.raised")
+                Label("Learns from what you keep and delete, so suggestions get better over time", systemImage: "brain")
             }
             .foregroundStyle(.secondary)
             Button("Allow Access to Photos") {

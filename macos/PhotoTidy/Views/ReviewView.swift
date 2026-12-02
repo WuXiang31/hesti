@@ -19,8 +19,8 @@ struct ReviewView: View {
                 Label("All caught up", systemImage: "checkmark.circle")
             } description: {
                 Text(model.markedIDs.isEmpty
-                     ? "No photos need a look right now."
-                     : "Open “Marked to Delete” to free up the space.")
+                     ? LocalizedStringKey("No photos need a look right now.")
+                     : LocalizedStringKey("Open “Marked to Delete” to free up the space."))
                     .font(.title3)
             }
         }
@@ -116,7 +116,13 @@ struct GroupPickerView: View {
                 Button {
                     model.decideGroup(members, keep: keep)
                 } label: {
-                    Text(keep.isEmpty ? "Delete All \(members.count)" : "Keep \(keep.count), Delete \(members.count - keep.count)")
+                    Group {
+                        if keep.isEmpty {
+                            Text("Delete All \(members.count)")
+                        } else {
+                            Text("Keep \(keep.count), Delete \(members.count - keep.count)")
+                        }
+                    }
                         .font(.title3)
                         .frame(minWidth: 200)
                 }
@@ -156,7 +162,7 @@ struct GroupTile: View {
                         .stroke(kept ? Color.green : Color.red.opacity(0.6), lineWidth: kept ? 4 : 2)
                 )
                 .overlay(alignment: .topLeading) {
-                    Text(kept ? "KEEP" : "DELETE")
+                    Text(kept ? LocalizedStringKey("KEEP") : LocalizedStringKey("DELETE"))
                         .font(.callout.bold())
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -216,7 +222,7 @@ struct ReasonChip: View {
     }
 
     var body: some View {
-        Text(text)
+        Text(Reason.localized(text))
             .font(.title3.weight(.semibold))
             .padding(.horizontal, 12)
             .padding(.vertical, 5)
@@ -239,7 +245,7 @@ struct KeyCap: View {
 }
 
 struct HintBar: View {
-    let items: [(key: String, label: String)]
+    let items: [(key: String, label: LocalizedStringKey)]
 
     var body: some View {
         VStack(spacing: 6) {

@@ -74,7 +74,7 @@ struct MarkedView: View {
     }
 
     private var spaceText: String {
-        guard let bytes = model.markedBytes else { return "Working out how much space this frees…" }
-        return "Frees about \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))"
+        guard let bytes = model.markedBytes else { return String(localized: "Working out how much space this frees…") }
+        return String(localized: "Frees about \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))")
     }
 }

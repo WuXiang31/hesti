@@ -80,7 +80,7 @@ struct GridCell: View {
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(borderColor, lineWidth: 4))
                     .overlay(alignment: .topLeading) {
                         if let decision {
-                            Text(decision == .delete ? "DELETE" : "KEEP")
+                            Text(decision == .delete ? LocalizedStringKey("DELETE") : LocalizedStringKey("KEEP"))
                                 .font(.caption.bold())
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
@@ -89,7 +89,7 @@ struct GridCell: View {
                                 .padding(6)
                         }
                     }
-                Text(candidate.reasons.first ?? "")
+                Text(Reason.localized(candidate.reasons.first ?? ""))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

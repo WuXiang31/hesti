@@ -109,20 +109,20 @@ final class AppModel {
         scanning = true
         defer { scanning = false }
 
-        let assets = PhotoLibrary.fetchPhotos()
+        let assets = await AppModel.offMain { PhotoLibrary.fetchPhotos() }
         allAssets = assets
         assetsByID = Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { a, _ in a })
         let todo = assets.filter { !(features[$0.localIdentifier]?.isCurrent ?? false) }
 
         if todo.isEmpty {
-            rebuildSuggestions()
+            await refreshSuggestions()
             phase = .ready
             if junkModel == nil { await train() }
             return
         }
         // With a usable cache, show the review screen right away and scan in the background.
         if features.count > 200 {
-            rebuildSuggestions()
+            await refreshSuggestions()
             phase = .ready
         } else {
             phase = .scanning(done: 0, total: todo.count)
@@ -148,7 +148,7 @@ final class AppModel {
                 }
                 if done % 500 == 0 {
                     saveFeatures()
-                    rebuildSuggestions()
+                    await refreshSuggestions()
                     phase = .ready
                 }
                 if next < todo.count {
@@ -159,7 +159,7 @@ final class AppModel {
             }
         }
         saveFeatures()
-        rebuildSuggestions()
+        await refreshSuggestions()
         scanProgress = nil
         phase = .ready
         await train()
@@ -184,21 +184,56 @@ final class AppModel {
         Task { await scan() }
     }
 
+    /// Recomputes suggestions in the background (fire and forget).
+    private func rebuildSuggestions() {
+        Task { await refreshSuggestions() }
+    }
+
+    @ObservationIgnored private var suggestionGeneration = 0
+
     /// Recomputes suggestions, keeping the photo you're looking at in front.
     /// Rules find black frames, blur and similar shots; once trained, the learned model adds
     /// photos that look like ones you deleted, drops weak rule picks, and sorts by likelihood.
-    private func rebuildSuggestions() {
-        let currentID = current?.id
+    /// The work (including PhotoKit lookups) runs off the main thread so the UI never stalls.
+    func refreshSuggestions() async {
+        suggestionGeneration += 1
+        let generation = suggestionGeneration
+        let assets = allAssets
+        let features = self.features
+        let decided = Set(decisions.keys)
         let rules = self.rules
-        let protectedIDs = PhotoLibrary.idsInUserAlbums(excluding: [deleteAlbum, reviewAlbum])
-        let result = rules.suggestions(for: allAssets, features: features, protectedIDs: protectedIDs)
         let model = junkModel
-        let threshold = model?.threshold(recall: preferences.targetRecall) ?? 2
+        let recall = preferences.targetRecall
+        let excluded: Set<String> = [deleteAlbum, reviewAlbum]
+
+        let fresh = await AppModel.offMain {
+            AppModel.computeCandidates(assets: assets, features: features, decided: decided,
+                                       rules: rules, model: model, recall: recall, excludedAlbums: excluded)
+        }
+        // A newer refresh started meanwhile, or you decided on photos while this was running.
+        guard generation == suggestionGeneration else { return }
+        var list = fresh.filter { decisions[$0.id] == nil }
+        if let currentID = current?.id, let index = list.firstIndex(where: { $0.id == currentID }) {
+            list.insert(list.remove(at: index), at: 0)
+        }
+        candidates = list
+        position = 0
+        undoStack = []
+        refreshMarkedBytes()
+    }
+
+    nonisolated private static func computeCandidates(
+        assets: [PHAsset], features: [String: PhotoFeatures], decided: Set<String>,
+        rules: Rules, model: JunkModel?, recall: Float, excludedAlbums: Set<String>
+    ) -> [Candidate] {
+        let protectedIDs = PhotoLibrary.idsInUserAlbums(excluding: excludedAlbums)
+        let result = rules.suggestions(for: assets, features: features, protectedIDs: protectedIDs)
+        let threshold = model?.threshold(recall: recall) ?? 2
 
         var fresh: [Candidate] = []
-        for asset in allAssets {
+        for asset in assets {
             let id = asset.localIdentifier
-            guard decisions[id] == nil, let f = features[id] else { continue }
+            guard !decided.contains(id), let f = features[id] else { continue }
             var why = result.reasons[id] ?? []
             var probability: Float?
             if let model, let x = Learner.vector(f) {
@@ -220,13 +255,14 @@ final class AppModel {
         if model != nil {
             fresh.sort { ($0.probability ?? 0) > ($1.probability ?? 0) }
         }
-        if let currentID, let index = fresh.firstIndex(where: { $0.id == currentID }) {
-            fresh.insert(fresh.remove(at: index), at: 0)
+        return fresh
+    }
+
+    /// Runs blocking work on the analysis queue and returns its result.
+    nonisolated static func offMain<T>(_ work: @escaping () -> T) async -> T {
+        await withCheckedContinuation { continuation in
+            analysisQueue.async { continuation.resume(returning: work()) }
         }
-        candidates = fresh
-        position = 0
-        undoStack = []
-        refreshMarkedBytes()
     }
 
     private func saveFeatures() {
@@ -332,11 +368,11 @@ final class AppModel {
             position = currentID.flatMap { id in candidates.firstIndex { $0.id == id } } ?? min(position, candidates.count)
             advance()
             undoStack = []
-            message = "Moved \(ids.count) photos to Recently Deleted. You can restore them there for 30 days."
+            message = String(localized: "Moved \(ids.count) photos to Recently Deleted. You can restore them there for 30 days.")
             refreshMarkedBytes()
             Task { await train() }
         } catch {
-            message = "Nothing was deleted. (\(error.localizedDescription))"
+            message = String(localized: "Nothing was deleted. (\(error.localizedDescription))")
         }
     }
 
@@ -349,9 +385,9 @@ final class AppModel {
         defer { busy = false }
         do {
             try await PhotoLibrary.add(assets, toAlbum: deleteAlbum)
-            message = "Added \(ids.count) photos to the “\(deleteAlbum)” album. Nothing was deleted."
+            message = String(localized: "Added \(ids.count) photos to the “\(deleteAlbum)” album. Nothing was deleted.")
         } catch {
-            message = "Couldn't add to the album. (\(error.localizedDescription))"
+            message = String(localized: "Couldn't add to the album. (\(error.localizedDescription))")
         }
     }
 
@@ -408,14 +444,16 @@ final class AppModel {
             junkModel = model
             store.save(model, as: "model.json")
             if explain {
-                message = "Trained on \(model.positives) photos you didn't want and \(model.negatives) you kept. Accuracy: \(Int((model.averagePrecision * 100).rounded()))%"
-                    + (model.measuredInApp ? "." : " — measured mostly on imported photos, so it may be optimistic. Review some suggestions to get a fair number.")
+                let accuracy = Int((model.averagePrecision * 100).rounded())
+                message = model.measuredInApp
+                    ? String(localized: "Trained on \(model.positives) photos you didn't want and \(model.negatives) you kept. Accuracy: \(accuracy)%.")
+                    : String(localized: "Trained on \(model.positives) photos you didn't want and \(model.negatives) you kept. Accuracy: \(accuracy)% — measured mostly on imported photos, so it may be optimistic. Review some suggestions to get a fair number.")
             }
         } else if explain {
             let junkCount = examples.filter { $0.label > 0.5 }.count
-            message = "Not enough to learn from yet: \(junkCount) photos you didn't want (it needs at least 20, ideally a few hundred). Import your past deletions, or review and delete more photos first."
+            message = String(localized: "Not enough to learn from yet: \(junkCount) photos you didn't want (it needs at least 20, ideally a few hundred). Import your past deletions, or review and delete more photos first.")
         }
-        rebuildSuggestions()
+        await refreshSuggestions()
     }
 
     /// Imports the previews made by `photo-tidy export-deleted` (photos in Recently Deleted,
@@ -426,7 +464,7 @@ final class AppModel {
         let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
             .filter { ["jpg", "jpeg"].contains($0.pathExtension.lowercased()) }
         guard !files.isEmpty else {
-            message = "No exported photos in that folder. Run `photo-tidy export-deleted` in Terminal first."
+            message = String(localized: "No exported photos in that folder. Run `photo-tidy export-deleted` in Terminal first.")
             return
         }
         let todo = files.filter { imported[$0.deletingPathExtension().lastPathComponent] == nil }
@@ -456,7 +494,7 @@ final class AppModel {
         }
         store.save(imported, as: "imported.json")
         importProgress = nil
-        message = "Imported \(imported.count) past deletions. Photo Tidy is learning from them now — you can delete that folder."
+        message = String(localized: "Imported \(imported.count) past deletions. Photo Tidy is learning from them now — you can delete that folder.")
         await train()
     }
 

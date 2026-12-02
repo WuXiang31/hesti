@@ -35,30 +35,49 @@ struct LearningView: View {
                     }
                     let randomScore = max(1, Int((m.junkShare * 100).rounded()))
                     let times = m.junkShare > 0 ? Int((m.averagePrecision / m.junkShare).rounded()) : 0
-                    Text("Measured on photos it wasn't trained on. Guessing at random would score about \(randomScore)%" + (times > 1 ? " — this is \(times)× better." : "."))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                    Group {
+                        if times > 1 {
+                            Text("Measured on photos it wasn't trained on. Guessing at random would score about \(randomScore)% — this is \(times)× better.")
+                        } else {
+                            Text("Measured on photos it wasn't trained on. Guessing at random would score about \(randomScore)%.")
+                        }
+                    }
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
                     if !m.measuredInApp {
                         Label("This number is measured mostly on imported photos, so it may be optimistic. Review and delete some suggestions here and it will switch to a fair measurement on your library.", systemImage: "info.circle")
                             .foregroundStyle(.secondary)
                     }
                     if m.measuredInApp, m.imported > 0 {
-                        Text(m.usedImported ?? true ? "Your imported past deletions are helping." : "Your imported past deletions didn't help on your library, so they're set aside for now.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
+                        Group {
+                            if m.usedImported ?? true {
+                                Text("Your imported past deletions are helping.")
+                            } else {
+                                Text("Your imported past deletions didn't help on your library, so they're set aside for now.")
+                            }
+                        }
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                     }
                     if m.looksTooGood {
                         Label("This is suspiciously perfect — something other than the photos themselves may be giving the answer away. Please report it on GitHub.", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                     }
-                    Text("Last trained \(m.trainedAt.formatted(date: .abbreviated, time: .shortened))\(m.imported > 0 ? " · includes \(m.imported) imported past deletions" : "")")
-                        .font(.callout)
+                    let when = m.trainedAt.formatted(date: .abbreviated, time: .shortened)
+                    Group {
+                        if m.imported > 0 {
+                            Text("Last trained \(when) · includes \(m.imported) imported past deletions")
+                        } else {
+                            Text("Last trained \(when)")
+                        }
+                    }
+                    .font(.callout)
                         .foregroundStyle(.secondary)
                 } else {
                     Text("Not trained yet. Review a few hundred photos (or import your past deletions below) and Photo Tidy will learn what you don't want.")
                         .font(.body)
                 }
-                Button(model.training ? "Training…" : "Train Now") {
+                Button(model.training ? LocalizedStringKey("Training…") : LocalizedStringKey("Train Now")) {
                     Task { await model.train(explain: true) }
                 }
                 .disabled(model.training)
@@ -146,8 +165,8 @@ struct LearningView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Import"
-        panel.message = "Choose the folder created by “photo-tidy export-deleted” (usually photo-tidy-deleted in your home folder)."
+        panel.prompt = String(localized: "Import")
+        panel.message = String(localized: "Choose the folder created by “photo-tidy export-deleted” (usually photo-tidy-deleted in your home folder).")
         if panel.runModal() == .OK, let url = panel.url {
             Task { await model.importPastDeletions(from: url) }
         }
@@ -156,7 +175,7 @@ struct LearningView: View {
 
 private struct Stat: View {
     let value: String
-    let label: String
+    let label: LocalizedStringKey
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
