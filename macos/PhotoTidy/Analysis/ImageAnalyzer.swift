@@ -16,9 +16,11 @@ enum ImageAnalyzer {
         // Brightness and dark share.
         var sum = 0
         var dark = 0
+        var bright = 0
         for value in gray.pixels {
             sum += Int(value)
             if value < 25 { dark += 1 }
+            if value > 245 { bright += 1 }
         }
         let count = max(1, gray.pixels.count)
 
@@ -45,6 +47,7 @@ enum ImageAnalyzer {
             sharpnessPeak: Float(log1p(peak)),
             brightness: Float(sum) / Float(count) / 255,
             darkFraction: Float(dark) / Float(count),
+            brightFraction: Float(bright) / Float(count),
             dhash: differenceHash(image),
             aesthetics: vision.aesthetics,
             isUtility: vision.isUtility,
@@ -237,15 +240,28 @@ enum ImageAnalyzer {
         return result
     }
 
-    /// Faces in the photo, for picking the best of a group of similar shots. Run on its own for
-    /// photos measured before faces were (same 512 px preparation as `analyze`).
-    static func faces(_ input: CGImage) -> (count: Int, quality: Float?) {
+    struct GroupExtras {
+        var faceCount: Int
+        var faceQuality: Float?
+        var brightFraction: Float
+    }
+
+    /// Faces and blown-out highlights, for picking the best of a group of similar shots. Run on
+    /// its own for photos measured before these were (same 512 px preparation as `analyze`).
+    static func groupExtras(_ input: CGImage) -> GroupExtras {
         let image = normalized(input, maxSide: 512)
+        let gray = grayscale(image, maxSide: 512)
+        let bright = gray.pixels.reduce(0) { $0 + ($1 > 245 ? 1 : 0) }
+        var extras = GroupExtras(faceCount: 0, faceQuality: nil,
+                                 brightFraction: Float(bright) / Float(max(1, gray.pixels.count)))
         let request = VNDetectFaceCaptureQualityRequest()
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        guard (try? handler.perform([request])) != nil else { return (0, nil) }
-        let (count, quality) = faceSummary(request)
-        return (count ?? 0, quality)
+        if (try? handler.perform([request])) != nil {
+            let (count, quality) = faceSummary(request)
+            extras.faceCount = count ?? 0
+            extras.faceQuality = quality
+        }
+        return extras
     }
 
     /// Number of faces, and the capture quality (0…1: sharp, eyes open, facing the camera) of

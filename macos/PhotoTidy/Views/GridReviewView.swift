@@ -1,3 +1,4 @@
+import Photos
 import SwiftUI
 
 /// Everything Photo Tidy is sure about, already selected. Skim it, click the few you want to
@@ -15,7 +16,7 @@ struct SuggestedView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Suggested to Delete")
                         .font(.title2.bold())
-                    Text("Everything here is selected. Click the photos you want to keep, then delete the rest.")
+                    Text("Everything here is selected. Click the photos you want to keep, then delete the rest. In a group of similar shots, click Photo Tidy’s pick to swap it for another.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                 }
@@ -47,10 +48,17 @@ struct SuggestedView: View {
                             let items = model.sure.filter { $0.kind == kind }
                             if !items.isEmpty {
                                 Section {
-                                    LazyVGrid(columns: columns, spacing: 10) {
-                                        ForEach(items) { item in
-                                            SuggestedCell(candidate: item, kept: model.spared.contains(item.id)) {
-                                                model.toggleSpared(item.id)
+                                    if kind == .similar {
+                                        ForEach(groups(of: items), id: \.first) { ids in
+                                            groupGrid(ids)
+                                        }
+                                    } else {
+                                        LazyVGrid(columns: columns, spacing: 10) {
+                                            ForEach(items) { item in
+                                                SuggestedCell(asset: item.asset, kept: model.isKept(item.id), pick: false,
+                                                              reason: Reason.localized(item.reasons.first ?? "")) {
+                                                    model.toggleSpared(item.id)
+                                                }
                                             }
                                         }
                                     }
@@ -82,16 +90,54 @@ struct SuggestedView: View {
     }
 }
 
-/// Selected photos have a red trash badge; one you clicked to keep turns green.
+extension SuggestedView {
+    /// Each group of similar shots: Photo Tidy's picks first, then the rest of the group that's
+    /// suggested for deletion.
+    func groups(of items: [Candidate]) -> [[String]] {
+        var order: [String] = []
+        var members: [String: [String]] = [:]
+        for item in items {
+            let key = item.group?.first ?? item.id
+            if members[key] == nil {
+                order.append(key)
+                members[key] = item.keepers ?? []
+            }
+            members[key]?.append(item.id)
+        }
+        return order.compactMap { members[$0] }
+    }
+
+    func groupGrid(_ ids: [String]) -> some View {
+        let picks = Set(model.keeperIDs)
+        return LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(ids, id: \.self) { id in
+                if let asset = model.asset(id) {
+                    let isPick = picks.contains(id)
+                    let reason = isPick ? "" : Reason.localized(model.sure.first { $0.id == id }?.reasons.first ?? "")
+                    SuggestedCell(asset: asset, kept: model.isKept(id), pick: isPick, reason: reason) {
+                        if isPick { model.toggleDropped(id) } else { model.toggleSpared(id) }
+                    }
+                }
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.secondary.opacity(0.08)))
+    }
+}
+
+/// Photos that will be deleted have a red trash badge; ones being kept are green, and Photo
+/// Tidy's pick in a group of similar shots says so.
 struct SuggestedCell: View {
-    let candidate: Candidate
+    let asset: PHAsset
     let kept: Bool
+    let pick: Bool
+    let reason: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
-                AssetImage(asset: candidate.asset, side: 400)
+                AssetImage(asset: asset, side: 400)
                     .frame(height: 150)
                     .frame(maxWidth: .infinity)
                     .background(.quaternary)
@@ -106,10 +152,14 @@ struct SuggestedCell: View {
                             .padding(6)
                     }
                 Group {
-                    if kept {
+                    if pick && kept {
+                        Label("Best shot · keeping", systemImage: "star.fill").foregroundStyle(.green)
+                    } else if kept {
                         Text("Keeping").foregroundStyle(.green)
+                    } else if pick {
+                        Text("Deleting instead").foregroundStyle(.red)
                     } else {
-                        Text(verbatim: Reason.localized(candidate.reasons.first ?? "")).foregroundStyle(.secondary)
+                        Text(verbatim: reason).foregroundStyle(.secondary)
                     }
                 }
                 .font(.callout)

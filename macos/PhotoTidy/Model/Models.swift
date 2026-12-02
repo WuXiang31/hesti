@@ -18,6 +18,8 @@ struct PhotoFeatures: Codable {
     var brightness: Float
     /// Share of pixels that are nearly black.
     var darkFraction: Float
+    /// Share of pixels that are blown out to white (nil for older measurements).
+    var brightFraction: Float?
     /// 64-bit difference hash, for spotting near-identical shots.
     var dhash: UInt64
     /// Apple Vision aesthetics score, -1…1 (nil if unavailable).
@@ -84,7 +86,18 @@ struct Candidate: Identifiable {
     let confidence: Confidence
     /// For sure suggestions: which section of the grid it goes in.
     let kind: SuggestionKind?
+    /// For similar shots: the photos of its group that Photo Tidy keeps, best first.
+    let keepers: [String]?
     var date: Date? { asset.creationDate }
+}
+
+/// You overrode Photo Tidy's pick in a group of similar shots. Kept for learning your taste.
+struct GroupChoice: Codable {
+    /// Every photo of the group, Photo Tidy's best first.
+    var group: [String]
+    var suggestedKeep: [String]
+    var kept: [String]
+    var date: Date
 }
 
 enum SidebarItem: Hashable {

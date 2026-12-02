@@ -19,6 +19,8 @@ struct Rules {
         /// Similar shots of people where the best pick isn't clear-cut: never deleted without
         /// you looking at them.
         var uncertain: Set<String> = []
+        /// photo id → the photos kept from its group, best first
+        var keepers: [String: [String]] = [:]
     }
 
     var keep = KeepRules()
@@ -70,10 +72,12 @@ struct Rules {
                 if nearlyAsGood && good && distinct { kept.append(asset) }
             }
             let keptIDs = Set(kept.map(\.localIdentifier))
+            let keeperIDs = kept.map(\.localIdentifier)
 
             for (index, asset) in ranked.enumerated() {
                 let id = asset.localIdentifier
                 result.groups[id] = ids
+                result.keepers[id] = keeperIDs
                 guard !keptIDs.contains(id) else { continue }
                 result.reasons[id, default: []].append("Similar shot \(index + 1) of \(group.count)")
                 if hasPeople {
@@ -178,10 +182,19 @@ struct Rules {
         return sorted[min(sorted.count - 1, Int(Double(sorted.count) * share))]
     }
 
-    /// How good a shot is: Apple's aesthetics score and sharpness, and with people in it,
-    /// mostly how good their faces came out (sharp, eyes open, looking at the camera).
+    /// Blown-out highlights up to this share of the frame are normal (sky, lamps, white walls).
+    var brightAllowance: Float = 0.05
+    /// Penalty per unit of blown-out share above the allowance (20% over costs 0.4).
+    var overexposurePenalty: Float = 2
+
+    /// How good a shot is: Apple's aesthetics score and sharpness, minus blown-out highlights,
+    /// and with people in it, mostly how good their faces came out (sharp, eyes open, looking
+    /// at the camera).
     func quality(_ x: PhotoFeatures) -> Float {
         var q = (x.aesthetics ?? 0) + 0.15 * peakSharpness(x) + 0.05 * x.sharpness
+        if let bright = x.brightFraction {
+            q -= overexposurePenalty * max(0, bright - brightAllowance)
+        }
         if (x.faceCount ?? 0) > 0, let face = x.faceQuality {
             q += 1.5 * face
         }

@@ -36,6 +36,9 @@ final class AppModel {
     var sure: [Candidate] = []
     /// Sure suggestions you clicked to keep. They're saved as "keep" when you delete the rest.
     var spared: Set<String> = []
+    /// Photos Photo Tidy chose to keep from a group of similar shots, that you clicked to
+    /// delete instead (because you prefer another shot of the group).
+    var dropped: Set<String> = []
     var position = 0
     var decisions: [String: Decision] = [:]
     var message: String?
@@ -122,7 +125,7 @@ final class AppModel {
         if todo.isEmpty {
             await refreshSuggestions()
             phase = .ready
-            await measureFacesInSimilarGroups()
+            await measureGroupExtras()
             if junkModel == nil { await train() }
             return
         }
@@ -168,20 +171,20 @@ final class AppModel {
         await refreshSuggestions()
         scanProgress = nil
         phase = .ready
-        await measureFacesInSimilarGroups()
+        await measureGroupExtras()
         await train()
     }
 
-    /// Photos measured before Photo Tidy looked at faces: measure the faces of the ones in a
-    /// group of similar shots (only those need it, to pick the best), then refresh.
-    private func measureFacesInSimilarGroups() async {
+    /// Photos measured before Photo Tidy looked at faces and blown-out highlights: measure
+    /// those for the ones in a group of similar shots (only they need it, to pick the best).
+    private func measureGroupExtras() async {
         let assets = allAssets
         let features = self.features
         let rules = self.rules
         let todo: [PHAsset] = await AppModel.offMain {
             rules.similarGroups(assets, features: features)
                 .flatMap { $0 }
-                .filter { features[$0.localIdentifier]?.faceCount == nil }
+                .filter { features[$0.localIdentifier]?.faceCount == nil || features[$0.localIdentifier]?.brightFraction == nil }
         }
         guard !todo.isEmpty else { return }
         scanProgress = ScanProgress(done: 0, total: todo.count)
@@ -190,16 +193,17 @@ final class AppModel {
         var done = 0
         var next = 0
         let parallel = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
-        await withTaskGroup(of: (String, (count: Int, quality: Float?)?).self) { group in
+        await withTaskGroup(of: (String, ImageAnalyzer.GroupExtras?).self) { group in
             while next < min(parallel, todo.count) {
                 let asset = todo[next]
                 next += 1
-                group.addTask { (asset.localIdentifier, await AppModel.measureFaces(asset)) }
+                group.addTask { (asset.localIdentifier, await AppModel.measureGroupExtras(asset)) }
             }
             while let result = await group.next() {
-                if let faces = result.1, var f = self.features[result.0] {
-                    f.faceCount = faces.count
-                    f.faceQuality = faces.quality
+                if let extras = result.1, var f = self.features[result.0] {
+                    f.faceCount = extras.faceCount
+                    f.faceQuality = extras.faceQuality
+                    f.brightFraction = extras.brightFraction
                     self.features[result.0] = f
                 }
                 done += 1
@@ -209,7 +213,7 @@ final class AppModel {
                 if next < todo.count {
                     let asset = todo[next]
                     next += 1
-                    group.addTask { (asset.localIdentifier, await AppModel.measureFaces(asset)) }
+                    group.addTask { (asset.localIdentifier, await AppModel.measureGroupExtras(asset)) }
                 }
             }
         }
@@ -217,11 +221,11 @@ final class AppModel {
         await refreshSuggestions()
     }
 
-    nonisolated static func measureFaces(_ asset: PHAsset) async -> (count: Int, quality: Float?)? {
+    nonisolated static func measureGroupExtras(_ asset: PHAsset) async -> ImageAnalyzer.GroupExtras? {
         guard let image = await PhotoLibrary.cgImage(for: asset, side: 512) else { return nil }
         return await withCheckedContinuation { continuation in
             analysisQueue.async {
-                continuation.resume(returning: ImageAnalyzer.faces(image))
+                continuation.resume(returning: ImageAnalyzer.groupExtras(image))
             }
         }
     }
@@ -282,6 +286,7 @@ final class AppModel {
         sure = undecided.filter { $0.confidence == .sure }
             .sorted { ($0.kind ?? .learned, $0.date ?? .distantPast) < ($1.kind ?? .learned, $1.date ?? .distantPast) }
         spared.formIntersection(Set(sure.map(\.id)))
+        dropped.formIntersection(keeperIDs)
         position = 0
         undoStack = []
         refreshMarkedBytes()
@@ -336,7 +341,8 @@ final class AppModel {
             }
             fresh.append(Candidate(id: id, asset: asset, reasons: why,
                                    group: result.groups[id], probability: probability,
-                                   confidence: kind == nil ? .unsure : .sure, kind: kind))
+                                   confidence: kind == nil ? .unsure : .sure, kind: kind,
+                                   keepers: result.keepers[id]))
         }
         if model != nil {
             fresh.sort { ($0.probability ?? 0) > ($1.probability ?? 0) }
@@ -438,7 +444,22 @@ final class AppModel {
     // MARK: - Suggested to delete
 
     /// Sure suggestions that will be deleted (everything you didn't click to keep).
-    var sureToDelete: [Candidate] { sure.filter { !spared.contains($0.id) } }
+    var sureToDelete: [String] {
+        sure.filter { !spared.contains($0.id) }.map(\.id) + dropped.sorted()
+    }
+
+    /// Whether a photo shown in "Suggested to Delete" is going to be kept.
+    func isKept(_ id: String) -> Bool {
+        spared.contains(id) || (keeperIDs.contains(id) && !dropped.contains(id))
+    }
+
+    /// The photos kept from groups of similar shots that have something suggested.
+    var keeperIDs: Set<String> { Set(sure.compactMap(\.keepers).joined()) }
+
+    /// Click a photo Photo Tidy kept from a group to delete it instead, and again to keep it.
+    func toggleDropped(_ id: String) {
+        if dropped.contains(id) { dropped.remove(id) } else { dropped.insert(id) }
+    }
 
     /// Click a photo in "Suggested to Delete" to keep it; click again to delete it after all.
     func toggleSpared(_ id: String) {
@@ -448,14 +469,41 @@ final class AppModel {
     /// Deletes every sure suggestion you didn't rescue, and remembers the rescued ones as
     /// "keep" so they aren't suggested again (and so Photo Tidy learns from them).
     func deleteSuggested() async {
-        let ids = sureToDelete.map(\.id)
+        let ids = sureToDelete
         guard !ids.isEmpty else { return }
+        let choices = groupChoices(deleting: Set(ids))
         let deleted = await delete(ids)
         guard deleted else { return }
+        rememberGroupChoices(choices)
         for id in spared { decisions[id] = .keep }
         store.save(decisions, as: "decisions.json")
         sure.removeAll { spared.contains($0.id) }
         spared = []
+        dropped = []
+    }
+
+    /// For each group of similar shots where you overrode Photo Tidy's pick: what you kept
+    /// and what you deleted. Saved for later, so it can learn which shot you prefer.
+    private func groupChoices(deleting: Set<String>) -> [GroupChoice] {
+        var seen = Set<String>()
+        var choices: [GroupChoice] = []
+        for candidate in sure {
+            guard let group = candidate.group, let keepers = candidate.keepers,
+                  let first = group.first, seen.insert(first).inserted else { continue }
+            let overridden = group.contains { spared.contains($0) || dropped.contains($0) }
+            guard overridden else { continue }
+            choices.append(GroupChoice(group: group, suggestedKeep: keepers,
+                                       kept: group.filter { !deleting.contains($0) },
+                                       date: Date()))
+        }
+        return choices
+    }
+
+    private func rememberGroupChoices(_ choices: [GroupChoice]) {
+        guard !choices.isEmpty else { return }
+        var all = store.load("group-choices.json", as: [GroupChoice].self) ?? []
+        all.append(contentsOf: choices)
+        store.save(all, as: "group-choices.json")
     }
 
     /// Moves the marked photos to Recently Deleted (macOS asks for confirmation first).
@@ -484,6 +532,7 @@ final class AppModel {
             candidates.removeAll { gone.contains($0.id) }
             sure.removeAll { gone.contains($0.id) }
             spared.subtract(gone)
+            dropped.subtract(gone)
             position = currentID.flatMap { id in candidates.firstIndex { $0.id == id } } ?? min(position, candidates.count)
             advance()
             undoStack = []

@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld" : {
-
-    },
+    "%lld" : {},
     "%lld / %lld" : {
       "localizations" : {
         "en" : {
@@ -54,30 +52,7 @@
         }
       }
     },
-    "%lld suggestions" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 条建议"
-          }
-        }
-      }
-    },
-    "%lld%%" : {
-
-    },
-    "accuracy (average precision)" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "准确率（平均精度）"
-          }
-        }
-      }
-    },
+    "%lld%%" : {},
     "Add to “%@” Album" : {
       "localizations" : {
         "zh-Hans" : {
@@ -114,6 +89,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许访问照片"
+          }
+        }
+      }
+    },
+    "Best shot · keeping" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最佳 · 保留"
           }
         }
       }
@@ -198,17 +183,6 @@
         }
       }
     },
-    "Click a photo to mark it for deletion; click again to keep it." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点击照片标记为删除，再点一次改为保留。"
-          }
-        }
-      }
-    },
     "Click the ones you want to keep — the best-looking one is already selected. Unselect all to delete them all." : {
       "localizations" : {
         "zh-Hans" : {
@@ -239,16 +213,6 @@
         }
       }
     },
-    "confirm" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "确认"
-          }
-        }
-      }
-    },
     "Copy Command" : {
       "localizations" : {
         "zh-Hans" : {
@@ -269,7 +233,7 @@
         }
       }
     },
-    "delete" : {
+    "DELETE" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -280,16 +244,6 @@
       }
     },
     "Delete" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除"
-          }
-        }
-      }
-    },
-    "DELETE" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -329,6 +283,16 @@
         }
       }
     },
+    "Deleting instead" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改为删除"
+          }
+        }
+      }
+    },
     "Edited photos" : {
       "localizations" : {
         "zh-Hans" : {
@@ -339,12 +303,12 @@
         }
       }
     },
-    "Everything here is selected. Click the photos you want to keep, then delete the rest." : {
+    "Everything here is selected. Click the photos you want to keep, then delete the rest. In a group of similar shots, click Photo Tidy’s pick to swap it for another." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这里的照片都已选中。点一下想保留的，其余的一次删掉。"
+            "value" : "这里的照片都已选中。点一下想保留的，其余的一次删掉。相似照片组里，点一下 Photo Tidy 选的那张，就能换成别的。"
           }
         }
       }
@@ -409,17 +373,6 @@
         }
       }
     },
-    "Grid" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "网格"
-          }
-        }
-      }
-    },
     "Have a look at “Not Sure” for the rest." : {
       "localizations" : {
         "zh-Hans" : {
@@ -450,22 +403,22 @@
         }
       }
     },
-    "Import past deletions" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入历史删除"
-          }
-        }
-      }
-    },
     "Import Past Deletions…" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入历史删除…"
+          }
+        }
+      }
+    },
+    "Import past deletions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入历史删除"
           }
         }
       }
@@ -490,7 +443,7 @@
         }
       }
     },
-    "keep" : {
+    "KEEP" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -501,16 +454,6 @@
       }
     },
     "Keep" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保留"
-          }
-        }
-      }
-    },
-    "KEEP" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -536,17 +479,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部保留"
-          }
-        }
-      }
-    },
-    "Keep All Unmarked" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保留所有未标记的"
           }
         }
       }
@@ -761,22 +693,22 @@
         }
       }
     },
-    "Not enough to learn from yet: %lld photos you didn't want (it needs at least 20, ideally a few hundred). Import your past deletions, or review and delete more photos first." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还不够学习：只有 %lld 张你不要的照片（至少需要 20 张，最好几百张）。请先导入历史删除记录，或审阅并删除更多照片。"
-          }
-        }
-      }
-    },
     "Not Sure" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "待确认"
+          }
+        }
+      }
+    },
+    "Not enough to learn from yet: %lld photos you didn't want (it needs at least 20, ideally a few hundred). Import your past deletions, or review and delete more photos first." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还不够学习：只有 %lld 张你不要的照片（至少需要 20 张，最好几百张）。请先导入历史删除记录，或审阅并删除更多照片。"
           }
         }
       }
@@ -821,17 +753,6 @@
         }
       }
     },
-    "Nothing to review" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有需要审阅的照片"
-          }
-        }
-      }
-    },
     "Nothing was deleted. (%@)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -862,16 +783,6 @@
         }
       }
     },
-    "Open “Marked to Delete” to free up the space." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开“待删除”来释放空间。"
-          }
-        }
-      }
-    },
     "Open System Settings" : {
       "localizations" : {
         "zh-Hans" : {
@@ -882,9 +793,17 @@
         }
       }
     },
-    "Photo Tidy" : {
-
+    "Open “Marked to Delete” to free up the space." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“待删除”来释放空间。"
+          }
+        }
+      }
     },
+    "Photo Tidy" : {},
     "Photo Tidy can't see your photos" : {
       "localizations" : {
         "zh-Hans" : {
@@ -905,9 +824,6 @@
         }
       }
     },
-    "photo-tidy export-deleted" : {
-
-    },
     "Photos that are in any of your albums" : {
       "localizations" : {
         "zh-Hans" : {
@@ -918,43 +834,12 @@
         }
       }
     },
-    "photos you didn't want" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你不要的照片"
-          }
-        }
-      }
-    },
-    "photos you kept" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你保留的照片"
-          }
-        }
-      }
-    },
     "Press → on a photo in “Not Sure”, or open “Suggested to Delete”." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "在「待确认」里按 →，或打开「建议删除」。"
-          }
-        }
-      }
-    },
-    "Press → on a photo in “To Review” to mark it." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在“待审阅”中对照片按 → 即可标记。"
           }
         }
       }
@@ -985,16 +870,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在扫描 %1$lld / %2$lld…"
-          }
-        }
-      }
-    },
-    "select" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择"
           }
         }
       }
@@ -1119,17 +994,6 @@
         }
       }
     },
-    "To Review" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "待审阅"
-          }
-        }
-      }
-    },
     "Train Now" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1176,16 +1040,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请在“系统设置 → 隐私与安全性 → 照片”中打开 Photo Tidy，然后回到这里。"
-          }
-        }
-      }
-    },
-    "undo" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "撤销"
           }
         }
       }
@@ -1276,6 +1130,87 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入的历史删除记录对你的照片库没有帮助，暂时不使用。"
+          }
+        }
+      }
+    },
+    "accuracy (average precision)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "准确率（平均精度）"
+          }
+        }
+      }
+    },
+    "confirm" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认"
+          }
+        }
+      }
+    },
+    "delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "keep" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留"
+          }
+        }
+      }
+    },
+    "photo-tidy export-deleted" : {},
+    "photos you didn't want" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你不要的照片"
+          }
+        }
+      }
+    },
+    "photos you kept" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你保留的照片"
+          }
+        }
+      }
+    },
+    "select" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择"
+          }
+        }
+      }
+    },
+    "undo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
           }
         }
       }
