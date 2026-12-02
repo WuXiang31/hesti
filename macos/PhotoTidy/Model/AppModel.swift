@@ -78,6 +78,7 @@ final class AppModel {
     }
 
     init() {
+        _ = AppLanguage.atLaunch
         features = store.load("features.json", as: [String: PhotoFeatures].self) ?? [:]
         decisions = store.load("decisions.json", as: [String: Decision].self) ?? [:]
         imported = store.load("imported.json", as: [String: PhotoFeatures].self) ?? [:]
@@ -446,6 +447,20 @@ final class AppModel {
     /// Sure suggestions that will be deleted (everything you didn't click to keep).
     var sureToDelete: [String] {
         sure.filter { !spared.contains($0.id) }.map(\.id) + dropped.sorted()
+    }
+
+    /// Groups of similar shots (by their first photo) where every photo is going to be deleted,
+    /// because you also clicked away Photo Tidy's pick. Allowed, but worth a warning.
+    var wholeGroupsDeleted: Set<String> {
+        let deleting = Set(sureToDelete)
+        var result = Set<String>()
+        for candidate in sure {
+            if let group = candidate.group, let first = group.first,
+               group.allSatisfy({ deleting.contains($0) }) {
+                result.insert(first)
+            }
+        }
+        return result
     }
 
     /// Whether a photo shown in "Suggested to Delete" is going to be kept.

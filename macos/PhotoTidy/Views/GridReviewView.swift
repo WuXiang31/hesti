@@ -11,6 +11,7 @@ struct SuggestedView: View {
 
     var body: some View {
         let toDelete = model.sureToDelete.count
+        let wholeGroups = model.wholeGroupsDeleted.count
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -19,6 +20,11 @@ struct SuggestedView: View {
                     Text("Everything here is selected. Click the photos you want to keep, then delete the rest. In a group of similar shots, click Photo Tidy’s pick to swap it for another.")
                         .font(.body)
                         .foregroundStyle(.secondary)
+                    if wholeGroups > 0 {
+                        Label("\(wholeGroups) groups of similar shots will be deleted completely — no photo of them is kept.",
+                              systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
                 }
                 Spacer()
                 Button("Delete \(toDelete) Photos…", role: .destructive) {
@@ -85,7 +91,11 @@ struct SuggestedView: View {
                 Task { await model.deleteSuggested() }
             }
         } message: {
-            Text("You can still restore them from Recently Deleted in Photos for 30 days.")
+            if wholeGroups > 0 {
+                Text("\(wholeGroups) groups of similar shots will be deleted completely. You can still restore them from Recently Deleted in Photos for 30 days.")
+            } else {
+                Text("You can still restore them from Recently Deleted in Photos for 30 days.")
+            }
         }
     }
 }
@@ -109,7 +119,14 @@ extension SuggestedView {
 
     func groupGrid(_ ids: [String]) -> some View {
         let picks = Set(model.keeperIDs)
-        return LazyVGrid(columns: columns, spacing: 10) {
+        let allGone = ids.first.map { model.wholeGroupsDeleted.contains($0) } ?? false
+        return VStack(alignment: .leading, spacing: 8) {
+            if allGone {
+                Label("This whole group will be deleted", systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+            }
+            LazyVGrid(columns: columns, spacing: 10) {
             ForEach(ids, id: \.self) { id in
                 if let asset = model.asset(id) {
                     let isPick = picks.contains(id)
@@ -119,9 +136,11 @@ extension SuggestedView {
                     }
                 }
             }
+            }
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.secondary.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(allGone ? Color.orange : Color.clear, lineWidth: 2))
     }
 }
 

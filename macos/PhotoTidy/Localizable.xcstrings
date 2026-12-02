@@ -12,6 +12,26 @@
         }
       }
     },
+    "%lld groups of similar shots will be deleted completely — no photo of them is kept." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 组相似照片会被整组删除，一张都不保留。"
+          }
+        }
+      }
+    },
+    "%lld groups of similar shots will be deleted completely. You can still restore them from Recently Deleted in Photos for 30 days." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 组相似照片会被整组删除。30 天内仍可在“照片”的“最近删除”中恢复。"
+          }
+        }
+      }
+    },
     "%lld imported" : {
       "localizations" : {
         "zh-Hans" : {
@@ -503,6 +523,16 @@
         }
       }
     },
+    "Language" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        }
+      }
+    },
     "Last trained %@" : {
       "localizations" : {
         "zh-Hans" : {
@@ -844,6 +874,16 @@
         }
       }
     },
+    "Same as System" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
     "Saved images (downloaded or from chat apps)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -970,6 +1010,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这个数字主要基于导入的照片，可能偏乐观。在这里审阅并删除一些建议后，会改为在你的照片库上公平测量。"
+          }
+        }
+      }
+    },
+    "This whole group will be deleted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一组会全部删除"
           }
         }
       }
