@@ -30,7 +30,12 @@ final class AppModel {
     var phase: Phase = .needsAccess
     /// Non-nil while a scan is running in the background.
     var scanProgress: ScanProgress?
+    /// Suggestions Photo Tidy isn't sure about, reviewed one at a time ("Not Sure").
     var candidates: [Candidate] = []
+    /// Suggestions it is sure about, shown all at once and pre-selected ("Suggested to Delete").
+    var sure: [Candidate] = []
+    /// Sure suggestions you clicked to keep. They're saved as "keep" when you delete the rest.
+    var spared: Set<String> = []
     var position = 0
     var decisions: [String: Decision] = [:]
     var message: String?
@@ -117,6 +122,7 @@ final class AppModel {
         if todo.isEmpty {
             await refreshSuggestions()
             phase = .ready
+            await measureFacesInSimilarGroups()
             if junkModel == nil { await train() }
             return
         }
@@ -162,7 +168,62 @@ final class AppModel {
         await refreshSuggestions()
         scanProgress = nil
         phase = .ready
+        await measureFacesInSimilarGroups()
         await train()
+    }
+
+    /// Photos measured before Photo Tidy looked at faces: measure the faces of the ones in a
+    /// group of similar shots (only those need it, to pick the best), then refresh.
+    private func measureFacesInSimilarGroups() async {
+        let assets = allAssets
+        let features = self.features
+        let rules = self.rules
+        let todo: [PHAsset] = await AppModel.offMain {
+            rules.similarGroups(assets, features: features)
+                .flatMap { $0 }
+                .filter { features[$0.localIdentifier]?.faceCount == nil }
+        }
+        guard !todo.isEmpty else { return }
+        scanProgress = ScanProgress(done: 0, total: todo.count)
+        defer { scanProgress = nil }
+
+        var done = 0
+        var next = 0
+        let parallel = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
+        await withTaskGroup(of: (String, (count: Int, quality: Float?)?).self) { group in
+            while next < min(parallel, todo.count) {
+                let asset = todo[next]
+                next += 1
+                group.addTask { (asset.localIdentifier, await AppModel.measureFaces(asset)) }
+            }
+            while let result = await group.next() {
+                if let faces = result.1, var f = self.features[result.0] {
+                    f.faceCount = faces.count
+                    f.faceQuality = faces.quality
+                    self.features[result.0] = f
+                }
+                done += 1
+                if done % 20 == 0 || done == todo.count {
+                    scanProgress = ScanProgress(done: done, total: todo.count)
+                }
+                if next < todo.count {
+                    let asset = todo[next]
+                    next += 1
+                    group.addTask { (asset.localIdentifier, await AppModel.measureFaces(asset)) }
+                }
+            }
+        }
+        saveFeatures()
+        await refreshSuggestions()
+    }
+
+    nonisolated static func measureFaces(_ asset: PHAsset) async -> (count: Int, quality: Float?)? {
+        guard let image = await PhotoLibrary.cgImage(for: asset, side: 512) else { return nil }
+        return await withCheckedContinuation { continuation in
+            analysisQueue.async {
+                continuation.resume(returning: ImageAnalyzer.faces(image))
+            }
+        }
     }
 
     /// Heavy, blocking work (pixels + Vision) runs on its own queue so it never ties up Swift's
@@ -212,11 +273,15 @@ final class AppModel {
         }
         // A newer refresh started meanwhile, or you decided on photos while this was running.
         guard generation == suggestionGeneration else { return }
-        var list = fresh.filter { decisions[$0.id] == nil }
+        let undecided = fresh.filter { decisions[$0.id] == nil }
+        var list = undecided.filter { $0.confidence == .unsure }
         if let currentID = current?.id, let index = list.firstIndex(where: { $0.id == currentID }) {
             list.insert(list.remove(at: index), at: 0)
         }
         candidates = list
+        sure = undecided.filter { $0.confidence == .sure }
+            .sorted { ($0.kind ?? .learned, $0.date ?? .distantPast) < ($1.kind ?? .learned, $1.date ?? .distantPast) }
+        spared.formIntersection(Set(sure.map(\.id)))
         position = 0
         undoStack = []
         refreshMarkedBytes()
@@ -249,8 +314,29 @@ final class AppModel {
                 }
             }
             guard !why.isEmpty else { continue }
+            // Sure: a weaker shot in a group of similar ones (the best is always kept), nearly
+            // black or blurry, or something the model is confident about. Everything else
+            // ("looks accidental", borderline model picks) waits in "Not Sure".
+            let kind: SuggestionKind?
+            if let group = result.groups[id], group.first == id {
+                // The best of a group is never deleted without you looking at it, or a whole
+                // burst could disappear.
+                kind = nil
+            } else if result.uncertain.contains(id) {
+                // People in it and the faces are about as good as in the best shot.
+                kind = nil
+            } else if why.contains(where: { $0.hasPrefix("Similar shot") }) {
+                kind = .similar
+            } else if why.contains("Nearly black") || why.contains("Blurry") {
+                kind = .poor
+            } else if let probability, probability >= max(threshold, Self.sureProbability) {
+                kind = .learned
+            } else {
+                kind = nil
+            }
             fresh.append(Candidate(id: id, asset: asset, reasons: why,
-                                   group: result.groups[id], probability: probability))
+                                   group: result.groups[id], probability: probability,
+                                   confidence: kind == nil ? .unsure : .sure, kind: kind))
         }
         if model != nil {
             fresh.sort { ($0.probability ?? 0) > ($1.probability ?? 0) }
@@ -346,11 +432,42 @@ final class AppModel {
         }
     }
 
+    /// The learned model has to be at least this sure for a photo to skip "Not Sure".
+    nonisolated static let sureProbability: Float = 0.85
+
+    // MARK: - Suggested to delete
+
+    /// Sure suggestions that will be deleted (everything you didn't click to keep).
+    var sureToDelete: [Candidate] { sure.filter { !spared.contains($0.id) } }
+
+    /// Click a photo in "Suggested to Delete" to keep it; click again to delete it after all.
+    func toggleSpared(_ id: String) {
+        if spared.contains(id) { spared.remove(id) } else { spared.insert(id) }
+    }
+
+    /// Deletes every sure suggestion you didn't rescue, and remembers the rescued ones as
+    /// "keep" so they aren't suggested again (and so Photo Tidy learns from them).
+    func deleteSuggested() async {
+        let ids = sureToDelete.map(\.id)
+        guard !ids.isEmpty else { return }
+        let deleted = await delete(ids)
+        guard deleted else { return }
+        for id in spared { decisions[id] = .keep }
+        store.save(decisions, as: "decisions.json")
+        sure.removeAll { spared.contains($0.id) }
+        spared = []
+    }
+
     /// Moves the marked photos to Recently Deleted (macOS asks for confirmation first).
     func deleteMarked() async {
-        let ids = markedIDs
+        await delete(markedIDs)
+    }
+
+    /// Moves these photos to Recently Deleted. Returns false if nothing was deleted.
+    @discardableResult
+    private func delete(_ ids: [String]) async -> Bool {
         let assets = ids.compactMap { assetsByID[$0] }
-        guard !assets.isEmpty else { return }
+        guard !assets.isEmpty else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -365,14 +482,18 @@ final class AppModel {
             store.save(decisions, as: "decisions.json")
             let currentID = current?.id
             candidates.removeAll { gone.contains($0.id) }
+            sure.removeAll { gone.contains($0.id) }
+            spared.subtract(gone)
             position = currentID.flatMap { id in candidates.firstIndex { $0.id == id } } ?? min(position, candidates.count)
             advance()
             undoStack = []
             message = String(localized: "Moved \(ids.count) photos to Recently Deleted. You can restore them there for 30 days.")
             refreshMarkedBytes()
             Task { await train() }
+            return true
         } catch {
             message = String(localized: "Nothing was deleted. (\(error.localizedDescription))")
+            return false
         }
     }
 
@@ -417,7 +538,7 @@ final class AppModel {
         defer { training = false }
 
         let junk = Set(store.load("junk.json", as: [String].self) ?? [])
-        let pending = Set(candidates.filter { decisions[$0.id] == nil }.map(\.id))
+        let pending = Set((candidates + sure).filter { decisions[$0.id] == nil }.map(\.id))
         var examples: [Learner.Example] = []
         for (id, f) in features where f.isCurrent {
             guard let x = Learner.vector(f) else { continue }

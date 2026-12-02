@@ -1,7 +1,7 @@
 import Foundation
 import Photos
 
-/// Suggestions without any training: black frames, blur, burst duplicates and shots Apple's
+/// Suggestions without any training: black frames, blur, similar shots and shots Apple's
 /// aesthetics model rates as accidental — with the same keep rules as the CLI.
 struct Rules {
     struct KeepRules {
@@ -14,14 +14,33 @@ struct Rules {
     struct Result {
         /// photo id → reasons it's worth a look
         var reasons: [String: [String]] = [:]
-        /// photo id → every photo in its near-duplicate group, best first
+        /// photo id → every photo in its group of similar shots, best first
         var groups: [String: [String]] = [:]
+        /// Similar shots of people where the best pick isn't clear-cut: never deleted without
+        /// you looking at them.
+        var uncertain: Set<String> = []
     }
 
     var keep = KeepRules()
-    /// Photos within this many seconds and this many dHash bits are near-duplicates.
+
+    // Similar shots. Two photos taken one after the other are in the same group if they are
+    // near-identical pixel by pixel (bursts), or show the same scene from a slightly different
+    // angle (Vision's description of them is very close).
     var duplicateSeconds: TimeInterval = 180
     var duplicateBits = 10
+    var similarSeconds: TimeInterval = 600
+    var similarCosine: Float = 0.9
+
+    // How many to keep from a group: always the best one, plus up to two more that are nearly
+    // as good, genuinely good photos, and not near-copies of one already kept.
+    var maxKeepPerGroup = 3
+    var keepMargin: Float = 0.15
+    var keepMinAesthetics: Float = 0.3
+    var distinctBits = 6
+
+    /// With people in the shot, a weaker photo is only "sure" if its faces are clearly worse.
+    var faceQualityGap: Float = 0.1
+
     /// The blurriest this share of your library counts as blurry.
     var blurShare = 0.05
     var accidentalAesthetics: Float = -0.3
@@ -33,33 +52,43 @@ struct Rules {
         guard !analysed.isEmpty else { return result }
         func f(_ asset: PHAsset) -> PhotoFeatures { features[asset.localIdentifier]! }
 
-        // Near-duplicate groups: consecutive, close in time, visually near-identical.
-        var group: [PHAsset] = []
-        func closeGroup() {
-            defer { group = [] }
-            guard group.count > 1 else { return }
+        for group in similarGroups(analysed, features: features) {
             let ranked = group.sorted { quality(f($0)) > quality(f($1)) }
             let ids = ranked.map(\.localIdentifier)
+            let best = f(ranked[0])
+            let bestQuality = quality(best)
+            let hasPeople = ranked.contains { (f($0).faceCount ?? 0) > 0 }
+
+            var kept = [ranked[0]]
+            for asset in ranked.dropFirst() where kept.count < maxKeepPerGroup {
+                let x = f(asset)
+                let nearlyAsGood = quality(x) >= bestQuality - keepMargin
+                let good = (x.aesthetics ?? -1) >= keepMinAesthetics
+                let distinct = kept.allSatisfy {
+                    ImageAnalyzer.hammingDistance(f($0).dhash, x.dhash) > distinctBits
+                }
+                if nearlyAsGood && good && distinct { kept.append(asset) }
+            }
+            let keptIDs = Set(kept.map(\.localIdentifier))
+
             for (index, asset) in ranked.enumerated() {
-                result.groups[asset.localIdentifier] = ids
-                if index > 0 {
-                    result.reasons[asset.localIdentifier, default: []]
-                        .append("Similar shot \(index + 1) of \(group.count)")
+                let id = asset.localIdentifier
+                result.groups[id] = ids
+                guard !keptIDs.contains(id) else { continue }
+                result.reasons[id, default: []].append("Similar shot \(index + 1) of \(group.count)")
+                if hasPeople {
+                    // Not measured yet, or faces about as good as the best: let a person decide.
+                    let x = f(asset)
+                    let clearlyWorse: Bool
+                    if let mine = x.faceQuality, let theirs = best.faceQuality {
+                        clearlyWorse = mine < theirs - faceQualityGap
+                    } else {
+                        clearlyWorse = false
+                    }
+                    if !clearlyWorse { result.uncertain.insert(id) }
                 }
             }
         }
-        for asset in analysed {
-            if let last = group.last,
-               let t0 = last.creationDate, let t1 = asset.creationDate,
-               t1.timeIntervalSince(t0) <= duplicateSeconds,
-               ImageAnalyzer.hammingDistance(f(last).dhash, f(asset).dhash) <= duplicateBits {
-                group.append(asset)
-            } else {
-                closeGroup()
-                group = [asset]
-            }
-        }
-        closeGroup()
 
         // Per-photo checks.
         let peakCut = percentile(analysed.map { peakSharpness(f($0)) }, blurShare)
@@ -90,6 +119,39 @@ struct Rules {
         return result
     }
 
+    /// Groups of two or more similar shots, in date order (photos are compared with the one
+    /// taken just before them, so a slowly changing scene doesn't chain into one huge group).
+    func similarGroups(_ assets: [PHAsset], features: [String: PhotoFeatures]) -> [[PHAsset]] {
+        var groups: [[PHAsset]] = []
+        var group: [PHAsset] = []
+        for asset in assets {
+            guard let x = features[asset.localIdentifier] else { continue }
+            if let last = group.last, let y = features[last.localIdentifier],
+               let t0 = last.creationDate, let t1 = asset.creationDate,
+               isSimilar(x, y, seconds: t1.timeIntervalSince(t0)) {
+                group.append(asset)
+            } else {
+                if group.count > 1 { groups.append(group) }
+                group = [asset]
+            }
+        }
+        if group.count > 1 { groups.append(group) }
+        return groups
+    }
+
+    func isSimilar(_ a: PhotoFeatures, _ b: PhotoFeatures, seconds: TimeInterval) -> Bool {
+        guard seconds >= 0 else { return false }
+        if seconds <= duplicateSeconds, ImageAnalyzer.hammingDistance(a.dhash, b.dhash) <= duplicateBits {
+            return true
+        }
+        if seconds <= similarSeconds, let u = a.embeddingVector, let v = b.embeddingVector, u.count == v.count {
+            var dot: Float = 0
+            for i in 0..<u.count { dot += u[i] * v[i] }
+            return dot >= similarCosine
+        }
+        return false
+    }
+
     func peakSharpness(_ x: PhotoFeatures) -> Float {
         x.sharpnessPeak ?? x.sharpnessCenter
     }
@@ -116,7 +178,13 @@ struct Rules {
         return sorted[min(sorted.count - 1, Int(Double(sorted.count) * share))]
     }
 
+    /// How good a shot is: Apple's aesthetics score and sharpness, and with people in it,
+    /// mostly how good their faces came out (sharp, eyes open, looking at the camera).
     func quality(_ x: PhotoFeatures) -> Float {
-        (x.aesthetics ?? 0) + 0.15 * peakSharpness(x) + 0.05 * x.sharpness
+        var q = (x.aesthetics ?? 0) + 0.15 * peakSharpness(x) + 0.05 * x.sharpness
+        if (x.faceCount ?? 0) > 0, let face = x.faceQuality {
+            q += 1.5 * face
+        }
+        return q
     }
 }

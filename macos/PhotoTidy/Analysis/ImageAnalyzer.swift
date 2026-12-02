@@ -49,7 +49,9 @@ enum ImageAnalyzer {
             aesthetics: vision.aesthetics,
             isUtility: vision.isUtility,
             embedding: vision.embedding,
-            embeddingScale: vision.embeddingScale
+            embeddingScale: vision.embeddingScale,
+            faceCount: vision.faceCount,
+            faceQuality: vision.faceQuality
         )
     }
 
@@ -200,14 +202,21 @@ enum ImageAnalyzer {
         var isUtility: Bool?
         var embedding: Data?
         var embeddingScale: Float?
+        var faceCount: Int?
+        var faceQuality: Float?
     }
 
     /// Apple's on-device models: aesthetics score, "utility" flag and an image feature print.
     static func visionMeasurements(_ image: CGImage) -> VisionMeasurements {
         let aestheticsRequest = VNCalculateImageAestheticsScoresRequest()
         let printRequest = VNGenerateImageFeaturePrintRequest()
+        let faceRequest = VNDetectFaceCaptureQualityRequest()
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         var result = VisionMeasurements()
+        // Faces separately, so a face-detection failure can't cost the other measurements.
+        if (try? handler.perform([faceRequest])) != nil {
+            (result.faceCount, result.faceQuality) = faceSummary(faceRequest)
+        }
         do {
             try handler.perform([aestheticsRequest, printRequest])
         } catch {
@@ -226,6 +235,25 @@ enum ImageAnalyzer {
             result.embeddingScale = scale
         }
         return result
+    }
+
+    /// Faces in the photo, for picking the best of a group of similar shots. Run on its own for
+    /// photos measured before faces were (same 512 px preparation as `analyze`).
+    static func faces(_ input: CGImage) -> (count: Int, quality: Float?) {
+        let image = normalized(input, maxSide: 512)
+        let request = VNDetectFaceCaptureQualityRequest()
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        guard (try? handler.perform([request])) != nil else { return (0, nil) }
+        let (count, quality) = faceSummary(request)
+        return (count ?? 0, quality)
+    }
+
+    /// Number of faces, and the capture quality (0…1: sharp, eyes open, facing the camera) of
+    /// the worst one — a group photo is only as good as the person who blinked.
+    private static func faceSummary(_ request: VNDetectFaceCaptureQualityRequest) -> (Int?, Float?) {
+        guard let faces = request.results else { return (nil, nil) }
+        let qualities = faces.compactMap(\.faceCaptureQuality)
+        return (faces.count, qualities.min())
     }
 
     static let embeddingSize = 128

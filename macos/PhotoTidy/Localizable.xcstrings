@@ -55,6 +55,7 @@
       }
     },
     "%lld suggestions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -127,6 +128,16 @@
         }
       }
     },
+    "Blurry or dark" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模糊或太暗"
+          }
+        }
+      }
+    },
     "Careful" : {
       "localizations" : {
         "zh-Hans" : {
@@ -188,6 +199,7 @@
       }
     },
     "Click a photo to mark it for deletion; click again to keep it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -203,6 +215,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点击你想保留的照片——已默认选中拍得最好的一张。全部取消选中即可整组删除。"
+          }
+        }
+      }
+    },
+    "Click to delete this one after all" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点一下改回删除"
+          }
+        }
+      }
+    },
+    "Click to keep this one" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点一下保留这张"
           }
         }
       }
@@ -307,6 +339,16 @@
         }
       }
     },
+    "Everything here is selected. Click the photos you want to keep, then delete the rest." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里的照片都已选中。点一下想保留的，其余的一次删掉。"
+          }
+        }
+      }
+    },
     "Everything runs on this Mac — nothing is uploaded" : {
       "localizations" : {
         "zh-Hans" : {
@@ -368,11 +410,22 @@
       }
     },
     "Grid" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "网格"
+          }
+        }
+      }
+    },
+    "Have a look at “Not Sure” for the rest." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩下的去「待确认」里看看。"
           }
         }
       }
@@ -488,6 +541,7 @@
       }
     },
     "Keep All Unmarked" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -503,6 +557,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保留这张"
+          }
+        }
+      }
+    },
+    "Keeping" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留"
           }
         }
       }
@@ -553,6 +617,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "会从你的保留和删除中学习，建议越用越准"
+          }
+        }
+      }
+    },
+    "Like photos you deleted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "像你删过的照片"
           }
         }
       }
@@ -697,6 +771,16 @@
         }
       }
     },
+    "Not Sure" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待确认"
+          }
+        }
+      }
+    },
     "Not trained yet. Review a few hundred photos (or import your past deletions below) and Photo Tidy will learn what you don't want." : {
       "localizations" : {
         "zh-Hans" : {
@@ -727,7 +811,18 @@
         }
       }
     },
+    "Nothing obvious to delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有明显该删的照片"
+          }
+        }
+      }
+    },
     "Nothing to review" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -843,7 +938,18 @@
         }
       }
     },
+    "Press → on a photo in “Not Sure”, or open “Suggested to Delete”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「待确认」里按 →，或打开「建议删除」。"
+          }
+        }
+      }
+    },
     "Press → on a photo in “To Review” to mark it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -903,6 +1009,16 @@
         }
       }
     },
+    "Similar shots (the best one is kept)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相似照片（已保留最好的一张）"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "zh-Hans" : {
@@ -939,6 +1055,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "存储"
+          }
+        }
+      }
+    },
+    "Suggested to Delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议删除"
           }
         }
       }
@@ -994,6 +1120,7 @@
       }
     },
     "To Review" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1079,6 +1206,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用过 photo-tidy 命令行工具吗？App 无法访问“最近删除”里的照片，但命令行工具可以导出它们的小预览，供 Photo Tidy 学习。"
+          }
+        }
+      }
+    },
+    "Will be deleted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将被删除"
           }
         }
       }

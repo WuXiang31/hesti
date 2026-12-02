@@ -93,21 +93,27 @@ struct ScanningView: View {
 
 struct MainView: View {
     @Environment(AppModel.self) private var model
-    @State private var selection: SidebarItem? = .review
+    @State private var selection: SidebarItem? = .suggested
 
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
                 Label {
                     HStack {
-                        Text("To Review")
+                        Text("Suggested to Delete")
                         Spacer()
-                        Text("\(model.remaining)").foregroundStyle(.secondary)
+                        Text(verbatim: "\(model.sure.count)").foregroundStyle(.secondary)
                     }
-                } icon: { Image(systemName: "rectangle.stack") }
+                } icon: { Image(systemName: "sparkles") }
+                .tag(SidebarItem.suggested)
+                Label {
+                    HStack {
+                        Text("Not Sure")
+                        Spacer()
+                        Text(verbatim: "\(model.remaining)").foregroundStyle(.secondary)
+                    }
+                } icon: { Image(systemName: "questionmark.square.dashed") }
                 .tag(SidebarItem.review)
-                Label("Grid", systemImage: "square.grid.3x3")
-                    .tag(SidebarItem.grid)
                 Label {
                     HStack {
                         Text("Marked to Delete")
@@ -153,9 +159,9 @@ struct MainView: View {
             }
             .navigationSplitViewColumnWidth(min: 210, ideal: 230)
         } detail: {
-            switch selection ?? .review {
+            switch selection ?? .suggested {
+            case .suggested: SuggestedView()
             case .review: ReviewView()
-            case .grid: GridReviewView()
             case .marked: MarkedView()
             case .learning: LearningView()
             }

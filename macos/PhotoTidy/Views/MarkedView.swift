@@ -35,7 +35,7 @@ struct MarkedView: View {
 
             if ids.isEmpty {
                 ContentUnavailableView("Nothing marked yet", systemImage: "trash.slash",
-                                       description: Text("Press → on a photo in “To Review” to mark it."))
+                                       description: Text("Press → on a photo in “Not Sure”, or open “Suggested to Delete”."))
             } else {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 10) {

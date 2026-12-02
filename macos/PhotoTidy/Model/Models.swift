@@ -28,6 +28,10 @@ struct PhotoFeatures: Codable {
     /// numbers and stored as 128 bytes). Used by the learning step.
     var embedding: Data?
     var embeddingScale: Float?
+    /// Number of faces found (nil = not looked yet; filled in later for older measurements).
+    var faceCount: Int?
+    /// Apple Vision face capture quality of the worst face, 0…1 (nil if no faces).
+    var faceQuality: Float?
 
     var isCurrent: Bool { (version ?? 1) >= PhotoFeatures.currentVersion }
 
@@ -43,6 +47,31 @@ enum Decision: String, Codable {
     case delete
 }
 
+/// How sure Photo Tidy is that you don't want a photo.
+enum Confidence {
+    /// Shown in "Suggested to Delete", already selected: you only skim and rescue.
+    case sure
+    /// Shown in "Not Sure", one at a time.
+    case unsure
+}
+
+/// Why a sure suggestion was made, used to put the "Suggested to Delete" grid into sections.
+enum SuggestionKind: Int, CaseIterable, Comparable {
+    case similar
+    case poor
+    case learned
+
+    static func < (a: SuggestionKind, b: SuggestionKind) -> Bool { a.rawValue < b.rawValue }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .similar: return "Similar shots (the best one is kept)"
+        case .poor: return "Blurry or dark"
+        case .learned: return "Like photos you deleted"
+        }
+    }
+}
+
 /// A photo the rules think you might not want.
 struct Candidate: Identifiable {
     let id: String
@@ -52,12 +81,15 @@ struct Candidate: Identifiable {
     let group: [String]?
     /// The learned model's estimate that you'd delete this photo (nil before any training).
     let probability: Float?
+    let confidence: Confidence
+    /// For sure suggestions: which section of the grid it goes in.
+    let kind: SuggestionKind?
     var date: Date? { asset.creationDate }
 }
 
 enum SidebarItem: Hashable {
+    case suggested
     case review
-    case grid
     case marked
     case learning
 }
