@@ -5,6 +5,12 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var sizes: [SuggestionKind: Int64] = [:]
+    @State private var askingLanguage = false
+
+    /// The language the app is showing, as a short label for the language button.
+    private var languageLabel: String {
+        (Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("zh") ? "中文" : "EN"
+    }
 
     var body: some View {
         NavigationStack {
@@ -33,18 +39,33 @@ struct HomeView: View {
                 .padding(16)
             }
             .background(Color(.systemGroupedBackground))
+            .safeAreaInset(edge: .bottom) { MarkedBar() }
             .navigationTitle("Photo Tidy")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    // iPhone apps change language the iOS way: Settings › Photo Tidy › Language.
                     Button {
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            UIApplication.shared.open(url)
-                        }
+                        askingLanguage = true
                     } label: {
-                        Label("Language", systemImage: "globe")
+                        HStack(spacing: 4) {
+                            Image(systemName: "translate")
+                            Text(verbatim: languageLabel)
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                    .accessibilityLabel(Text("Language"))
+                }
+            }
+            // iPhone apps change language the iOS way (Settings › Photo Tidy › Language); apps
+            // can't open that row directly, so say where it is before going there.
+            .alert("Change Language", isPresented: $askingLanguage) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
                     }
                 }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("In Settings, tap Photo Tidy › Language and pick English or 简体中文. Photo Tidy reopens in that language.")
             }
             .refreshable { model.rescan() }
             .task(id: model.sure.count) { await measureSizes() }
@@ -102,18 +123,21 @@ struct HomeView: View {
 
     // MARK: - Cards
 
+    /// Not counting photos you've already decided on (e.g. confirmed groups waiting to be deleted).
+    private var open: [Candidate] { model.sure.filter { model.decisions[$0.id] == nil } }
+
     private func count(_ kind: SuggestionKind) -> Int {
-        model.sure.filter { $0.kind == kind }.count
+        open.filter { $0.kind == kind }.count
     }
 
     private var similarGroups: Int {
-        Set(model.sure.filter { $0.kind == .similar }.compactMap { $0.group?.first }).count
+        Set(open.filter { $0.kind == .similar }.compactMap { $0.group?.first }).count
     }
 
     private func card(_ kind: SuggestionKind, icon: String, tint: Color, detail: Text) -> some View {
         NavigationLink {
             if kind == .similar {
-                ComingNextView(title: Text(kind.shortTitle))
+                SimilarView()
             } else {
                 SuggestionGridView(kind: kind)
             }
