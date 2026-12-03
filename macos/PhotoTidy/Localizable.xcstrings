@@ -271,6 +271,26 @@
         }
       }
     },
+    "All done here" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一类清理完了"
+          }
+        }
+      }
+    },
+    "All selected — tap the ones you want to keep." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已全部选中，点一下想留的。"
+          }
+        }
+      }
+    },
     "Allow Access to Photos" : {
       "localizations" : {
         "zh-Hans" : {
@@ -317,6 +337,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模糊或太暗"
+          }
+        }
+      }
+    },
+    "Blurry, very dark or accidental shots. All selected — tap the ones you want to keep." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模糊、太暗或误拍的照片。已全部选中，点一下想留的。"
           }
         }
       }
@@ -529,6 +559,34 @@
         }
       }
     },
+    "Delete %lld Photos · %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %1$lld 张 · %2$@"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %1$lld Photo · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %1$lld Photos · %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Delete %lld Photos…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -583,6 +641,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外卖 / 快递"
+          }
+        }
+      }
+    },
+    "Double-tap to change" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点两下切换"
           }
         }
       }
@@ -1203,6 +1271,16 @@
         }
       }
     },
+    "Nothing left to clear in this category." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一类没有要清理的了。"
+          }
+        }
+      }
+    },
     "Nothing marked yet" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1434,6 +1512,16 @@
         }
       }
     },
+    "Screenshots older than 3 weeks: order numbers, codes, parcels. All selected — tap the ones you want to keep." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超过 3 周的截图：取餐号、验证码、快递。已全部选中，点一下想留的。"
+          }
+        }
+      }
+    },
     "Similar shot %lld of %lld" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1520,6 +1608,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建议"
+          }
+        }
+      }
+    },
+    "These look like photos you deleted before. All selected — tap the ones you want to keep." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些看起来像你以前删过的照片。已全部选中，点一下想留的。"
+          }
+        }
+      }
+    },
+    "They go to Recently Deleted first, and can be restored there for 30 days." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会先移到「最近删除」，30 天内都能恢复。"
           }
         }
       }

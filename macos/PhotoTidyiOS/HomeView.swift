@@ -112,7 +112,11 @@ struct HomeView: View {
 
     private func card(_ kind: SuggestionKind, icon: String, tint: Color, detail: Text) -> some View {
         NavigationLink {
-            ComingNextView(title: Text(kind.shortTitle))
+            if kind == .similar {
+                ComingNextView(title: Text(kind.shortTitle))
+            } else {
+                SuggestionGridView(kind: kind)
+            }
         } label: {
             CardRow(icon: icon, tint: tint, title: Text(kind.shortTitle), detail: detail,
                     trailing: sizes[kind].map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) })

@@ -608,8 +608,13 @@ final class AppModel {
     // MARK: - Suggested to delete
 
     /// Sure suggestions that will be deleted (everything you didn't click to keep).
-    var sureToDelete: [String] {
-        sure.filter { !spared.contains($0.id) }.map(\.id) + dropped.sorted()
+    var sureToDelete: [String] { toDelete(in: nil) }
+
+    /// Sure suggestions of one kind (nil: all kinds) that will be deleted. Photo Tidy's picks
+    /// you clicked away belong to similar shots.
+    func toDelete(in kind: SuggestionKind?) -> [String] {
+        let suggested = sure.filter { (kind == nil || $0.kind == kind) && !spared.contains($0.id) }.map(\.id)
+        return suggested + (kind == nil || kind == .similar ? dropped.sorted() : [])
     }
 
     /// Groups of similar shots (by their first photo) where every photo is going to be deleted,
@@ -646,18 +651,21 @@ final class AppModel {
 
     /// Deletes every sure suggestion you didn't rescue, and remembers the rescued ones as
     /// "keep" so they aren't suggested again (and so Photo Tidy learns from them).
-    func deleteSuggested() async {
-        let ids = sureToDelete
+    /// Only one kind (nil: everything): on iPhone each kind has its own screen, and deleting
+    /// there shouldn't touch suggestions you haven't seen.
+    func deleteSuggested(kind: SuggestionKind? = nil) async {
+        let ids = toDelete(in: kind)
         guard !ids.isEmpty else { return }
         let choices = groupChoices(deleting: Set(ids))
         let deleted = await delete(ids)
         guard deleted else { return }
         rememberGroupChoices(choices)
-        for id in spared { decisions[id] = .keep }
+        let rescued = Set(sure.filter { (kind == nil || $0.kind == kind) && spared.contains($0.id) }.map(\.id))
+        for id in rescued { decisions[id] = .keep }
         store.save(decisions, as: "decisions.json")
-        sure.removeAll { spared.contains($0.id) }
-        spared = []
-        dropped = []
+        sure.removeAll { rescued.contains($0.id) }
+        spared.subtract(rescued)
+        if kind == nil || kind == .similar { dropped = [] }
     }
 
     /// For each group of similar shots where you overrode Photo Tidy's pick: what you kept
