@@ -127,6 +127,7 @@ final class AppModel {
             await refreshSuggestions()
             phase = .ready
             await measureGroupExtras()
+            await readOldScreenshots()
             if junkModel == nil { await train() }
             return
         }
@@ -173,6 +174,7 @@ final class AppModel {
         scanProgress = nil
         phase = .ready
         await measureGroupExtras()
+        await readOldScreenshots()
         await train()
     }
 
@@ -220,6 +222,58 @@ final class AppModel {
         }
         saveFeatures()
         await refreshSuggestions()
+    }
+
+    /// Reads screenshots older than three weeks (on this Mac, with Apple's text recognition)
+    /// to find throwaway ones. Newer screenshots aren't read at all.
+    private func readOldScreenshots() async {
+        let rules = self.rules
+        let todo = allAssets.filter {
+            rules.isOldScreenshot($0) && features[$0.localIdentifier] != nil
+                && features[$0.localIdentifier]?.screenshotTopic == nil
+        }
+        guard !todo.isEmpty else { return }
+        scanProgress = ScanProgress(done: 0, total: todo.count)
+        defer { scanProgress = nil }
+
+        var done = 0
+        var next = 0
+        let parallel = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
+        await withTaskGroup(of: (String, String?).self) { group in
+            while next < min(parallel, todo.count) {
+                let asset = todo[next]
+                next += 1
+                group.addTask { (asset.localIdentifier, await AppModel.readScreenshot(asset)) }
+            }
+            while let result = await group.next() {
+                if let topic = result.1, var f = self.features[result.0] {
+                    f.screenshotTopic = topic
+                    self.features[result.0] = f
+                }
+                done += 1
+                if done % 20 == 0 || done == todo.count {
+                    scanProgress = ScanProgress(done: done, total: todo.count)
+                }
+                if done % 200 == 0 { saveFeatures() }
+                if next < todo.count {
+                    let asset = todo[next]
+                    next += 1
+                    group.addTask { (asset.localIdentifier, await AppModel.readScreenshot(asset)) }
+                }
+            }
+        }
+        saveFeatures()
+        await refreshSuggestions()
+    }
+
+    nonisolated static func readScreenshot(_ asset: PHAsset) async -> String? {
+        // Big enough for text to be readable (512 px is not).
+        guard let image = await PhotoLibrary.cgImage(for: asset, side: 1600) else { return nil }
+        return await withCheckedContinuation { continuation in
+            analysisQueue.async {
+                continuation.resume(returning: ImageAnalyzer.screenshotTopic(image))
+            }
+        }
     }
 
     nonisolated static func measureGroupExtras(_ asset: PHAsset) async -> ImageAnalyzer.GroupExtras? {
@@ -324,7 +378,10 @@ final class AppModel {
             // black or blurry, or something the model is confident about. Everything else
             // ("looks accidental", borderline model picks) waits in "Not Sure".
             let kind: SuggestionKind?
-            if let group = result.groups[id], group.first == id {
+            if why.contains(where: { $0.hasPrefix("Screenshot · ") }) {
+                // A throwaway screenshot goes even if it's the best of a group of copies.
+                kind = .screenshot
+            } else if let group = result.groups[id], group.first == id {
                 // The best of a group is never deleted without you looking at it, or a whole
                 // burst could disappear.
                 kind = nil

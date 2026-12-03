@@ -15,6 +15,11 @@ settings:
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
+  configs:
+    # The test bundle is loaded into the app, which hardened runtime only allows for Release-
+    # signed code from the same team; local Debug builds don't need it.
+    Debug:
+      ENABLE_HARDENED_RUNTIME: NO
 targets:
   PhotoTidy:
     type: application
@@ -41,11 +46,28 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.phototidy
         PRODUCT_NAME: Photo Tidy
+  PhotoTidyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [PhotoTidyTests]
+    dependencies:
+      - target: PhotoTidy
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.phototidy.tests
+        GENERATE_INFOPLIST_FILE: YES
+        # The app's product name has a space ("Photo Tidy"), so point at it explicitly.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Photo Tidy.app/Contents/MacOS/Photo Tidy"
+        BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
   PhotoTidy:
     build:
       targets:
         PhotoTidy: all
+        PhotoTidyTests: [test]
+    test:
+      config: Debug
+      targets: [PhotoTidyTests]
     run:
       config: Release
     archive:

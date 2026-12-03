@@ -272,6 +272,63 @@ enum ImageAnalyzer {
         return (faces.count, qualities.min())
     }
 
+    // MARK: - Screenshots
+
+    /// Reads an old screenshot and says what kind of throwaway it is (see
+    /// `PhotoFeatures.screenshotTopic`). The text itself is never stored.
+    static func screenshotTopic(_ image: CGImage) -> String {
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        let barcodes = VNDetectBarcodesRequest()
+        let text = VNRecognizeTextRequest()
+        text.recognitionLevel = .accurate          // needed for Chinese
+        text.recognitionLanguages = ["zh-Hans", "en-US"]
+        text.usesLanguageCorrection = false
+        try? handler.perform([barcodes, text])
+
+        let lines = (text.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let all = lines.joined(separator: "\n")
+        let range = NSRange(all.startIndex..., in: all)
+        for (topic, patterns) in screenshotPatterns
+        where patterns.contains(where: { $0.firstMatch(in: all, range: range) != nil }) {
+            return topic
+        }
+        if !(barcodes.results ?? []).isEmpty { return "code" }
+        return all.count >= 40 ? "text" : ""
+    }
+
+    /// Throwaway screenshots, checked in this order. Chinese and English.
+    static let screenshotPatterns: [(String, [NSRegularExpression])] = {
+        let raw: [(String, [String])] = [
+            ("verification", [
+                "验证码|校验码|动态码|动态密码",
+                "(?i)\\b(verification|security|confirmation|one[- ]time|login)\\s+code\\b",
+                "(?i)\\bOTP\\b",
+                "(?i)\\byour code is\\b",
+            ]),
+            ("order", [
+                "取餐|叫号|排队号|订单号|取货码",
+                "(?i)\\border\\s*(no\\.?|number|#)",
+                "(?i)\\bpick[- ]?up\\s*(no\\.?|number|code)\\b",
+                "(?i)\\bcollection\\s+(no\\.?|number)\\b",
+                "(?i)\\byour order\\b",
+            ]),
+            ("delivery", [
+                "快递|取件码|运单号|物流|外卖|美团|饿了么",
+                "(?i)\\btracking\\s*(no\\.?|number)\\b",
+                "(?i)\\b(uber eats|doordash|menulog|deliveroo)\\b",
+                "(?i)\\bparcel\\b",
+            ]),
+            ("payment", [
+                "支付成功|付款成功|转账成功|已收款|交易成功",
+                "(?i)\\bpayment\\s+(successful|received|complete|approved)\\b",
+                "(?i)\\btransaction\\s+(successful|approved|complete)\\b",
+            ]),
+        ]
+        return raw.map { entry in
+            (entry.0, entry.1.compactMap { pattern in try? NSRegularExpression(pattern: pattern) })
+        }
+    }()
+
     static let embeddingSize = 128
 
     /// Random projection to 128 numbers (same matrix every time), unit length, 1 byte each.

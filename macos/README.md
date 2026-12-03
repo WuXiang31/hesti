@@ -20,5 +20,8 @@ open PhotoTidy.xcodeproj
 
 Then press ⌘R in Xcode.
 
+Press ⌘U to run the tests (in `PhotoTidyTests/`): they draw fake screenshots to check the
+throwaway-screenshot rules end to end, and check how similar shots are grouped and ranked.
+
 Tip: in the target's *Signing & Capabilities* tab, choose your (free) Personal Team. Otherwise
 macOS may ask for Photos access again after every rebuild.

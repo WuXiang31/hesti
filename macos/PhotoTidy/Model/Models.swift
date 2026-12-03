@@ -34,6 +34,10 @@ struct PhotoFeatures: Codable {
     var faceCount: Int?
     /// Apple Vision face capture quality of the worst face, 0…1 (nil if no faces).
     var faceQuality: Float?
+    /// Screenshots only, read once they're old enough: what kind of throwaway it is
+    /// ("verification", "order", "delivery", "payment", "code"), "text" if it's mostly text
+    /// with nothing throwaway in it, "" if there's little to read. nil = not read yet.
+    var screenshotTopic: String?
 
     var isCurrent: Bool { (version ?? 1) >= PhotoFeatures.currentVersion }
 
@@ -61,6 +65,7 @@ enum Confidence {
 enum SuggestionKind: Int, CaseIterable, Comparable {
     case similar
     case poor
+    case screenshot
     case learned
 
     static func < (a: SuggestionKind, b: SuggestionKind) -> Bool { a.rawValue < b.rawValue }
@@ -69,6 +74,7 @@ enum SuggestionKind: Int, CaseIterable, Comparable {
         switch self {
         case .similar: return "Similar shots (the best one is kept)"
         case .poor: return "Blurry or dark"
+        case .screenshot: return "Throwaway screenshots (older than 3 weeks)"
         case .learned: return "Like photos you deleted"
         }
     }

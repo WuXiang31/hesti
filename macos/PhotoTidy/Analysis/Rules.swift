@@ -43,6 +43,10 @@ struct Rules {
     /// With people in the shot, a weaker photo is only "sure" if its faces are clearly worse.
     var faceQualityGap: Float = 0.1
 
+    /// Screenshots are only suggested once they're this old (3 weeks): a pickup number or a
+    /// code is useless by then, but might still be needed today.
+    var screenshotAge: TimeInterval = 21 * 24 * 3600
+
     /// The blurriest this share of your library counts as blurry.
     var blurShare = 0.05
     var accidentalAesthetics: Float = -0.3
@@ -110,6 +114,15 @@ struct Rules {
             if let score = x.aesthetics, score < accidentalAesthetics, x.isUtility != true {
                 result.reasons[id, default: []].append("Looks accidental")
             }
+            // Old screenshots: throwaway ones (codes, order numbers…) are sure; ones with
+            // little to read go to "Not Sure"; mostly-text ones (chats, notes) are left alone.
+            if isOldScreenshot(asset), let topic = x.screenshotTopic {
+                switch topic {
+                case "text": break
+                case "": result.reasons[id, default: []].append("Old screenshot")
+                default: result.reasons[id, default: []].append("Screenshot · \(topic)")
+                }
+            }
         }
 
         // Keep rules always win.
@@ -154,6 +167,11 @@ struct Rules {
             return dot >= similarCosine
         }
         return false
+    }
+
+    func isOldScreenshot(_ asset: PHAsset, now: Date = Date()) -> Bool {
+        guard asset.mediaSubtypes.contains(.photoScreenshot), let created = asset.creationDate else { return false }
+        return now.timeIntervalSince(created) >= screenshotAge
     }
 
     func peakSharpness(_ x: PhotoFeatures) -> Float {

@@ -313,6 +313,16 @@
         }
       }
     },
+    "Delivery or parcel" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外卖 / 快递"
+          }
+        }
+      }
+    },
     "Edited photos" : {
       "localizations" : {
         "zh-Hans" : {
@@ -833,6 +843,26 @@
         }
       }
     },
+    "Order or pickup number" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取餐号 / 订单号"
+          }
+        }
+      }
+    },
+    "Payment confirmation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支付凭证"
+          }
+        }
+      }
+    },
     "Photo Tidy" : {},
     "Photo Tidy can't see your photos" : {
       "localizations" : {
@@ -874,6 +904,16 @@
         }
       }
     },
+    "QR code or barcode" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "二维码 / 条形码"
+          }
+        }
+      }
+    },
     "Same as System" : {
       "localizations" : {
         "zh-Hans" : {
@@ -910,6 +950,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在扫描 %1$lld / %2$lld…"
+          }
+        }
+      }
+    },
+    "Screenshot older than 3 weeks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超过 3 周的截图"
           }
         }
       }
@@ -1034,6 +1084,16 @@
         }
       }
     },
+    "Throwaway screenshots (older than 3 weeks)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无用截图（超过 3 周）"
+          }
+        }
+      }
+    },
     "Tip: put photos you always want to keep (e.g. movie stills, receipts) into an album." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1110,6 +1170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用过 photo-tidy 命令行工具吗？App 无法访问“最近删除”里的照片，但命令行工具可以导出它们的小预览，供 Photo Tidy 学习。"
+          }
+        }
+      }
+    },
+    "Verification code" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "验证码"
           }
         }
       }

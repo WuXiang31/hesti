@@ -8,6 +8,12 @@ enum Reason {
         case "Nearly black": return String(localized: "Nearly black")
         case "Blurry": return String(localized: "Blurry")
         case "Looks accidental": return String(localized: "Looks accidental")
+        case "Old screenshot": return String(localized: "Screenshot older than 3 weeks")
+        case "Screenshot · verification": return String(localized: "Verification code")
+        case "Screenshot · order": return String(localized: "Order or pickup number")
+        case "Screenshot · delivery": return String(localized: "Delivery or parcel")
+        case "Screenshot · payment": return String(localized: "Payment confirmation")
+        case "Screenshot · code": return String(localized: "QR code or barcode")
         default: break
         }
         let numbers = reason.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
