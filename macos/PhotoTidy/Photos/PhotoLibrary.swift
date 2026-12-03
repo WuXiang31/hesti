@@ -1,4 +1,11 @@
+#if canImport(AppKit)
 import AppKit
+/// NSImage on the Mac, UIImage on iPhone.
+typealias PlatformImage = NSImage
+#else
+import UIKit
+typealias PlatformImage = UIImage
+#endif
 import ImageIO
 import Photos
 
@@ -51,7 +58,7 @@ enum PhotoLibrary {
     }
 
     /// A downscaled image, at most `side` points on its longest edge.
-    static func image(for asset: PHAsset, side: CGFloat) async -> NSImage? {
+    static func image(for asset: PHAsset, side: CGFloat) async -> PlatformImage? {
         await withCheckedContinuation { continuation in
             let options = PHImageRequestOptions()
             options.deliveryMode = .highQualityFormat   // exactly one callback
@@ -72,7 +79,7 @@ enum PhotoLibrary {
 
     static func cgImage(for asset: PHAsset, side: CGFloat) async -> CGImage? {
         guard let image = await image(for: asset, side: side) else { return nil }
-        return image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        return image.cgImageValue
     }
 
     /// Original file name, e.g. "IMG_1234.HEIC".
@@ -209,13 +216,13 @@ struct PhotoItem: Identifiable {
     }
 
     /// A downscaled image, at most `side` points on its longest edge.
-    func image(side: CGFloat) async -> NSImage? {
+    func image(side: CGFloat) async -> PlatformImage? {
         switch source {
         case .library(let asset):
             return await PhotoLibrary.image(for: asset, side: side)
         case .file:
             guard let image = await cgImage(side: side) else { return nil }
-            return NSImage(cgImage: image, size: .zero)
+            return PlatformImage.from(image)
         }
     }
 
@@ -223,7 +230,7 @@ struct PhotoItem: Identifiable {
         switch source {
         case .library:
             guard let image = await image(side: side) else { return nil }
-            return image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            return image.cgImageValue
         case .file(let url, _):
             return await Task.detached(priority: .utility) { FolderLibrary.thumbnail(url, side: side) }.value
         }
@@ -316,5 +323,23 @@ enum FolderLibrary {
             kCGImageSourceThumbnailMaxPixelSize: Int(side),
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+}
+
+extension PlatformImage {
+    static func from(_ image: CGImage) -> PlatformImage {
+        #if canImport(AppKit)
+        NSImage(cgImage: image, size: .zero)
+        #else
+        UIImage(cgImage: image)
+        #endif
+    }
+
+    var cgImageValue: CGImage? {
+        #if canImport(AppKit)
+        cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #else
+        cgImage
+        #endif
     }
 }

@@ -105,7 +105,9 @@ final class AppModel {
     }
 
     init() {
+        #if os(macOS)
         _ = AppLanguage.atLaunch
+        #endif
         features = store.load("features.json", as: [String: PhotoFeatures].self) ?? [:]
         decisions = store.load("decisions.json", as: [String: Decision].self) ?? [:]
         knownIDs = store.load("known-ids.json", as: [String: [String]].self) ?? [:]
@@ -137,9 +139,11 @@ final class AppModel {
         guard !scanning else { return }
         stopFolderAccess()
         if url.startAccessingSecurityScopedResource() { accessedFolder = url }
+        #if os(macOS)
         if let bookmark = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
             UserDefaults.standard.set(bookmark, forKey: Self.bookmarkKey)
         }
+        #endif
         UserDefaults.standard.set("folder", forKey: Self.sourceKey)
         rememberedFolder = url
         switchSource(to: .folder(url))
@@ -174,10 +178,14 @@ final class AppModel {
 
     /// The folder you chose last time (the sandbox only lets the app back in with a bookmark).
     private static func loadFolderBookmark() -> URL? {
+        #if os(macOS)
         guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
         var stale = false
         return try? URL(resolvingBookmarkData: data, options: .withSecurityScope,
                         relativeTo: nil, bookmarkDataIsStale: &stale)
+        #else
+        return nil   // iOS: photos come from the library only
+        #endif
     }
 
     // MARK: - Access

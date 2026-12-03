@@ -68,6 +68,34 @@
         }
       }
     },
+    "%lld groups · the best of each is kept" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 组 · 每组留最好的"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld group · the best of it is kept"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld groups · the best of each is kept"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld imported" : {
       "localizations" : {
         "zh-Hans" : {
@@ -144,7 +172,57 @@
         }
       }
     },
+    "%lld · including accidental shots" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张 · 包括误拍"
+          }
+        }
+      }
+    },
+    "%lld · like photos you deleted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张 · 像你删过的"
+          }
+        }
+      }
+    },
+    "%lld · order numbers, codes…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张 · 取餐号、验证码…"
+          }
+        }
+      }
+    },
+    "%lld · swipe through them" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张 · 拿不准的，滑一滑"
+          }
+        }
+      }
+    },
     "%lld%%" : {},
+    "About this much can go" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大约可以清出"
+          }
+        }
+      }
+    },
     "Add to “%@” Album" : {
       "localizations" : {
         "zh-Hans" : {
@@ -199,6 +277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许访问照片"
+          }
+        }
+      }
+    },
+    "Allow access in Settings › Photo Tidy › Photos, then come back." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在「设置 › Photo Tidy › 照片」里允许访问，然后回来。"
           }
         }
       }
@@ -519,12 +607,32 @@
         }
       }
     },
+    "Everything is analysed on this iPhone — nothing is uploaded" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部在你的 iPhone 上分析，不会上传"
+          }
+        }
+      }
+    },
     "Everything runs on this Mac — nothing is uploaded" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部在这台 Mac 上处理，不上传任何内容"
+          }
+        }
+      }
+    },
+    "Everything runs on this iPhone — nothing is uploaded" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部在这台 iPhone 上运行，不会上传任何东西"
           }
         }
       }
@@ -1145,6 +1253,16 @@
         }
       }
     },
+    "Open Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置"
+          }
+        }
+      }
+    },
     "Open System Settings" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1402,6 +1520,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这个数字主要基于导入的照片，可能偏乐观。在这里审阅并删除一些建议后，会改为在你的照片库上公平测量。"
+          }
+        }
+      }
+    },
+    "This screen is coming in the next step." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个界面下一步就做。"
           }
         }
       }

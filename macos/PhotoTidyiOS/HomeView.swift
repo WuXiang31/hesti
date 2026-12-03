@@ -1,0 +1,176 @@
+import Photos
+import SwiftUI
+
+/// What's worth clearing, by kind, with how much space each frees. Tapping a card opens it.
+struct HomeView: View {
+    @Environment(AppModel.self) private var model
+    @State private var sizes: [SuggestionKind: Int64] = [:]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    summary
+                    VStack(spacing: 10) {
+                        card(.similar, icon: "square.on.square", tint: .blue,
+                             detail: Text("\(similarGroups) groups · the best of each is kept"))
+                        card(.screenshot, icon: "iphone", tint: .orange,
+                             detail: Text("\(count(.screenshot)) · order numbers, codes…"))
+                        card(.poor, icon: "camera.metering.unknown", tint: .gray,
+                             detail: Text("\(count(.poor)) · including accidental shots"))
+                        if count(.learned) > 0 {
+                            card(.learned, icon: "brain", tint: .purple,
+                                 detail: Text("\(count(.learned)) · like photos you deleted"))
+                        }
+                        notSureCard
+                    }
+                    Label("Everything is analysed on this iPhone — nothing is uploaded", systemImage: "lock")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8)
+                }
+                .padding(16)
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("Photo Tidy")
+            .refreshable { model.rescan() }
+            .task(id: model.sure.count) { await measureSizes() }
+        }
+    }
+
+    // MARK: - Summary
+
+    private var total: Int64 { sizes.values.reduce(0, +) }
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("About this much can go")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))
+                .font(.system(size: 40, weight: .bold))
+                .contentTransition(.numericText())
+            GeometryReader { proxy in
+                HStack(spacing: 0) {
+                    ForEach(SuggestionKind.allCases, id: \.self) { kind in
+                        Rectangle()
+                            .fill(color(kind))
+                            .frame(width: proxy.size.width * share(kind))
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            .frame(height: 10)
+            .background(Color(.systemFill))
+            .clipShape(Capsule())
+            .accessibilityHidden(true)
+        }
+        .padding(18)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func share(_ kind: SuggestionKind) -> CGFloat {
+        total > 0 ? CGFloat(sizes[kind] ?? 0) / CGFloat(total) : 0
+    }
+
+    private func color(_ kind: SuggestionKind) -> Color {
+        switch kind {
+        case .similar: return .blue
+        case .screenshot: return .orange
+        case .poor: return .gray
+        case .learned: return .purple
+        }
+    }
+
+    // MARK: - Cards
+
+    private func count(_ kind: SuggestionKind) -> Int {
+        model.sure.filter { $0.kind == kind }.count
+    }
+
+    private var similarGroups: Int {
+        Set(model.sure.filter { $0.kind == .similar }.compactMap { $0.group?.first }).count
+    }
+
+    private func card(_ kind: SuggestionKind, icon: String, tint: Color, detail: Text) -> some View {
+        NavigationLink {
+            ComingNextView(title: Text(kind.title))
+        } label: {
+            CardRow(icon: icon, tint: tint, title: Text(kind.title), detail: detail,
+                    trailing: sizes[kind].map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) })
+        }
+        .buttonStyle(.plain)
+        .disabled(count(kind) == 0)
+    }
+
+    private var notSureCard: some View {
+        NavigationLink {
+            ComingNextView(title: Text("Not Sure"))
+        } label: {
+            CardRow(icon: "questionmark.circle", tint: .gray, title: Text("Not Sure"),
+                    detail: Text("\(model.remaining) · swipe through them"), trailing: nil)
+        }
+        .buttonStyle(.plain)
+        .disabled(model.remaining == 0)
+    }
+
+    /// Adds up file sizes off the main thread (PhotoKit looks each one up).
+    private func measureSizes() async {
+        let byKind = Dictionary(grouping: model.sure.compactMap { c in c.kind.map { ($0, c.photo) } }, by: \.0)
+        let result = await Task.detached(priority: .utility) {
+            byKind.mapValues { pairs in pairs.reduce(Int64(0)) { $0 + $1.1.fileSize } }
+        }.value
+        withAnimation { sizes = result }
+    }
+}
+
+struct CardRow: View {
+    let icon: String
+    let tint: Color
+    let title: Text
+    let detail: Text
+    let trailing: String?
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(tint)
+                .frame(width: 44, height: 44)
+                .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                title.font(.headline)
+                detail.font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if let trailing {
+                Text(trailing)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.tint)
+            }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .contentShape(RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+/// Placeholder until the screen is built (next steps: grid, similar groups, swipe).
+struct ComingNextView: View {
+    let title: Text
+
+    var body: some View {
+        ContentUnavailableView {
+            Label { title } icon: { Image(systemName: "hammer") }
+        } description: {
+            Text("This screen is coming in the next step.")
+        }
+    }
+}

@@ -4,6 +4,7 @@ options:
   developmentLanguage: en
   deploymentTarget:
     macOS: "15.0"
+    iOS: "18.0"
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -61,7 +62,44 @@ targets:
         # The app's product name has a space ("Photo Tidy"), so point at it explicitly.
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Photo Tidy.app/Contents/MacOS/Photo Tidy"
         BUNDLE_LOADER: "$(TEST_HOST)"
+  PhotoTidyiOS:
+    type: application
+    platform: iOS
+    # The iPhone screens, plus the code shared with the Mac app.
+    sources:
+      - PhotoTidyiOS
+      - PhotoTidy/Analysis
+      - PhotoTidy/Model
+      - PhotoTidy/Photos
+      - PhotoTidy/Localizable.xcstrings
+    info:
+      path: PhotoTidyiOS/Info.plist
+      properties:
+        CFBundleDisplayName: Photo Tidy
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, zh-Hans]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSPhotoLibraryUsageDescription: "Photo Tidy looks at your photos on this iPhone to find blurry, dark and duplicate shots. Nothing leaves your iPhone, and nothing is deleted unless you confirm."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.phototidy
+        PRODUCT_NAME: Photo Tidy
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Free Apple ID ("Personal Team"): pick it in Signing & Capabilities.
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+        ENABLE_HARDENED_RUNTIME: NO
 schemes:
+  PhotoTidyiOS:
+    build:
+      targets:
+        PhotoTidyiOS: all
+    run:
+      config: Debug
   PhotoTidy:
     build:
       targets:
