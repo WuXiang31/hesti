@@ -34,6 +34,18 @@ struct HomeView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Photo Tidy")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    // iPhone apps change language the iOS way: Settings › Photo Tidy › Language.
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        Label("Language", systemImage: "globe")
+                    }
+                }
+            }
             .refreshable { model.rescan() }
             .task(id: model.sure.count) { await measureSizes() }
         }
@@ -48,9 +60,14 @@ struct HomeView: View {
             Text("About this much can go")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Text(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))
-                .font(.system(size: 40, weight: .bold))
-                .contentTransition(.numericText())
+            if total > 0 {
+                Text(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))
+                    .font(.system(size: 40, weight: .bold))
+                    .contentTransition(.numericText())
+            } else {
+                Text("Nothing to clear right now")
+                    .font(.title2.bold())
+            }
             GeometryReader { proxy in
                 HStack(spacing: 0) {
                     ForEach(SuggestionKind.allCases, id: \.self) { kind in
@@ -95,9 +112,9 @@ struct HomeView: View {
 
     private func card(_ kind: SuggestionKind, icon: String, tint: Color, detail: Text) -> some View {
         NavigationLink {
-            ComingNextView(title: Text(kind.title))
+            ComingNextView(title: Text(kind.shortTitle))
         } label: {
-            CardRow(icon: icon, tint: tint, title: Text(kind.title), detail: detail,
+            CardRow(icon: icon, tint: tint, title: Text(kind.shortTitle), detail: detail,
                     trailing: sizes[kind].map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) })
         }
         .buttonStyle(.plain)

@@ -70,6 +70,16 @@ enum SuggestionKind: Int, CaseIterable, Comparable {
 
     static func < (a: SuggestionKind, b: SuggestionKind) -> Bool { a.rawValue < b.rawValue }
 
+    /// Short name, for a card or a button.
+    var shortTitle: LocalizedStringResource {
+        switch self {
+        case .similar: return "Similar shots"
+        case .poor: return "Blurry or dark"
+        case .screenshot: return "Throwaway screenshots"
+        case .learned: return "Like photos you deleted"
+        }
+    }
+
     var title: LocalizedStringResource {
         switch self {
         case .similar: return "Similar shots (the best one is kept)"

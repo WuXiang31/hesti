@@ -1223,6 +1223,16 @@
         }
       }
     },
+    "Nothing to clear right now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在没有要清理的"
+          }
+        }
+      }
+    },
     "Nothing was deleted. (%@)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1434,6 +1444,16 @@
         }
       }
     },
+    "Similar shots" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相似照片"
+          }
+        }
+      }
+    },
     "Similar shots (the best one is kept)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1550,6 +1570,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全面"
+          }
+        }
+      }
+    },
+    "Throwaway screenshots" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无用截图"
           }
         }
       }
