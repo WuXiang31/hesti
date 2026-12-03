@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import Photos
 
 /// Thin wrapper around PhotoKit.
@@ -108,11 +109,21 @@ enum PhotoLibrary {
     }
 }
 
-/// One photo Photo Tidy looks at. Everything outside this file works with these, so photos can
-/// come from somewhere other than the Photos library (a folder, later).
+/// One photo Photo Tidy looks at: from the Photos library, or an image file in a folder.
+/// Everything outside this file works with these and doesn't care where a photo comes from.
 struct PhotoItem: Identifiable {
+    /// What's known about an image file without opening it fully (read while listing).
+    struct FileInfo {
+        var date: Date?
+        var isScreenshot: Bool
+        /// Has camera details (EXIF make), so it was taken, not saved from the web or a chat.
+        var fromCamera: Bool
+        var size: Int64
+    }
+
     enum Source {
         case library(PHAsset)
+        case file(URL, FileInfo)
     }
 
     let source: Source
@@ -121,34 +132,47 @@ struct PhotoItem: Identifiable {
         source = .library(asset)
     }
 
+    init(file url: URL, info: FileInfo) {
+        source = .file(url, info)
+    }
+
     var id: String {
         switch source {
         case .library(let asset): return asset.localIdentifier
+        case .file(let url, _): return "file:" + url.path
         }
     }
 
     /// The Photos library item, if it comes from there.
     var asset: PHAsset? {
-        switch source {
-        case .library(let asset): return asset
-        }
+        if case .library(let asset) = source { return asset }
+        return nil
+    }
+
+    /// The image file, if it comes from a folder.
+    var fileURL: URL? {
+        if case .file(let url, _) = source { return url }
+        return nil
     }
 
     var creationDate: Date? {
         switch source {
         case .library(let asset): return asset.creationDate
+        case .file(_, let info): return info.date
         }
     }
 
     var isScreenshot: Bool {
         switch source {
         case .library(let asset): return asset.mediaSubtypes.contains(.photoScreenshot)
+        case .file(_, let info): return info.isScreenshot
         }
     }
 
     var isFavorite: Bool {
         switch source {
         case .library(let asset): return asset.isFavorite
+        case .file: return false
         }
     }
 
@@ -156,6 +180,15 @@ struct PhotoItem: Identifiable {
     var isEdited: Bool {
         switch source {
         case .library(let asset): return asset.hasAdjustments
+        case .file: return false
+        }
+    }
+
+    /// Taken with a camera (nil: unknown, guess from the file name).
+    var isFromCamera: Bool? {
+        switch source {
+        case .library: return nil
+        case .file(_, let info): return info.fromCamera
         }
     }
 
@@ -163,6 +196,7 @@ struct PhotoItem: Identifiable {
     var filename: String {
         switch source {
         case .library(let asset): return PhotoLibrary.originalFilename(of: asset)
+        case .file(let url, _): return url.lastPathComponent
         }
     }
 
@@ -170,18 +204,117 @@ struct PhotoItem: Identifiable {
     var fileSize: Int64 {
         switch source {
         case .library(let asset): return PhotoLibrary.fileSize(of: asset)
+        case .file(_, let info): return info.size
         }
     }
 
     /// A downscaled image, at most `side` points on its longest edge.
     func image(side: CGFloat) async -> NSImage? {
         switch source {
-        case .library(let asset): return await PhotoLibrary.image(for: asset, side: side)
+        case .library(let asset):
+            return await PhotoLibrary.image(for: asset, side: side)
+        case .file:
+            guard let image = await cgImage(side: side) else { return nil }
+            return NSImage(cgImage: image, size: .zero)
         }
     }
 
     func cgImage(side: CGFloat) async -> CGImage? {
-        guard let image = await image(side: side) else { return nil }
-        return image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        switch source {
+        case .library:
+            guard let image = await image(side: side) else { return nil }
+            return image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        case .file(let url, _):
+            return await Task.detached(priority: .utility) { FolderLibrary.thumbnail(url, side: side) }.value
+        }
+    }
+
+    /// Photos library items go to Recently Deleted (macOS asks first), files to the Trash.
+    /// Returns the IDs that were actually removed.
+    static func delete(_ items: [PhotoItem]) async throws -> Set<String> {
+        var gone = Set<String>()
+        let assets = items.compactMap(\.asset)
+        if !assets.isEmpty {
+            try await PhotoLibrary.delete(assets)
+            gone.formUnion(assets.map(\.localIdentifier))
+        }
+        var firstError: Error?
+        for item in items {
+            guard let url = item.fileURL else { continue }
+            do {
+                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+                gone.insert(item.id)
+            } catch {
+                firstError = firstError ?? error
+            }
+        }
+        if gone.isEmpty, let firstError { throw firstError }
+        return gone
+    }
+}
+
+/// Image files in a folder (and its subfolders) you chose.
+enum FolderLibrary {
+    /// Still images only: no videos, and no RAW files (they're usually kept on purpose).
+    static let extensions: Set<String> = ["jpg", "jpeg", "heic", "heif", "png", "tif", "tiff", "webp"]
+
+    /// Every image in the folder, oldest first.
+    static func fetchPhotos(in folder: URL) -> [PhotoItem] {
+        let keys: [URLResourceKey] = [.isRegularFileKey, .fileSizeKey, .creationDateKey, .contentModificationDateKey]
+        guard let enumerator = FileManager.default.enumerator(
+            at: folder, includingPropertiesForKeys: keys,
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
+        ) else { return [] }
+
+        var items: [PhotoItem] = []
+        for case let url as URL in enumerator {
+            guard extensions.contains(url.pathExtension.lowercased()),
+                  let values = try? url.resourceValues(forKeys: Set(keys)),
+                  values.isRegularFile == true else { continue }
+            let meta = metadata(url)
+            // Copying a file resets its creation date, so take the earliest date we can find.
+            let date = [meta.date, values.creationDate, values.contentModificationDate].compactMap { $0 }.min()
+            let name = url.lastPathComponent.lowercased()
+            let namedLikeScreenshot = ["screenshot", "screen shot", "截屏", "屏幕快照", "截图"].contains { name.contains($0) }
+            items.append(PhotoItem(file: url, info: PhotoItem.FileInfo(
+                date: date,
+                isScreenshot: meta.isScreenshot || namedLikeScreenshot,
+                fromCamera: meta.fromCamera,
+                size: Int64(values.fileSize ?? 0)
+            )))
+        }
+        return items.sorted { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }
+    }
+
+    /// Reads only the file's header: when it was taken, whether iOS marked it as a screenshot,
+    /// and whether a camera made it.
+    static func metadata(_ url: URL) -> (date: Date?, isScreenshot: Bool, fromCamera: Bool) {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        else { return (nil, false, false) }
+        let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any] ?? [:]
+        let tiff = properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any] ?? [:]
+        let date = (exif[kCGImagePropertyExifDateTimeOriginal] as? String).flatMap { exifDate.date(from: $0) }
+        let screenshot = (exif[kCGImagePropertyExifUserComment] as? String) == "Screenshot"
+        let camera = tiff[kCGImagePropertyTIFFMake] != nil
+        return (date, screenshot, camera)
+    }
+
+    private static let exifDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        return formatter
+    }()
+
+    /// A downscaled, correctly rotated image straight from the file.
+    static func thumbnail(_ url: URL, side: CGFloat) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: Int(side),
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }

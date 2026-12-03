@@ -45,6 +45,10 @@ struct OnboardingView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            Button("Or Clean Up a Folder of Photos…") {
+                if let url = FolderPicker.choose() { model.useFolder(url) }
+            }
+            .buttonStyle(.link)
         }
         .padding(40)
         .frame(maxWidth: 520)
@@ -67,6 +71,9 @@ struct DeniedView: View {
                 }
             }
             Button("Check Again") { model.refreshAuthorization() }
+            Button("Clean Up a Folder Instead…") {
+                if let url = FolderPicker.choose() { model.useFolder(url) }
+            }
         }
     }
 }
@@ -98,6 +105,9 @@ struct MainView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
+                Section {
+                    SourcePicker()
+                }
                 Label {
                     HStack {
                         Text("Suggested to Delete")
@@ -181,5 +191,55 @@ struct MainView: View {
         } message: {
             Text(model.message ?? "")
         }
+    }
+}
+
+
+/// Switch between the Photos library and a folder of image files.
+struct SourcePicker: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Menu {
+            Button {
+                model.usePhotosLibrary()
+            } label: {
+                Label("Photos Library", systemImage: "photo.on.rectangle")
+            }
+            if let folder = model.rememberedFolder {
+                Button {
+                    model.useFolder(folder)
+                } label: {
+                    Label { Text(verbatim: folder.lastPathComponent) } icon: { Image(systemName: "folder") }
+                }
+            }
+            Divider()
+            Button("Choose a Folder…") {
+                if let url = FolderPicker.choose() { model.useFolder(url) }
+            }
+        } label: {
+            switch model.source {
+            case .photos:
+                Label("Photos Library", systemImage: "photo.on.rectangle")
+            case .folder(let url):
+                Label { Text(verbatim: url.lastPathComponent) } icon: { Image(systemName: "folder") }
+            }
+        }
+        .help("Clean up the Photos library or a folder of photos")
+        .disabled(model.scanProgress != nil)
+    }
+}
+
+enum FolderPicker {
+    /// Asks for a folder of photos. Its subfolders are included.
+    @MainActor
+    static func choose() -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = String(localized: "Clean Up This Folder")
+        panel.message = String(localized: "Choose a folder of photos (its subfolders are included). Photos you delete go to the Trash.")
+        return panel.runModal() == .OK ? panel.url : nil
     }
 }

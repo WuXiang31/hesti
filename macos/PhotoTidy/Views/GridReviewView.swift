@@ -86,16 +86,19 @@ struct SuggestedView: View {
                 }
             }
         }
-        .confirmationDialog("Move \(toDelete) photos to Recently Deleted?", isPresented: $confirming) {
+        .confirmationDialog(model.isFolder ? Text("Move \(toDelete) photos to the Trash?") : Text("Move \(toDelete) photos to Recently Deleted?"),
+                            isPresented: $confirming) {
             Button("Delete \(toDelete) Photos", role: .destructive) {
                 Task { await model.deleteSuggested() }
             }
         } message: {
-            if wholeGroups > 0 {
-                Text("\(wholeGroups) groups of similar shots will be deleted completely. You can still restore them from Recently Deleted in Photos for 30 days.")
-            } else {
-                Text("You can still restore them from Recently Deleted in Photos for 30 days.")
-            }
+            // One Text: a dialog shows a single message.
+            (wholeGroups > 0
+                ? Text("\(wholeGroups) groups of similar shots will be deleted completely.") + Text(verbatim: " ")
+                : Text(verbatim: ""))
+            + (model.isFolder
+                ? Text("You can restore them from the Trash until you empty it.")
+                : Text("You can still restore them from Recently Deleted in Photos for 30 days."))
         }
     }
 }

@@ -18,10 +18,12 @@ struct MarkedView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Add to “\(model.deleteAlbum)” Album") {
-                    Task { await model.addMarkedToAlbum() }
+                if !model.isFolder {
+                    Button("Add to “\(model.deleteAlbum)” Album") {
+                        Task { await model.addMarkedToAlbum() }
+                    }
+                    .disabled(ids.isEmpty || model.busy)
                 }
-                .disabled(ids.isEmpty || model.busy)
                 Button("Delete \(ids.count) Photos…", role: .destructive) {
                     confirming = true
                 }
@@ -64,12 +66,17 @@ struct MarkedView: View {
                 }
             }
         }
-        .confirmationDialog("Move \(ids.count) photos to Recently Deleted?", isPresented: $confirming) {
+        .confirmationDialog(model.isFolder ? Text("Move \(ids.count) photos to the Trash?") : Text("Move \(ids.count) photos to Recently Deleted?"),
+                            isPresented: $confirming) {
             Button("Delete \(ids.count) Photos", role: .destructive) {
                 Task { await model.deleteMarked() }
             }
         } message: {
-            Text("You can still restore them from Recently Deleted in Photos for 30 days.")
+            if model.isFolder {
+                Text("You can restore them from the Trash until you empty it.")
+            } else {
+                Text("You can still restore them from Recently Deleted in Photos for 30 days.")
+            }
         }
     }
 

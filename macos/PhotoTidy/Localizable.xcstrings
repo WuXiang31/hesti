@@ -40,12 +40,12 @@
         }
       }
     },
-    "%lld groups of similar shots will be deleted completely. You can still restore them from Recently Deleted in Photos for 30 days." : {
+    "%lld groups of similar shots will be deleted completely." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有 %lld 组相似照片会被整组删除。30 天内仍可在“照片”的“最近删除”中恢复。"
+            "value" : "有 %lld 组相似照片会被整组删除。"
           }
         },
         "en" : {
@@ -54,13 +54,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld group of similar shots will be deleted completely. You can still restore it from Recently Deleted in Photos for 30 days."
+                  "value" : "%lld group of similar shots will be deleted completely."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld groups of similar shots will be deleted completely. You can still restore them from Recently Deleted in Photos for 30 days."
+                  "value" : "%lld groups of similar shots will be deleted completely."
                 }
               }
             }
@@ -273,12 +273,62 @@
         }
       }
     },
+    "Choose a Folder…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择文件夹…"
+          }
+        }
+      }
+    },
+    "Choose a folder of photos (its subfolders are included). Photos you delete go to the Trash." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一个照片文件夹（包括子文件夹）。删除的照片会移到废纸篓。"
+          }
+        }
+      }
+    },
     "Choose the folder created by “photo-tidy export-deleted” (usually photo-tidy-deleted in your home folder)." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择“photo-tidy export-deleted”创建的文件夹（通常是个人文件夹中的 photo-tidy-deleted）。"
+          }
+        }
+      }
+    },
+    "Clean Up This Folder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理这个文件夹"
+          }
+        }
+      }
+    },
+    "Clean Up a Folder Instead…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改为清理一个文件夹…"
+          }
+        }
+      }
+    },
+    "Clean up the Photos library or a folder of photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理照片图库，或一个照片文件夹"
           }
         }
       }
@@ -853,6 +903,34 @@
         }
       }
     },
+    "Move %lld photos to the Trash?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 %lld 张照片移到废纸篓？"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld photo to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld photos to the Trash?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Moved %lld photos to Recently Deleted. You can restore them there for 30 days." : {
       "localizations" : {
         "zh-Hans" : {
@@ -874,6 +952,34 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Moved %lld photos to Recently Deleted. You can restore them there for 30 days."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Moved %lld photos to the Trash." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %lld 张照片移到废纸篓。"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moved %lld photo to the Trash."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moved %lld photos to the Trash."
                 }
               }
             }
@@ -1059,6 +1165,16 @@
         }
       }
     },
+    "Or Clean Up a Folder of Photos…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或者清理一个照片文件夹…"
+          }
+        }
+      }
+    },
     "Order or pickup number" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1096,6 +1212,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo Tidy 自身数据"
+          }
+        }
+      }
+    },
+    "Photos Library" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片图库"
           }
         }
       }
@@ -1416,6 +1542,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在计算可释放的空间…"
+          }
+        }
+      }
+    },
+    "You can restore them from the Trash until you empty it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在清倒废纸篓之前，都可以从废纸篓恢复。"
           }
         }
       }

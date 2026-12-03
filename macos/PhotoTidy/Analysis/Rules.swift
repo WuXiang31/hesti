@@ -189,6 +189,8 @@ struct Rules {
     /// Saved from the web / chat apps rather than taken with a camera, and not a screenshot.
     func isSavedImage(_ asset: PhotoItem) -> Bool {
         if asset.isScreenshot { return false }
+        // Files from a folder: they say themselves whether a camera took them.
+        if let fromCamera = asset.isFromCamera { return !fromCamera }
         let name = asset.filename.uppercased()
         let cameraPrefixes = ["IMG_", "DSC", "_DSC", "PXL_", "DJI_", "GOPR", "P10", "MVIMG"]
         return !cameraPrefixes.contains { name.hasPrefix($0) }

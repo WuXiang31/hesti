@@ -23,6 +23,23 @@ final class AppModel {
         var position: Int
     }
 
+    /// Where the photos come from: the Photos library, or a folder you chose. Each is cleaned
+    /// up on its own.
+    enum Source: Equatable {
+        case photos
+        case folder(URL)
+    }
+
+    private(set) var source: Source = .photos
+    /// The last folder you chose (kept when you switch back to the Photos library).
+    private(set) var rememberedFolder: URL?
+    @ObservationIgnored private var accessedFolder: URL?
+
+    var isFolder: Bool {
+        if case .folder = source { return true }
+        return false
+    }
+
     // Album names shared with the photo-tidy command-line tool.
     let deleteAlbum = "To Delete"
     let reviewAlbum = "To Review"
@@ -91,12 +108,71 @@ final class AppModel {
             store.remove("model.json")
         }
         preferences = store.load("preferences.json", as: Preferences.self) ?? Preferences()
+        rememberedFolder = Self.loadFolderBookmark()
+        if UserDefaults.standard.string(forKey: Self.sourceKey) == "folder", let folder = rememberedFolder {
+            useFolder(folder)
+        } else {
+            refreshAuthorization()
+        }
+    }
+
+    // MARK: - Source
+
+    private static let sourceKey = "source"
+    private static let bookmarkKey = "folderBookmark"
+
+    /// Clean up the image files in a folder (and its subfolders) instead of the Photos library.
+    func useFolder(_ url: URL) {
+        guard !scanning else { return }
+        stopFolderAccess()
+        if url.startAccessingSecurityScopedResource() { accessedFolder = url }
+        if let bookmark = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
+            UserDefaults.standard.set(bookmark, forKey: Self.bookmarkKey)
+        }
+        UserDefaults.standard.set("folder", forKey: Self.sourceKey)
+        rememberedFolder = url
+        switchSource(to: .folder(url))
+        phase = .idle
+    }
+
+    func usePhotosLibrary() {
+        guard !scanning else { return }
+        stopFolderAccess()
+        UserDefaults.standard.set("photos", forKey: Self.sourceKey)
+        switchSource(to: .photos)
         refreshAuthorization()
+    }
+
+    private func switchSource(to newSource: Source) {
+        source = newSource
+        allItems = []
+        itemsByID = [:]
+        candidates = []
+        sure = []
+        spared = []
+        dropped = []
+        position = 0
+        undoStack = []
+        markedBytes = nil
+    }
+
+    private func stopFolderAccess() {
+        accessedFolder?.stopAccessingSecurityScopedResource()
+        accessedFolder = nil
+    }
+
+    /// The folder you chose last time (the sandbox only lets the app back in with a bookmark).
+    private static func loadFolderBookmark() -> URL? {
+        guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
+        var stale = false
+        return try? URL(resolvingBookmarkData: data, options: .withSecurityScope,
+                        relativeTo: nil, bookmarkDataIsStale: &stale)
     }
 
     // MARK: - Access
 
     func refreshAuthorization() {
+        guard !isFolder else { return }
         switch PhotoLibrary.authorizationStatus() {
         case .authorized, .limited: phase = .idle
         case .notDetermined: phase = .needsAccess
@@ -118,7 +194,13 @@ final class AppModel {
         scanning = true
         defer { scanning = false }
 
-        let assets = await AppModel.offMain { PhotoLibrary.fetchPhotos().map(PhotoItem.init) }
+        let source = self.source
+        let assets = await AppModel.offMain {
+            switch source {
+            case .photos: return PhotoLibrary.fetchPhotos().map(PhotoItem.init)
+            case .folder(let url): return FolderLibrary.fetchPhotos(in: url)
+            }
+        }
         allItems = assets
         itemsByID = Dictionary(assets.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let todo = assets.filter { !(features[$0.id]?.isCurrent ?? false) }
@@ -325,10 +407,12 @@ final class AppModel {
         let model = junkModel
         let recall = preferences.targetRecall
         let excluded: Set<String> = [deleteAlbum, reviewAlbum]
+        let inLibrary = !isFolder
 
         let fresh = await AppModel.offMain {
             AppModel.computeCandidates(assets: assets, features: features, decided: decided,
-                                       rules: rules, model: model, recall: recall, excludedAlbums: excluded)
+                                       rules: rules, model: model, recall: recall, excludedAlbums: excluded,
+                                       inLibrary: inLibrary)
         }
         // A newer refresh started meanwhile, or you decided on photos while this was running.
         guard generation == suggestionGeneration else { return }
@@ -349,9 +433,10 @@ final class AppModel {
 
     nonisolated private static func computeCandidates(
         assets: [PhotoItem], features: [String: PhotoFeatures], decided: Set<String>,
-        rules: Rules, model: JunkModel?, recall: Float, excludedAlbums: Set<String>
+        rules: Rules, model: JunkModel?, recall: Float, excludedAlbums: Set<String>, inLibrary: Bool
     ) -> [Candidate] {
-        let protectedIDs = PhotoLibrary.idsInUserAlbums(excluding: excludedAlbums)
+        // Albums only exist in the Photos library.
+        let protectedIDs = inLibrary ? PhotoLibrary.idsInUserAlbums(excluding: excludedAlbums) : []
         let result = rules.suggestions(for: assets, features: features, protectedIDs: protectedIDs)
         let threshold = model?.threshold(recall: recall) ?? 2
 
@@ -591,9 +676,9 @@ final class AppModel {
         busy = true
         defer { busy = false }
         do {
-            try await PhotoLibrary.delete(assets.compactMap(\.asset))
+            let gone = try await PhotoItem.delete(assets)
+            let ids = ids.filter { gone.contains($0) }
             rememberDeleted(ids)
-            let gone = Set(ids)
             for id in ids {
                 decisions[id] = nil
                 itemsByID[id] = nil
@@ -608,7 +693,11 @@ final class AppModel {
             position = currentID.flatMap { id in candidates.firstIndex { $0.id == id } } ?? min(position, candidates.count)
             advance()
             undoStack = []
-            message = String(localized: "Moved \(ids.count) photos to Recently Deleted. You can restore them there for 30 days.")
+            if isFolder {
+                message = String(localized: "Moved \(ids.count) photos to the Trash.")
+            } else {
+                message = String(localized: "Moved \(ids.count) photos to Recently Deleted. You can restore them there for 30 days.")
+            }
             refreshMarkedBytes()
             Task { await train() }
             return true
