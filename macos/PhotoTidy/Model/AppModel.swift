@@ -34,6 +34,16 @@ final class AppModel {
     /// The last folder you chose (kept when you switch back to the Photos library).
     private(set) var rememberedFolder: URL?
     @ObservationIgnored private var accessedFolder: URL?
+    /// Every source scanned so far (the library, each folder) → the photos it had last time.
+    /// Learning uses all of them, so what it learns doesn't depend on which one is open.
+    @ObservationIgnored private var knownIDs: [String: [String]] = [:]
+
+    private var sourceKey: String {
+        switch source {
+        case .photos: return "photos"
+        case .folder(let url): return "folder:" + url.path
+        }
+    }
 
     var isFolder: Bool {
         if case .folder = source { return true }
@@ -98,6 +108,7 @@ final class AppModel {
         _ = AppLanguage.atLaunch
         features = store.load("features.json", as: [String: PhotoFeatures].self) ?? [:]
         decisions = store.load("decisions.json", as: [String: Decision].self) ?? [:]
+        knownIDs = store.load("known-ids.json", as: [String: [String]].self) ?? [:]
         imported = store.load("imported.json", as: [String: PhotoFeatures].self) ?? [:]
         junkModel = store.load("model.json", as: JunkModel.self)
         if imported.values.contains(where: { !$0.isCurrent }) || (junkModel?.featureVersion ?? 0) < PhotoFeatures.currentVersion {
@@ -203,6 +214,8 @@ final class AppModel {
         }
         allItems = assets
         itemsByID = Dictionary(assets.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        knownIDs[sourceKey] = assets.map(\.id)
+        store.save(knownIDs, as: "known-ids.json")
         let todo = assets.filter { !(features[$0.id]?.isCurrent ?? false) }
 
         if todo.isEmpty {
@@ -748,7 +761,9 @@ final class AppModel {
         defer { training = false }
 
         let junk = Set(store.load("junk.json", as: [String].self) ?? [])
+        // Suggestions you haven't looked at yet (in the open source) aren't counted as kept.
         let pending = Set((candidates + sure).filter { decisions[$0.id] == nil }.map(\.id))
+        let known = Set(knownIDs.values.joined())
         var examples: [Learner.Example] = []
         for (id, f) in features where f.isCurrent {
             guard let x = Learner.vector(f) else { continue }
@@ -756,7 +771,7 @@ final class AppModel {
                 examples.append(.init(id: id, x: x, label: 1, weight: 1))
             } else if decisions[id] == .keep {
                 examples.append(.init(id: id, x: x, label: 0, weight: 1))
-            } else if itemsByID[id] != nil, !pending.contains(id) {
+            } else if known.contains(id), !pending.contains(id) {
                 examples.append(.init(id: id, x: x, label: 0, weight: 0.3))
             }
         }
