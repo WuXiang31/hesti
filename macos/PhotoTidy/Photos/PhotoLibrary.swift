@@ -107,3 +107,81 @@ enum PhotoLibrary {
         }
     }
 }
+
+/// One photo Photo Tidy looks at. Everything outside this file works with these, so photos can
+/// come from somewhere other than the Photos library (a folder, later).
+struct PhotoItem: Identifiable {
+    enum Source {
+        case library(PHAsset)
+    }
+
+    let source: Source
+
+    init(_ asset: PHAsset) {
+        source = .library(asset)
+    }
+
+    var id: String {
+        switch source {
+        case .library(let asset): return asset.localIdentifier
+        }
+    }
+
+    /// The Photos library item, if it comes from there.
+    var asset: PHAsset? {
+        switch source {
+        case .library(let asset): return asset
+        }
+    }
+
+    var creationDate: Date? {
+        switch source {
+        case .library(let asset): return asset.creationDate
+        }
+    }
+
+    var isScreenshot: Bool {
+        switch source {
+        case .library(let asset): return asset.mediaSubtypes.contains(.photoScreenshot)
+        }
+    }
+
+    var isFavorite: Bool {
+        switch source {
+        case .library(let asset): return asset.isFavorite
+        }
+    }
+
+    /// Edited after it was taken.
+    var isEdited: Bool {
+        switch source {
+        case .library(let asset): return asset.hasAdjustments
+        }
+    }
+
+    /// Original file name, e.g. "IMG_1234.HEIC".
+    var filename: String {
+        switch source {
+        case .library(let asset): return PhotoLibrary.originalFilename(of: asset)
+        }
+    }
+
+    /// Bytes freed by deleting it.
+    var fileSize: Int64 {
+        switch source {
+        case .library(let asset): return PhotoLibrary.fileSize(of: asset)
+        }
+    }
+
+    /// A downscaled image, at most `side` points on its longest edge.
+    func image(side: CGFloat) async -> NSImage? {
+        switch source {
+        case .library(let asset): return await PhotoLibrary.image(for: asset, side: side)
+        }
+    }
+
+    func cgImage(side: CGFloat) async -> CGImage? {
+        guard let image = await image(side: side) else { return nil }
+        return image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+    }
+}

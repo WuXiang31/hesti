@@ -61,7 +61,7 @@ struct SuggestedView: View {
                                     } else {
                                         LazyVGrid(columns: columns, spacing: 10) {
                                             ForEach(items) { item in
-                                                SuggestedCell(asset: item.asset, kept: model.isKept(item.id), pick: false,
+                                                SuggestedCell(photo: item.photo, kept: model.isKept(item.id), pick: false,
                                                               reason: Reason.localized(item.reasons.first ?? "")) {
                                                     model.toggleSpared(item.id)
                                                 }
@@ -128,10 +128,10 @@ extension SuggestedView {
             }
             LazyVGrid(columns: columns, spacing: 10) {
             ForEach(ids, id: \.self) { id in
-                if let asset = model.asset(id) {
+                if let photo = model.photo(id) {
                     let isPick = picks.contains(id)
                     let reason = isPick ? "" : Reason.localized(model.sure.first { $0.id == id }?.reasons.first ?? "")
-                    SuggestedCell(asset: asset, kept: model.isKept(id), pick: isPick, reason: reason) {
+                    SuggestedCell(photo: photo, kept: model.isKept(id), pick: isPick, reason: reason) {
                         if isPick { model.toggleDropped(id) } else { model.toggleSpared(id) }
                     }
                 }
@@ -147,7 +147,7 @@ extension SuggestedView {
 /// Photos that will be deleted have a red trash badge; ones being kept are green, and Photo
 /// Tidy's pick in a group of similar shots says so.
 struct SuggestedCell: View {
-    let asset: PHAsset
+    let photo: PhotoItem
     let kept: Bool
     let pick: Bool
     let reason: String
@@ -156,7 +156,7 @@ struct SuggestedCell: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
-                AssetImage(asset: asset, side: 400)
+                PhotoImage(photo: photo, side: 400)
                     .frame(height: 150)
                     .frame(maxWidth: .infinity)
                     .background(.quaternary)

@@ -35,7 +35,7 @@ struct SinglePhotoView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            AssetImage(asset: candidate.asset, side: 1600)
+            PhotoImage(photo: candidate.photo, side: 1600)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .id(candidate.id)
 
@@ -84,7 +84,7 @@ struct GroupPickerView: View {
     @State private var keep: Set<String> = []
 
     var body: some View {
-        let members = ids.filter { model.asset($0) != nil }
+        let members = ids.filter { model.photo($0) != nil }
         VStack(spacing: 16) {
             VStack(spacing: 4) {
                 Text("\(members.count) similar shots")
@@ -97,8 +97,8 @@ struct GroupPickerView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
                     ForEach(Array(members.enumerated()), id: \.element) { index, id in
-                        if let asset = model.asset(id) {
-                            GroupTile(asset: asset, number: index + 1, kept: keep.contains(id)) {
+                        if let photo = model.photo(id) {
+                            GroupTile(photo: photo, number: index + 1, kept: keep.contains(id)) {
                                 toggle(id)
                             }
                         }
@@ -146,14 +146,14 @@ struct GroupPickerView: View {
 }
 
 struct GroupTile: View {
-    let asset: PHAsset
+    let photo: PhotoItem
     let number: Int
     let kept: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            AssetImage(asset: asset, side: 800)
+            PhotoImage(photo: photo, side: 800)
                 .frame(width: 300, height: 340)
                 .background(.quaternary)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -265,9 +265,9 @@ struct HintBar: View {
     }
 }
 
-/// Loads a downscaled preview from Photos (never the full-size original).
-struct AssetImage: View {
-    let asset: PHAsset
+/// Loads a downscaled preview (from Photos: never the full-size original).
+struct PhotoImage: View {
+    let photo: PhotoItem
     var side: CGFloat = 400
     @State private var image: NSImage?
 
@@ -281,8 +281,8 @@ struct AssetImage: View {
                 ProgressView()
             }
         }
-        .task(id: asset.localIdentifier) {
-            image = await PhotoLibrary.image(for: asset, side: side)
+        .task(id: photo.id) {
+            image = await photo.image(side: side)
         }
     }
 }

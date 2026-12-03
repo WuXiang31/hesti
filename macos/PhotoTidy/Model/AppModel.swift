@@ -47,8 +47,8 @@ final class AppModel {
     private var undoStack: [UndoStep] = []
 
     @ObservationIgnored private var features: [String: PhotoFeatures] = [:]
-    @ObservationIgnored private var assetsByID: [String: PHAsset] = [:]
-    @ObservationIgnored private var allAssets: [PHAsset] = []
+    @ObservationIgnored private var itemsByID: [String: PhotoItem] = [:]
+    @ObservationIgnored private var allItems: [PhotoItem] = []
     @ObservationIgnored private var scanning = false
     @ObservationIgnored private let store = Store()
     @ObservationIgnored private var imported: [String: PhotoFeatures] = [:]
@@ -118,10 +118,10 @@ final class AppModel {
         scanning = true
         defer { scanning = false }
 
-        let assets = await AppModel.offMain { PhotoLibrary.fetchPhotos() }
-        allAssets = assets
-        assetsByID = Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { a, _ in a })
-        let todo = assets.filter { !(features[$0.localIdentifier]?.isCurrent ?? false) }
+        let assets = await AppModel.offMain { PhotoLibrary.fetchPhotos().map(PhotoItem.init) }
+        allItems = assets
+        itemsByID = Dictionary(assets.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let todo = assets.filter { !(features[$0.id]?.isCurrent ?? false) }
 
         if todo.isEmpty {
             await refreshSuggestions()
@@ -148,7 +148,7 @@ final class AppModel {
             while next < min(parallel, todo.count) {
                 let asset = todo[next]
                 next += 1
-                group.addTask { (asset.localIdentifier, await AppModel.measure(asset)) }
+                group.addTask { (asset.id, await AppModel.measure(asset)) }
             }
             while let result = await group.next() {
                 if let measured = result.1 { features[result.0] = measured }
@@ -165,7 +165,7 @@ final class AppModel {
                 if next < todo.count {
                     let asset = todo[next]
                     next += 1
-                    group.addTask { (asset.localIdentifier, await AppModel.measure(asset)) }
+                    group.addTask { (asset.id, await AppModel.measure(asset)) }
                 }
             }
         }
@@ -181,13 +181,13 @@ final class AppModel {
     /// Photos measured before Photo Tidy looked at faces and blown-out highlights: measure
     /// those for the ones in a group of similar shots (only they need it, to pick the best).
     private func measureGroupExtras() async {
-        let assets = allAssets
+        let assets = allItems
         let features = self.features
         let rules = self.rules
-        let todo: [PHAsset] = await AppModel.offMain {
+        let todo: [PhotoItem] = await AppModel.offMain {
             rules.similarGroups(assets, features: features)
                 .flatMap { $0 }
-                .filter { features[$0.localIdentifier]?.faceCount == nil || features[$0.localIdentifier]?.brightFraction == nil }
+                .filter { features[$0.id]?.faceCount == nil || features[$0.id]?.brightFraction == nil }
         }
         guard !todo.isEmpty else { return }
         scanProgress = ScanProgress(done: 0, total: todo.count)
@@ -200,7 +200,7 @@ final class AppModel {
             while next < min(parallel, todo.count) {
                 let asset = todo[next]
                 next += 1
-                group.addTask { (asset.localIdentifier, await AppModel.measureGroupExtras(asset)) }
+                group.addTask { (asset.id, await AppModel.measureGroupExtras(asset)) }
             }
             while let result = await group.next() {
                 if let extras = result.1, var f = self.features[result.0] {
@@ -216,7 +216,7 @@ final class AppModel {
                 if next < todo.count {
                     let asset = todo[next]
                     next += 1
-                    group.addTask { (asset.localIdentifier, await AppModel.measureGroupExtras(asset)) }
+                    group.addTask { (asset.id, await AppModel.measureGroupExtras(asset)) }
                 }
             }
         }
@@ -228,9 +228,9 @@ final class AppModel {
     /// to find throwaway ones. Newer screenshots aren't read at all.
     private func readOldScreenshots() async {
         let rules = self.rules
-        let todo = allAssets.filter {
-            rules.isOldScreenshot($0) && features[$0.localIdentifier] != nil
-                && features[$0.localIdentifier]?.screenshotTopic == nil
+        let todo = allItems.filter {
+            rules.isOldScreenshot($0) && features[$0.id] != nil
+                && features[$0.id]?.screenshotTopic == nil
         }
         guard !todo.isEmpty else { return }
         scanProgress = ScanProgress(done: 0, total: todo.count)
@@ -243,7 +243,7 @@ final class AppModel {
             while next < min(parallel, todo.count) {
                 let asset = todo[next]
                 next += 1
-                group.addTask { (asset.localIdentifier, await AppModel.readScreenshot(asset)) }
+                group.addTask { (asset.id, await AppModel.readScreenshot(asset)) }
             }
             while let result = await group.next() {
                 if let topic = result.1, var f = self.features[result.0] {
@@ -258,7 +258,7 @@ final class AppModel {
                 if next < todo.count {
                     let asset = todo[next]
                     next += 1
-                    group.addTask { (asset.localIdentifier, await AppModel.readScreenshot(asset)) }
+                    group.addTask { (asset.id, await AppModel.readScreenshot(asset)) }
                 }
             }
         }
@@ -266,9 +266,9 @@ final class AppModel {
         await refreshSuggestions()
     }
 
-    nonisolated static func readScreenshot(_ asset: PHAsset) async -> String? {
+    nonisolated static func readScreenshot(_ asset: PhotoItem) async -> String? {
         // Big enough for text to be readable (512 px is not).
-        guard let image = await PhotoLibrary.cgImage(for: asset, side: 1600) else { return nil }
+        guard let image = await asset.cgImage(side: 1600) else { return nil }
         return await withCheckedContinuation { continuation in
             analysisQueue.async {
                 continuation.resume(returning: ImageAnalyzer.screenshotTopic(image))
@@ -276,8 +276,8 @@ final class AppModel {
         }
     }
 
-    nonisolated static func measureGroupExtras(_ asset: PHAsset) async -> ImageAnalyzer.GroupExtras? {
-        guard let image = await PhotoLibrary.cgImage(for: asset, side: 512) else { return nil }
+    nonisolated static func measureGroupExtras(_ asset: PhotoItem) async -> ImageAnalyzer.GroupExtras? {
+        guard let image = await asset.cgImage(side: 512) else { return nil }
         return await withCheckedContinuation { continuation in
             analysisQueue.async {
                 continuation.resume(returning: ImageAnalyzer.groupExtras(image))
@@ -290,8 +290,8 @@ final class AppModel {
     nonisolated private static let analysisQueue =
         DispatchQueue(label: "PhotoTidy.analysis", qos: .utility, attributes: .concurrent)
 
-    nonisolated static func measure(_ asset: PHAsset) async -> PhotoFeatures? {
-        guard let image = await PhotoLibrary.cgImage(for: asset, side: 512) else { return nil }
+    nonisolated static func measure(_ asset: PhotoItem) async -> PhotoFeatures? {
+        guard let image = await asset.cgImage(side: 512) else { return nil }
         return await withCheckedContinuation { continuation in
             analysisQueue.async {
                 continuation.resume(returning: ImageAnalyzer.analyze(image))
@@ -318,7 +318,7 @@ final class AppModel {
     func refreshSuggestions() async {
         suggestionGeneration += 1
         let generation = suggestionGeneration
-        let assets = allAssets
+        let assets = allItems
         let features = self.features
         let decided = Set(decisions.keys)
         let rules = self.rules
@@ -348,7 +348,7 @@ final class AppModel {
     }
 
     nonisolated private static func computeCandidates(
-        assets: [PHAsset], features: [String: PhotoFeatures], decided: Set<String>,
+        assets: [PhotoItem], features: [String: PhotoFeatures], decided: Set<String>,
         rules: Rules, model: JunkModel?, recall: Float, excludedAlbums: Set<String>
     ) -> [Candidate] {
         let protectedIDs = PhotoLibrary.idsInUserAlbums(excluding: excludedAlbums)
@@ -357,7 +357,7 @@ final class AppModel {
 
         var fresh: [Candidate] = []
         for asset in assets {
-            let id = asset.localIdentifier
+            let id = asset.id
             guard !decided.contains(id), let f = features[id] else { continue }
             var why = result.reasons[id] ?? []
             var probability: Float?
@@ -397,7 +397,7 @@ final class AppModel {
             } else {
                 kind = nil
             }
-            fresh.append(Candidate(id: id, asset: asset, reasons: why,
+            fresh.append(Candidate(id: id, photo: asset, reasons: why,
                                    group: result.groups[id], probability: probability,
                                    confidence: kind == nil ? .unsure : .sure, kind: kind,
                                    keepers: result.keepers[id]))
@@ -474,12 +474,12 @@ final class AppModel {
     // MARK: - Marked for deletion
 
     var markedIDs: [String] {
-        decisions.filter { $0.value == .delete && assetsByID[$0.key] != nil }
+        decisions.filter { $0.value == .delete && itemsByID[$0.key] != nil }
             .map(\.key)
-            .sorted { (assetsByID[$0]?.creationDate ?? .distantPast) < (assetsByID[$1]?.creationDate ?? .distantPast) }
+            .sorted { (itemsByID[$0]?.creationDate ?? .distantPast) < (itemsByID[$1]?.creationDate ?? .distantPast) }
     }
 
-    func asset(_ id: String) -> PHAsset? { assetsByID[id] }
+    func photo(_ id: String) -> PhotoItem? { itemsByID[id] }
 
     func unmark(_ id: String) {
         decisions[id] = .keep
@@ -488,10 +488,10 @@ final class AppModel {
     }
 
     func refreshMarkedBytes() {
-        let assets = markedIDs.compactMap { assetsByID[$0] }
+        let assets = markedIDs.compactMap { itemsByID[$0] }
         markedBytes = nil
         Task.detached(priority: .utility) {
-            let total = assets.reduce(Int64(0)) { $0 + PhotoLibrary.fileSize(of: $1) }
+            let total = assets.reduce(Int64(0)) { $0 + $1.fileSize }
             await MainActor.run { self.markedBytes = total }
         }
     }
@@ -586,19 +586,19 @@ final class AppModel {
     /// Moves these photos to Recently Deleted. Returns false if nothing was deleted.
     @discardableResult
     private func delete(_ ids: [String]) async -> Bool {
-        let assets = ids.compactMap { assetsByID[$0] }
+        let assets = ids.compactMap { itemsByID[$0] }
         guard !assets.isEmpty else { return false }
         busy = true
         defer { busy = false }
         do {
-            try await PhotoLibrary.delete(assets)
+            try await PhotoLibrary.delete(assets.compactMap(\.asset))
             rememberDeleted(ids)
             let gone = Set(ids)
             for id in ids {
                 decisions[id] = nil
-                assetsByID[id] = nil
+                itemsByID[id] = nil
             }
-            allAssets.removeAll { gone.contains($0.localIdentifier) }
+            allItems.removeAll { gone.contains($0.id) }
             store.save(decisions, as: "decisions.json")
             let currentID = current?.id
             candidates.removeAll { gone.contains($0.id) }
@@ -621,12 +621,12 @@ final class AppModel {
     /// The command-line workflow: put marked photos into the "To Delete" album instead.
     func addMarkedToAlbum() async {
         let ids = markedIDs
-        let assets = ids.compactMap { assetsByID[$0] }
+        let assets = ids.compactMap { itemsByID[$0] }
         guard !assets.isEmpty else { return }
         busy = true
         defer { busy = false }
         do {
-            try await PhotoLibrary.add(assets, toAlbum: deleteAlbum)
+            try await PhotoLibrary.add(assets.compactMap(\.asset), toAlbum: deleteAlbum)
             message = String(localized: "Added \(ids.count) photos to the “\(deleteAlbum)” album. Nothing was deleted.")
         } catch {
             message = String(localized: "Couldn't add to the album. (\(error.localizedDescription))")
@@ -667,7 +667,7 @@ final class AppModel {
                 examples.append(.init(id: id, x: x, label: 1, weight: 1))
             } else if decisions[id] == .keep {
                 examples.append(.init(id: id, x: x, label: 0, weight: 1))
-            } else if assetsByID[id] != nil, !pending.contains(id) {
+            } else if itemsByID[id] != nil, !pending.contains(id) {
                 examples.append(.init(id: id, x: x, label: 0, weight: 0.3))
             }
         }

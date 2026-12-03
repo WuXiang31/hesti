@@ -83,7 +83,7 @@ enum SuggestionKind: Int, CaseIterable, Comparable {
 /// A photo the rules think you might not want.
 struct Candidate: Identifiable {
     let id: String
-    let asset: PHAsset
+    let photo: PhotoItem
     let reasons: [String]
     /// If this photo is part of a burst / near-duplicate group: all IDs in the group, best first.
     let group: [String]?
@@ -94,7 +94,7 @@ struct Candidate: Identifiable {
     let kind: SuggestionKind?
     /// For similar shots: the photos of its group that Photo Tidy keeps, best first.
     let keepers: [String]?
-    var date: Date? { asset.creationDate }
+    var date: Date? { photo.creationDate }
 }
 
 /// You overrode Photo Tidy's pick in a group of similar shots. Kept for learning your taste.

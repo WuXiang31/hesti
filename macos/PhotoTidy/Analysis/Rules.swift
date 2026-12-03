@@ -51,16 +51,16 @@ struct Rules {
     var blurShare = 0.05
     var accidentalAesthetics: Float = -0.3
 
-    func suggestions(for assets: [PHAsset], features: [String: PhotoFeatures],
+    func suggestions(for assets: [PhotoItem], features: [String: PhotoFeatures],
                      protectedIDs: Set<String>) -> Result {
-        let analysed = assets.filter { features[$0.localIdentifier] != nil }
+        let analysed = assets.filter { features[$0.id] != nil }
         var result = Result()
         guard !analysed.isEmpty else { return result }
-        func f(_ asset: PHAsset) -> PhotoFeatures { features[asset.localIdentifier]! }
+        func f(_ asset: PhotoItem) -> PhotoFeatures { features[asset.id]! }
 
         for group in similarGroups(analysed, features: features) {
             let ranked = group.sorted { quality(f($0)) > quality(f($1)) }
-            let ids = ranked.map(\.localIdentifier)
+            let ids = ranked.map(\.id)
             let best = f(ranked[0])
             let bestQuality = quality(best)
             let hasPeople = ranked.contains { (f($0).faceCount ?? 0) > 0 }
@@ -75,11 +75,11 @@ struct Rules {
                 }
                 if nearlyAsGood && good && distinct { kept.append(asset) }
             }
-            let keptIDs = Set(kept.map(\.localIdentifier))
-            let keeperIDs = kept.map(\.localIdentifier)
+            let keptIDs = Set(kept.map(\.id))
+            let keeperIDs = kept.map(\.id)
 
             for (index, asset) in ranked.enumerated() {
-                let id = asset.localIdentifier
+                let id = asset.id
                 result.groups[id] = ids
                 result.keepers[id] = keeperIDs
                 guard !keptIDs.contains(id) else { continue }
@@ -102,7 +102,7 @@ struct Rules {
         let peakCut = percentile(analysed.map { peakSharpness(f($0)) }, blurShare)
         for asset in analysed {
             let x = f(asset)
-            let id = asset.localIdentifier
+            let id = asset.id
             if x.brightness < 0.08 || x.darkFraction > 0.85 {
                 result.reasons[id, default: []].append("Nearly black")
             }
@@ -126,7 +126,7 @@ struct Rules {
         }
 
         // Keep rules always win.
-        let byID = Dictionary(analysed.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { a, _ in a })
+        let byID = Dictionary(analysed.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for id in Array(result.reasons.keys) {
             guard let asset = byID[id] else { continue }
             if isProtected(asset, protectedIDs: protectedIDs) {
@@ -138,12 +138,12 @@ struct Rules {
 
     /// Groups of two or more similar shots, in date order (photos are compared with the one
     /// taken just before them, so a slowly changing scene doesn't chain into one huge group).
-    func similarGroups(_ assets: [PHAsset], features: [String: PhotoFeatures]) -> [[PHAsset]] {
-        var groups: [[PHAsset]] = []
-        var group: [PHAsset] = []
+    func similarGroups(_ assets: [PhotoItem], features: [String: PhotoFeatures]) -> [[PhotoItem]] {
+        var groups: [[PhotoItem]] = []
+        var group: [PhotoItem] = []
         for asset in assets {
-            guard let x = features[asset.localIdentifier] else { continue }
-            if let last = group.last, let y = features[last.localIdentifier],
+            guard let x = features[asset.id] else { continue }
+            if let last = group.last, let y = features[last.id],
                let t0 = last.creationDate, let t1 = asset.creationDate,
                isSimilar(x, y, seconds: t1.timeIntervalSince(t0)) {
                 group.append(asset)
@@ -169,8 +169,8 @@ struct Rules {
         return false
     }
 
-    func isOldScreenshot(_ asset: PHAsset, now: Date = Date()) -> Bool {
-        guard asset.mediaSubtypes.contains(.photoScreenshot), let created = asset.creationDate else { return false }
+    func isOldScreenshot(_ asset: PhotoItem, now: Date = Date()) -> Bool {
+        guard asset.isScreenshot, let created = asset.creationDate else { return false }
         return now.timeIntervalSince(created) >= screenshotAge
     }
 
@@ -178,18 +178,18 @@ struct Rules {
         x.sharpnessPeak ?? x.sharpnessCenter
     }
 
-    func isProtected(_ asset: PHAsset, protectedIDs: Set<String>) -> Bool {
+    func isProtected(_ asset: PhotoItem, protectedIDs: Set<String>) -> Bool {
         if keep.favorites && asset.isFavorite { return true }
-        if keep.edited && asset.hasAdjustments { return true }
-        if keep.inOtherAlbum && protectedIDs.contains(asset.localIdentifier) { return true }
+        if keep.edited && asset.isEdited { return true }
+        if keep.inOtherAlbum && protectedIDs.contains(asset.id) { return true }
         if keep.savedImages && isSavedImage(asset) { return true }
         return false
     }
 
     /// Saved from the web / chat apps rather than taken with a camera, and not a screenshot.
-    func isSavedImage(_ asset: PHAsset) -> Bool {
-        if asset.mediaSubtypes.contains(.photoScreenshot) { return false }
-        let name = PhotoLibrary.originalFilename(of: asset).uppercased()
+    func isSavedImage(_ asset: PhotoItem) -> Bool {
+        if asset.isScreenshot { return false }
+        let name = asset.filename.uppercased()
         let cameraPrefixes = ["IMG_", "DSC", "_DSC", "PXL_", "DJI_", "GOPR", "P10", "MVIMG"]
         return !cameraPrefixes.contains { name.hasPrefix($0) }
     }

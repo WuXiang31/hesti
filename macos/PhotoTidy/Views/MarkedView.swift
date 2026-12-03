@@ -40,8 +40,8 @@ struct MarkedView: View {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(ids, id: \.self) { id in
-                            if let asset = model.asset(id) {
-                                AssetImage(asset: asset, side: 400)
+                            if let photo = model.photo(id) {
+                                PhotoImage(photo: photo, side: 400)
                                     .frame(height: 150)
                                     .frame(maxWidth: .infinity)
                                     .background(.quaternary)
