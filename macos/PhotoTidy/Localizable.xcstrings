@@ -391,6 +391,16 @@
         }
       }
     },
+    "Careful suggests fewer photos and is rarely wrong; Thorough finds more but needs a closer look." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「谨慎」建议得少，很少出错；「彻底」能找出更多，但要看得仔细一点。"
+          }
+        }
+      }
+    },
     "Catches about %lld%% of the photos you'd delete; about %lld%% of its suggestions will be ones you'd delete." : {
       "localizations" : {
         "zh-Hans" : {
@@ -695,6 +705,16 @@
         }
       }
     },
+    "Done" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
     "Double-tap to change" : {
       "localizations" : {
         "zh-Hans" : {
@@ -761,6 +781,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "个人收藏"
+          }
+        }
+      }
+    },
+    "Finds about %lld%% of the photos you'd delete." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大约能找出你会删的照片的 %lld%%。"
           }
         }
       }
@@ -1017,6 +1047,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Learned from %lld photos you deleted. Suggestions get better the more you use it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经从你删过的 %lld 张照片里学习，用得越多，建议越准。"
           }
         }
       }
@@ -1482,6 +1522,16 @@
         }
       }
     },
+    "Photo Tidy learns from what you keep and delete. Delete a few dozen photos and its suggestions start to follow your taste." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Tidy 会从你保留和删除的照片里学习。删掉几十张以后，建议就会开始贴近你的习惯。"
+          }
+        }
+      }
+    },
     "Photo Tidy's own data" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1592,6 +1642,16 @@
         }
       }
     },
+    "Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        }
+      }
+    },
     "Similar shot %lld of %lld" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1678,6 +1738,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建议"
+          }
+        }
+      }
+    },
+    "Swipe left to keep, right to delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "往左滑保留，往右滑删除"
           }
         }
       }

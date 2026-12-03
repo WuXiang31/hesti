@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var sizes: [SuggestionKind: Int64] = [:]
     @State private var askingLanguage = false
+    @State private var showingSettings = false
 
     /// The language the app is showing, as a short label for the language button.
     private var languageLabel: String {
@@ -44,6 +45,13 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        showingSettings = true
+                    } label: {
+                        Label("Settings", systemImage: "gearshape")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
                         askingLanguage = true
                     } label: {
                         HStack(spacing: 4) {
@@ -57,6 +65,7 @@ struct HomeView: View {
             }
             // iPhone apps change language the iOS way (Settings › Photo Tidy › Language); apps
             // can't open that row directly, so say where it is before going there.
+            .sheet(isPresented: $showingSettings) { SettingsSheet() }
             .alert("Change Language", isPresented: $askingLanguage) {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -151,7 +160,7 @@ struct HomeView: View {
 
     private var notSureCard: some View {
         NavigationLink {
-            ComingNextView(title: Text("Not Sure"))
+            NotSureView()
         } label: {
             CardRow(icon: "questionmark.circle", tint: .gray, title: Text("Not Sure"),
                     detail: Text("\(model.remaining) · swipe through them"), trailing: nil)
