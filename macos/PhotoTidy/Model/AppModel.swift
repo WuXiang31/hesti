@@ -316,6 +316,7 @@ final class AppModel {
                 if done % 20 == 0 || done == todo.count {
                     scanProgress = ScanProgress(done: done, total: todo.count)
                 }
+                if done % 100 == 0 { await refreshSuggestions() }
                 if next < todo.count {
                     let asset = todo[next]
                     next += 1
@@ -331,33 +332,46 @@ final class AppModel {
     /// to find throwaway ones. Newer screenshots aren't read at all.
     private func readOldScreenshots() async {
         let rules = self.rules
-        let todo = allItems.filter {
+        let inLibrary = !isFolder
+        let excluded: Set<String> = [deleteAlbum, reviewAlbum]
+        // Screenshots your keep rules protect (favorites, in an album…) are never suggested,
+        // so there's no point reading them.
+        let protectedIDs = inLibrary
+            ? await AppModel.offMain { PhotoLibrary.idsInUserAlbums(excluding: excluded) }
+            : []
+        let old = allItems.filter {
             rules.isOldScreenshot($0) && features[$0.id] != nil
                 && features[$0.id]?.screenshotTopic == nil
         }
+        let todo = old.filter { !rules.isProtected($0, protectedIDs: protectedIDs) }
         guard !todo.isEmpty else { return }
         scanProgress = ScanProgress(done: 0, total: todo.count)
         defer { scanProgress = nil }
 
         var done = 0
         var next = 0
+        var timing = ScreenshotTiming()
+        let started = ContinuousClock.now
         let parallel = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
-        await withTaskGroup(of: (String, String?).self) { group in
+        await withTaskGroup(of: (String, ScreenshotReading?).self) { group in
             while next < min(parallel, todo.count) {
                 let asset = todo[next]
                 next += 1
                 group.addTask { (asset.id, await AppModel.readScreenshot(asset)) }
             }
             while let result = await group.next() {
-                if let topic = result.1, var f = self.features[result.0] {
-                    f.screenshotTopic = topic
+                if let reading = result.1, var f = self.features[result.0] {
+                    f.screenshotTopic = reading.topic
                     self.features[result.0] = f
+                    timing.add(reading)
                 }
                 done += 1
                 if done % 20 == 0 || done == todo.count {
                     scanProgress = ScanProgress(done: done, total: todo.count)
                 }
                 if done % 200 == 0 { saveFeatures() }
+                // Show what's found so far instead of waiting for the end.
+                if done % 50 == 0 { await refreshSuggestions() }
                 if next < todo.count {
                     let asset = todo[next]
                     next += 1
@@ -365,18 +379,56 @@ final class AppModel {
                 }
             }
         }
+        // Where the time goes, in Xcode's console (to know what's worth speeding up).
+        let total = ContinuousClock.now - started
+        print("[Photo Tidy] Read \(todo.count) old screenshots (skipped \(old.count - todo.count) protected) "
+              + "in \(total.formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1)))) "
+              + "with \(parallel) at a time · per screenshot: getting the image \(timing.averageFetch) ms, "
+              + "reading it \(timing.averageRead) ms")
         saveFeatures()
         await refreshSuggestions()
     }
 
-    nonisolated static func readScreenshot(_ asset: PhotoItem) async -> String? {
-        // Big enough for text to be readable (512 px is not).
-        guard let image = await asset.cgImage(side: 1600) else { return nil }
-        return await withCheckedContinuation { continuation in
+    /// One screenshot read: what kind it is, and how long each half took.
+    struct ScreenshotReading: Sendable {
+        var topic: String
+        var fetch: Duration
+        var read: Duration
+    }
+
+    private struct ScreenshotTiming {
+        var count = 0
+        var fetch: Duration = .zero
+        var read: Duration = .zero
+
+        mutating func add(_ reading: ScreenshotReading) {
+            count += 1
+            fetch += reading.fetch
+            read += reading.read
+        }
+
+        var averageFetch: Int { milliseconds(fetch) }
+        var averageRead: Int { milliseconds(read) }
+
+        private func milliseconds(_ d: Duration) -> Int {
+            guard count > 0 else { return 0 }
+            let (seconds, attoseconds) = d.components
+            return Int((Double(seconds) + Double(attoseconds) / 1e18) * 1000 / Double(count))
+        }
+    }
+
+    nonisolated static func readScreenshot(_ asset: PhotoItem) async -> ScreenshotReading? {
+        let clock = ContinuousClock()
+        let start = clock.now
+        // Big enough for text to be readable (512 px is not), small enough to read quickly.
+        guard let image = await asset.cgImage(side: 1200) else { return nil }
+        let fetched = clock.now
+        let topic: String = await withCheckedContinuation { continuation in
             analysisQueue.async {
                 continuation.resume(returning: ImageAnalyzer.screenshotTopic(image))
             }
         }
+        return ScreenshotReading(topic: topic, fetch: fetched - start, read: clock.now - fetched)
     }
 
     nonisolated static func measureGroupExtras(_ asset: PhotoItem) async -> ImageAnalyzer.GroupExtras? {

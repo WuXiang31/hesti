@@ -68,12 +68,12 @@
         }
       }
     },
-    "%lld groups · the best of each is kept" : {
+    "%lld groups · best kept" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 组 · 每组留最好的"
+            "value" : "%lld 组 · 留最好的"
           }
         },
         "en" : {
@@ -82,13 +82,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld group · the best of it is kept"
+                  "value" : "%lld group · best kept"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld groups · the best of each is kept"
+                  "value" : "%lld groups · best kept"
                 }
               }
             }
@@ -1708,6 +1708,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "第 2 步：完成后，选择它创建的文件夹（个人文件夹中的 photo-tidy-deleted）："
+          }
+        }
+      }
+    },
+    "Still checking photos… %lld of %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还在检查照片… %1$lld / %2$lld"
           }
         }
       }

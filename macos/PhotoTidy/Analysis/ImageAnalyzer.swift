@@ -278,12 +278,17 @@ enum ImageAnalyzer {
     /// `PhotoFeatures.screenshotTopic`). The text itself is never stored.
     static func screenshotTopic(_ image: CGImage) -> String {
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        // A QR code or barcode is quick to find and settles it: no need to read the text.
         let barcodes = VNDetectBarcodesRequest()
+        try? handler.perform([barcodes])
+        if !(barcodes.results ?? []).isEmpty { return "code" }
+
         let text = VNRecognizeTextRequest()
         text.recognitionLevel = .accurate          // needed for Chinese
         text.recognitionLanguages = ["zh-Hans", "en-US"]
         text.usesLanguageCorrection = false
-        try? handler.perform([barcodes, text])
+        text.minimumTextHeight = 0.012             // skip tiny print (status bar etc.): faster
+        try? handler.perform([text])
 
         let lines = (text.results ?? []).compactMap { $0.topCandidates(1).first?.string }
         let all = lines.joined(separator: "\n")
@@ -292,7 +297,6 @@ enum ImageAnalyzer {
         where patterns.contains(where: { $0.firstMatch(in: all, range: range) != nil }) {
             return topic
         }
-        if !(barcodes.results ?? []).isEmpty { return "code" }
         return all.count >= 40 ? "text" : ""
     }
 

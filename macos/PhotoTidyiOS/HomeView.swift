@@ -20,7 +20,7 @@ struct HomeView: View {
                     summary
                     VStack(spacing: 10) {
                         card(.similar, icon: "square.on.square", tint: .blue,
-                             detail: Text("\(similarGroups) groups · the best of each is kept"))
+                             detail: Text("\(similarGroups) groups · best kept"))
                         card(.screenshot, icon: "iphone", tint: .orange,
                              detail: Text("\(count(.screenshot)) · order numbers, codes…"))
                         card(.poor, icon: "camera.metering.unknown", tint: .gray,
@@ -112,6 +112,16 @@ struct HomeView: View {
             .background(Color(.systemFill))
             .clipShape(Capsule())
             .accessibilityHidden(true)
+            // Faces, highlights and old screenshots are checked after the first scan; the
+            // numbers above grow while that runs, so say so.
+            if let progress = model.scanProgress {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Still checking photos… \(progress.done) of \(progress.total)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .padding(18)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
