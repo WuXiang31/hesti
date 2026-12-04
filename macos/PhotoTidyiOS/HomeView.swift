@@ -225,16 +225,3 @@ struct CardRow: View {
         .contentShape(RoundedRectangle(cornerRadius: 16))
     }
 }
-
-/// Placeholder until the screen is built (next steps: grid, similar groups, swipe).
-struct ComingNextView: View {
-    let title: Text
-
-    var body: some View {
-        ContentUnavailableView {
-            Label { title } icon: { Image(systemName: "hammer") }
-        } description: {
-            Text("This screen is coming in the next step.")
-        }
-    }
-}

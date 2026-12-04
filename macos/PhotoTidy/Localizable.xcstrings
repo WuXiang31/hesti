@@ -1,176 +1,8 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld" : {},
-    "%lld / %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld / %2$lld"
-          }
-        }
-      }
-    },
-    "%lld groups of similar shots will be deleted completely — no photo of them is kept." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有 %lld 组相似照片会被整组删除，一张都不保留。"
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld group of similar shots will be deleted completely — no photo of it is kept."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld groups of similar shots will be deleted completely — no photo of them is kept."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld groups of similar shots will be deleted completely." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有 %lld 组相似照片会被整组删除。"
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld group of similar shots will be deleted completely."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld groups of similar shots will be deleted completely."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld groups · best kept" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 组 · 留最好的"
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld group · best kept"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld groups · best kept"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld imported" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已导入 %lld 张"
-          }
-        }
-      }
-    },
-    "%lld left" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "剩余 %lld"
-          }
-        }
-      }
-    },
-    "%lld photos marked" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已标记 %lld 张照片"
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld photo marked"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld photos marked"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld similar shots" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 张相似照片"
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld similar shot"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld similar shots"
-                }
-              }
-            }
-          }
-        }
-      }
+    "%lld" : {
+
     },
     "%lld · including accidental shots" : {
       "localizations" : {
@@ -212,13 +44,205 @@
         }
       }
     },
-    "%lld%%" : {},
+    "%lld / %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "%lld groups · best kept" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld group · best kept"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld groups · best kept"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 组 · 留最好的"
+          }
+        }
+      }
+    },
+    "%lld groups of similar shots will be deleted completely — no photo of them is kept." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld group of similar shots will be deleted completely — no photo of it is kept."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld groups of similar shots will be deleted completely — no photo of them is kept."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 组相似照片会被整组删除，一张都不保留。"
+          }
+        }
+      }
+    },
+    "%lld groups of similar shots will be deleted completely." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld group of similar shots will be deleted completely."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld groups of similar shots will be deleted completely."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 组相似照片会被整组删除。"
+          }
+        }
+      }
+    },
+    "%lld imported" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %lld 张"
+          }
+        }
+      }
+    },
+    "%lld left" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余 %lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "%lld photos marked" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo marked"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos marked"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已标记 %lld 张照片"
+          }
+        }
+      }
+    },
+    "%lld similar shots" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld similar shot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld similar shots"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张相似照片"
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+
+    },
     "About this much can go" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "大约可以清出"
+          }
+        }
+      }
+    },
+    "accuracy (average precision)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "准确率（平均精度）"
           }
         }
       }
@@ -235,12 +259,6 @@
     },
     "Added %lld photos to the “%@” album. Nothing was deleted." : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已将 %1$lld 张照片添加到“%2$@”相簿，没有删除任何照片。"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -258,6 +276,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %1$lld 张照片添加到“%2$@”相簿，没有删除任何照片。"
+          }
         }
       }
     },
@@ -267,6 +291,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部审阅完了"
+          }
+        }
+      }
+    },
+    "All deleted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整组删除"
           }
         }
       }
@@ -281,7 +315,18 @@
         }
       }
     },
+    "All Groups" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有分组"
+          }
+        }
+      }
+    },
     "All of them will be deleted" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -301,22 +346,22 @@
         }
       }
     },
-    "Allow Access to Photos" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许访问照片"
-          }
-        }
-      }
-    },
     "Allow access in Settings › Photo Tidy › Photos, then come back." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "请在「设置 › Photo Tidy › 照片」里允许访问，然后回来。"
+          }
+        }
+      }
+    },
+    "Allow Access to Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问照片"
           }
         }
       }
@@ -431,16 +476,6 @@
         }
       }
     },
-    "Choose a Folder…" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择文件夹…"
-          }
-        }
-      }
-    },
     "Choose a folder of photos (its subfolders are included). Photos you delete go to the Trash." : {
       "localizations" : {
         "zh-Hans" : {
@@ -451,22 +486,22 @@
         }
       }
     },
+    "Choose a Folder…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择文件夹…"
+          }
+        }
+      }
+    },
     "Choose the folder created by “photo-tidy export-deleted” (usually photo-tidy-deleted in your home folder)." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择“photo-tidy export-deleted”创建的文件夹（通常是个人文件夹中的 photo-tidy-deleted）。"
-          }
-        }
-      }
-    },
-    "Clean Up This Folder" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清理这个文件夹"
           }
         }
       }
@@ -487,6 +522,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清理照片图库，或一个照片文件夹"
+          }
+        }
+      }
+    },
+    "Clean Up This Folder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理这个文件夹"
           }
         }
       }
@@ -531,6 +576,26 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "confirm" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认"
+          }
+        }
+      }
+    },
     "Copy Command" : {
       "localizations" : {
         "zh-Hans" : {
@@ -551,7 +616,7 @@
         }
       }
     },
-    "DELETE" : {
+    "delete" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -562,6 +627,16 @@
       }
     },
     "Delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "DELETE" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -593,12 +668,6 @@
     },
     "Delete %lld Photos" : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除 %lld 张照片"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -616,17 +685,17 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %lld 张照片"
+          }
         }
       }
     },
     "Delete %lld Photos · %@" : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除 %1$lld 张 · %2$@"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -644,17 +713,17 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %1$lld 张 · %2$@"
+          }
         }
       }
     },
     "Delete %lld Photos…" : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除 %lld 张照片…"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -672,6 +741,12 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %lld 张照片…"
+          }
         }
       }
     },
@@ -681,6 +756,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部删除（%lld 张）"
+          }
+        }
+      }
+    },
+    "Delete Anyway" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然删除"
+          }
+        }
+      }
+    },
+    "Delete This Photo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除这张"
+          }
+        }
+      }
+    },
+    "Deleting" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
           }
         }
       }
@@ -755,22 +860,22 @@
         }
       }
     },
-    "Everything runs on this Mac — nothing is uploaded" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "全部在这台 Mac 上处理，不上传任何内容"
-          }
-        }
-      }
-    },
     "Everything runs on this iPhone — nothing is uploaded" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部在这台 iPhone 上运行，不会上传任何东西"
+          }
+        }
+      }
+    },
+    "Everything runs on this Mac — nothing is uploaded" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部在这台 Mac 上处理，不上传任何内容"
           }
         }
       }
@@ -835,7 +940,28 @@
         }
       }
     },
+    "Group %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 组"
+          }
+        }
+      }
+    },
+    "Group %lld of %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 组，共 %2$lld 组"
+          }
+        }
+      }
+    },
     "Group %lld of %lld · swipe for the next" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -875,16 +1001,6 @@
         }
       }
     },
-    "Import Past Deletions…" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入历史删除…"
-          }
-        }
-      }
-    },
     "Import past deletions" : {
       "localizations" : {
         "zh-Hans" : {
@@ -895,14 +1011,18 @@
         }
       }
     },
-    "Imported %lld past deletions. Photo Tidy is learning from them now — you can delete that folder." : {
+    "Import Past Deletions…" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已导入 %lld 张历史删除照片。Photo Tidy 正在学习，你可以删除那个文件夹了。"
+            "value" : "导入历史删除…"
           }
-        },
+        }
+      }
+    },
+    "Imported %lld past deletions. Photo Tidy is learning from them now — you can delete that folder." : {
+      "localizations" : {
         "en" : {
           "variations" : {
             "plural" : {
@@ -919,6 +1039,12 @@
                 }
               }
             }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %lld 张历史删除照片。Photo Tidy 正在学习，你可以删除那个文件夹了。"
           }
         }
       }
@@ -943,7 +1069,17 @@
         }
       }
     },
-    "KEEP" : {
+    "In those groups you didn't keep any photo. Open All Groups to check them." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些组里你一张都没留。可以打开「所有分组」检查一下。"
+          }
+        }
+      }
+    },
+    "keep" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -959,6 +1095,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保留"
+          }
+        }
+      }
+    },
+    "KEEP" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留"
+          }
+        }
+      }
+    },
+    "Keep %lld · Delete %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留 %1$lld · 删 %2$lld"
           }
         }
       }
@@ -993,6 +1149,16 @@
         }
       }
     },
+    "Keep This Photo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留这张"
+          }
+        }
+      }
+    },
     "Keeping" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1013,6 +1179,16 @@
         }
       }
     },
+    "Last group" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最后一组"
+          }
+        }
+      }
+    },
     "Last trained %@" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1025,12 +1201,6 @@
     },
     "Last trained %@ · includes %lld imported past deletions" : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上次训练：%1$@ · 包含 %2$lld 张导入的历史删除"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1047,6 +1217,12 @@
                 }
               }
             }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次训练：%1$@ · 包含 %2$lld 张导入的历史删除"
           }
         }
       }
@@ -1163,12 +1339,6 @@
     },
     "Move %lld photos to Recently Deleted?" : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将 %lld 张照片移到“最近删除”？"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1186,17 +1356,17 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 %lld 张照片移到“最近删除”？"
+          }
         }
       }
     },
     "Move %lld photos to the Trash?" : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将 %lld 张照片移到废纸篓？"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1214,17 +1384,17 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 %lld 张照片移到废纸篓？"
+          }
         }
       }
     },
     "Moved %lld photos to Recently Deleted. You can restore them there for 30 days." : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已将 %lld 张照片移到“最近删除”，30 天内可以在那里恢复。"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1242,17 +1412,17 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %lld 张照片移到“最近删除”，30 天内可以在那里恢复。"
+          }
         }
       }
     },
     "Moved %lld photos to the Trash." : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已将 %lld 张照片移到废纸篓。"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1269,6 +1439,12 @@
                 }
               }
             }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %lld 张照片移到废纸篓。"
           }
         }
       }
@@ -1323,24 +1499,8 @@
         }
       }
     },
-    "Not Sure" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "待确认"
-          }
-        }
-      }
-    },
     "Not enough to learn from yet: %lld photos you didn't want (it needs at least 20, ideally a few hundred). Import your past deletions, or review and delete more photos first." : {
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还不够学习：只有 %lld 张你不要的照片（至少需要 20 张，最好几百张）。请先导入历史删除记录，或审阅并删除更多照片。"
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1357,6 +1517,22 @@
                 }
               }
             }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还不够学习：只有 %lld 张你不要的照片（至少需要 20 张，最好几百张）。请先导入历史删除记录，或审阅并删除更多照片。"
+          }
+        }
+      }
+    },
+    "Not Sure" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待确认"
           }
         }
       }
@@ -1451,6 +1627,16 @@
         }
       }
     },
+    "Open “Marked to Delete” to free up the space." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“待删除”来释放空间。"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1467,16 +1653,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开系统设置"
-          }
-        }
-      }
-    },
-    "Open “Marked to Delete” to free up the space." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开“待删除”来释放空间。"
           }
         }
       }
@@ -1511,7 +1687,9 @@
         }
       }
     },
-    "Photo Tidy" : {},
+    "Photo Tidy" : {
+
+    },
     "Photo Tidy can't see your photos" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1542,6 +1720,19 @@
         }
       }
     },
+    "Photo Tidy's pick" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Tidy 选的"
+          }
+        }
+      }
+    },
+    "photo-tidy export-deleted" : {
+
+    },
     "Photos Library" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1562,6 +1753,26 @@
         }
       }
     },
+    "photos you didn't want" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你不要的照片"
+          }
+        }
+      }
+    },
+    "photos you kept" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你保留的照片"
+          }
+        }
+      }
+    },
     "Press → on a photo in “Not Sure”, or open “Suggested to Delete”." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1578,6 +1789,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "二维码 / 条形码"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
           }
         }
       }
@@ -1638,6 +1859,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "超过 3 周的截图：取餐号、验证码、快递。已全部选中，点一下想留的。"
+          }
+        }
+      }
+    },
+    "select" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择"
           }
         }
       }
@@ -1762,7 +1993,28 @@
         }
       }
     },
+    "Swipe up for the next group" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "往上滑看下一组"
+          }
+        }
+      }
+    },
+    "Tap a group to go to it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点一组就会跳过去。"
+          }
+        }
+      }
+    },
     "Tap the photos you want to keep" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1783,11 +2035,22 @@
       }
     },
     "They go to Recently Deleted first, and can be restored there for 30 days." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "会先移到「最近删除」，30 天内都能恢复。"
+          }
+        }
+      }
+    },
+    "They go to Recently Deleted first, and can be restored there for 30 days. Press and hold a photo to see it larger." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会先移到「最近删除」，30 天内都能恢复。按住一张照片可以看大图。"
           }
         }
       }
@@ -1813,6 +2076,7 @@
       }
     },
     "This screen is coming in the next step." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1922,6 +2186,16 @@
         }
       }
     },
+    "undo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
+          }
+        }
+      }
+    },
     "Undo" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1948,6 +2222,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "验证码"
+          }
+        }
+      }
+    },
+    "View Full Screen" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全屏查看"
           }
         }
       }
@@ -2028,87 +2312,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入的历史删除记录对你的照片库没有帮助，暂时不使用。"
-          }
-        }
-      }
-    },
-    "accuracy (average precision)" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "准确率（平均精度）"
-          }
-        }
-      }
-    },
-    "confirm" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "确认"
-          }
-        }
-      }
-    },
-    "delete" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除"
-          }
-        }
-      }
-    },
-    "keep" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保留"
-          }
-        }
-      }
-    },
-    "photo-tidy export-deleted" : {},
-    "photos you didn't want" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你不要的照片"
-          }
-        }
-      }
-    },
-    "photos you kept" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你保留的照片"
-          }
-        }
-      }
-    },
-    "select" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择"
-          }
-        }
-      }
-    },
-    "undo" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "撤销"
           }
         }
       }

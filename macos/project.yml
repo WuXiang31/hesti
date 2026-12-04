@@ -89,7 +89,9 @@ targets:
         PRODUCT_NAME: Photo Tidy
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # Free Apple ID ("Personal Team"): pick it in Signing & Capabilities.
+        # Your free Apple ID ("Personal Team"). Kept here so `xcodegen` doesn't forget it;
+        # someone else building this sets their own team ID (or picks it in Xcode).
+        DEVELOPMENT_TEAM: P673KA77VW
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "Apple Development"
         ENABLE_HARDENED_RUNTIME: NO

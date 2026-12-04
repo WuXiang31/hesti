@@ -691,6 +691,12 @@ final class AppModel {
     /// The photos kept from groups of similar shots that have something suggested.
     var keeperIDs: Set<String> { Set(sure.compactMap(\.keepers).joined()) }
 
+    /// Switch a suggested photo between keep and delete, whether it's Photo Tidy's pick in a
+    /// group of similar shots or a photo it suggested deleting.
+    func toggleKeep(_ id: String) {
+        if keeperIDs.contains(id) { toggleDropped(id) } else { toggleSpared(id) }
+    }
+
     /// Click a photo Photo Tidy kept from a group to delete it instead, and again to keep it.
     func toggleDropped(_ id: String) {
         if dropped.contains(id) { dropped.remove(id) } else { dropped.insert(id) }
