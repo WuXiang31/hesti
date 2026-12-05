@@ -366,6 +366,41 @@ section[id] { scroll-margin-top: 56px; }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* ---------- Video ---------- */
+.film { padding: 120px 24px 120px; }
+
+.film__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--bg-alt);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.12);
+}
+.film__frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+.film__sound {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 980px;
+  background: rgba(29, 29, 31, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  font: 500 14px var(--font);
+  cursor: pointer;
+}
+.film__sound:hover { background: rgba(29, 29, 31, 0.88); }
+.film__sound .icon-on { display: none; }
+.film__sound[aria-pressed="true"] .icon-on { display: block; }
+.film__sound[aria-pressed="true"] .icon-off { display: none; }
+
 /* ---------- Numbers ---------- */
 .numbers {
   padding: 96px 24px;
@@ -595,6 +630,8 @@ section[id] { scroll-margin-top: 56px; }
   .mac-window__sidebar { display: none; }
   .iphone { transform: scale(0.82); transform-origin: right bottom; }
   .feature { padding-top: 96px; }
+  .film { padding: 72px 16px; }
+  .film__sound { right: 12px; bottom: 12px; }
   .feature__visual { padding: 28px; }
   .learns__panel { padding: 48px 28px; }
   .footer__credit { margin-left: 0; }
