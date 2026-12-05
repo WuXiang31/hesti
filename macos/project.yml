@@ -30,8 +30,8 @@ targets:
       path: PhotoTidy/Info.plist
       properties:
         CFBundleDisplayName: Photo Tidy
-        CFBundleShortVersionString: "0.1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "0.2.0"
+        CFBundleVersion: "2"
         LSApplicationCategoryType: public.app-category.photography
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, zh-Hans]
@@ -76,8 +76,8 @@ targets:
       path: PhotoTidyiOS/Info.plist
       properties:
         CFBundleDisplayName: Photo Tidy
-        CFBundleShortVersionString: "0.1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "0.2.0"
+        CFBundleVersion: "2"
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, zh-Hans]
         UILaunchScreen: {}

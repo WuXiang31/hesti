@@ -719,6 +719,33 @@ final class AppModel {
         return result
     }
 
+    /// Groups of similar shots with something suggested, each with every photo still
+    /// undecided (Photo Tidy's picks first), in the order they were taken.
+    var similarGroupsToReview: [SimilarGroup] {
+        var order: [String] = []
+        var members: [String: [String]] = [:]
+        var dates: [String: Date] = [:]
+        for candidate in sure where candidate.kind == .similar && decisions[candidate.id] == nil {
+            let key = candidate.group?.first ?? candidate.id
+            if members[key] == nil {
+                order.append(key)
+                members[key] = (candidate.keepers ?? []).filter { decisions[$0] == nil }
+                dates[key] = candidate.date
+            }
+            members[key]?.append(candidate.id)
+        }
+        return order.compactMap { key in
+            guard let ids = members[key], ids.count > 1 else { return nil }
+            return SimilarGroup(id: key, ids: ids, pick: key, date: dates[key])
+        }
+    }
+
+    /// The photo under review and the next undecided ones after it.
+    func upcoming(_ count: Int) -> [Candidate] {
+        guard position < candidates.count else { return [] }
+        return Array(candidates[position...].lazy.filter { self.decisions[$0.id] == nil }.prefix(count))
+    }
+
     /// Whether a photo shown in "Suggested to Delete" is going to be kept.
     func isKept(_ id: String) -> Bool {
         spared.contains(id) || (keeperIDs.contains(id) && !dropped.contains(id))

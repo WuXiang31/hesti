@@ -37,6 +37,7 @@ struct OnboardingView: View {
                 Label("Finds blurry, dark, accidental and duplicate shots", systemImage: "sparkle.magnifyingglass")
                 Label("Everything runs on this Mac — nothing is uploaded", systemImage: "lock.shield")
                 Label("Never deletes anything without asking you first", systemImage: "hand.raised")
+                Label("Deleted photos can be restored from Recently Deleted for 30 days", systemImage: "arrow.uturn.backward.circle")
                 Label("Learns from what you keep and delete, so suggestions get better over time", systemImage: "brain")
             }
             .foregroundStyle(.secondary)
@@ -88,7 +89,7 @@ struct ScanningView: View {
                 .frame(width: 360)
             Text("Looking at your photos… \(done) of \(total)")
                 .font(.headline)
-            Text("Only small previews are used, so nothing extra is downloaded or stored.\nYou can start reviewing after the first few hundred photos.")
+            Text("Only small previews are used — your full-size photos are never downloaded.\nYou can start reviewing after the first few hundred photos.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -100,7 +101,22 @@ struct ScanningView: View {
 
 struct MainView: View {
     @Environment(AppModel.self) private var model
-    @State private var selection: SidebarItem? = .suggested
+    @State private var selection: SidebarItem? = .kind(.similar)
+
+    private func count(_ kind: SuggestionKind) -> Int {
+        model.sure.filter { $0.kind == kind }.count
+    }
+
+    private func kindRow(_ kind: SuggestionKind, icon: String, count: Int) -> some View {
+        Label {
+            HStack {
+                Text(kind.shortTitle)
+                Spacer()
+                Text(verbatim: "\(count)").foregroundStyle(.secondary)
+            }
+        } icon: { Image(systemName: icon) }
+        .tag(SidebarItem.kind(kind))
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -108,42 +124,44 @@ struct MainView: View {
                 Section {
                     SourcePicker()
                 }
-                Label {
-                    HStack {
-                        Text("Suggested to Delete")
-                        Spacer()
-                        Text(verbatim: "\(model.sure.count)").foregroundStyle(.secondary)
+                Section("Suggested to Delete") {
+                    kindRow(.similar, icon: "square.on.square", count: model.similarGroupsToReview.count)
+                    kindRow(.screenshot, icon: "iphone", count: count(.screenshot))
+                    kindRow(.poor, icon: "camera.metering.unknown", count: count(.poor))
+                    if count(.learned) > 0 {
+                        kindRow(.learned, icon: "wand.and.stars", count: count(.learned))
                     }
-                } icon: { Image(systemName: "sparkles") }
-                .tag(SidebarItem.suggested)
-                Label {
-                    HStack {
-                        Text("Not Sure")
-                        Spacer()
-                        Text(verbatim: "\(model.remaining)").foregroundStyle(.secondary)
-                    }
-                } icon: { Image(systemName: "questionmark.square.dashed") }
-                .tag(SidebarItem.review)
-                Label {
-                    HStack {
-                        Text("Marked to Delete")
-                        Spacer()
-                        Text("\(model.markedIDs.count)").foregroundStyle(.secondary)
-                    }
-                } icon: { Image(systemName: "trash") }
-                .tag(SidebarItem.marked)
-                Label {
-                    HStack {
-                        Text("Learning")
-                        Spacer()
-                        if model.training {
-                            ProgressView().controlSize(.small)
-                        } else if let ap = model.junkModel?.averagePrecision {
-                            Text("\(Int((ap * 100).rounded()))%").foregroundStyle(.secondary)
+                }
+                Section {
+                    Label {
+                        HStack {
+                            Text("Not Sure")
+                            Spacer()
+                            Text(verbatim: "\(model.remaining)").foregroundStyle(.secondary)
                         }
-                    }
-                } icon: { Image(systemName: "brain") }
-                .tag(SidebarItem.learning)
+                    } icon: { Image(systemName: "questionmark.square.dashed") }
+                    .tag(SidebarItem.review)
+                    Label {
+                        HStack {
+                            Text("Marked to Delete")
+                            Spacer()
+                            Text("\(model.markedIDs.count)").foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "trash") }
+                    .tag(SidebarItem.marked)
+                    Label {
+                        HStack {
+                            Text("Learning")
+                            Spacer()
+                            if model.training {
+                                ProgressView().controlSize(.small)
+                            } else if let ap = model.junkModel?.averagePrecision {
+                                Text("\(Int((ap * 100).rounded()))%").foregroundStyle(.secondary)
+                            }
+                        }
+                    } icon: { Image(systemName: "brain") }
+                    .tag(SidebarItem.learning)
+                }
             }
             .safeAreaInset(edge: .bottom) {
                 if let progress = model.importProgress {
@@ -169,8 +187,9 @@ struct MainView: View {
             }
             .navigationSplitViewColumnWidth(min: 210, ideal: 230)
         } detail: {
-            switch selection ?? .suggested {
-            case .suggested: SuggestedView()
+            switch selection ?? .kind(.similar) {
+            case .kind(.similar): SimilarShotsView()
+            case .kind(let kind): SuggestionGridView(kind: kind)
             case .review: ReviewView()
             case .marked: MarkedView()
             case .learning: LearningView()

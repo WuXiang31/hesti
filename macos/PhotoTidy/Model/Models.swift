@@ -116,8 +116,16 @@ struct GroupChoice: Codable {
     var date: Date
 }
 
+/// One group of similar shots to review: every photo in it, Photo Tidy's pick first.
+struct SimilarGroup: Identifiable, Hashable {
+    let id: String          // the group's best shot
+    let ids: [String]
+    let pick: String
+    let date: Date?
+}
+
 enum SidebarItem: Hashable {
-    case suggested
+    case kind(SuggestionKind)
     case review
     case marked
     case learning

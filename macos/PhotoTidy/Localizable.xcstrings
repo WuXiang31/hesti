@@ -1,7 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld" : {},
+    "%lld" : {
+
+    },
     "%lld · including accidental shots" : {
       "localizations" : {
         "zh-Hans" : {
@@ -136,6 +138,16 @@
         }
       }
     },
+    "%lld groups. Photo Tidy keeps the best shot of each (green); the rest are deleted. Click any photo to switch it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共 %lld 组。每组会保留最好的一张（绿色），其余删除。点任意一张照片可以切换保留/删除。"
+          }
+        }
+      }
+    },
     "%lld imported" : {
       "localizations" : {
         "zh-Hans" : {
@@ -222,7 +234,29 @@
         }
       }
     },
-    "%lld%%" : {},
+    "%lld%%" : {
+
+    },
+    "← → next photo · Return switches keep / delete · Space closes · pinch or double-click to zoom" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "← → 切换照片 · 回车切换保留/删除 · 空格关闭 · 双指捏合或双击放大"
+          }
+        }
+      }
+    },
+    "← → next photo · Space closes · pinch or double-click to zoom" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "← → 切换照片 · 空格关闭 · 双指捏合或双击放大"
+          }
+        }
+      }
+    },
     "About this much can go" : {
       "localizations" : {
         "zh-Hans" : {
@@ -362,7 +396,18 @@
         }
       }
     },
+    "Allow All Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问所有照片"
+          }
+        }
+      }
+    },
     "Best shot · keeping" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -492,6 +537,16 @@
         }
       }
     },
+    "Choose More Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择更多照片"
+          }
+        }
+      }
+    },
     "Choose the folder created by “photo-tidy export-deleted” (usually photo-tidy-deleted in your home folder)." : {
       "localizations" : {
         "zh-Hans" : {
@@ -542,6 +597,26 @@
         }
       }
     },
+    "Click a group to go to it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击一组即可跳到那里。"
+          }
+        }
+      }
+    },
+    "Click or press Space to see it larger" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击或按空格键放大查看"
+          }
+        }
+      }
+    },
     "Click the ones you want to keep — the best-looking one is already selected. Unselect all to delete them all." : {
       "localizations" : {
         "zh-Hans" : {
@@ -582,6 +657,16 @@
         }
       }
     },
+    "Close (Space or Esc)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭（空格或 Esc）"
+          }
+        }
+      }
+    },
     "confirm" : {
       "localizations" : {
         "zh-Hans" : {
@@ -608,6 +693,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法添加到相簿。（%@）"
+          }
+        }
+      }
+    },
+    "Couldn't load this photo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载这张照片"
+          }
+        }
+      }
+    },
+    "Couldn't load this photo from iCloud" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法从 iCloud 加载这张照片"
           }
         }
       }
@@ -776,6 +881,16 @@
         }
       }
     },
+    "Deleted photos can be restored from Recently Deleted for 30 days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删掉的照片会先进“最近删除”，30 天内都能恢复"
+          }
+        }
+      }
+    },
     "Deleting" : {
       "localizations" : {
         "zh-Hans" : {
@@ -837,11 +952,22 @@
       }
     },
     "Everything here is selected. Click the photos you want to keep, then delete the rest. In a group of similar shots, click Photo Tidy’s pick to swap it for another." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "这里的照片都已选中。点一下想保留的，其余的一次删掉。相似照片组里，点一下 Photo Tidy 选的那张，就能换成别的。"
+          }
+        }
+      }
+    },
+    "Everything here will be deleted. Click the photos you want to keep. Press Space to see the one under the pointer larger." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里的照片都会被删除。点一下想保留的照片。按空格键可以放大查看鼠标所指的那张。"
           }
         }
       }
@@ -932,6 +1058,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "准备中…"
+          }
+        }
+      }
+    },
+    "Go back to Photo Tidy's picks in every group" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每组都恢复成 Photo Tidy 的选择"
           }
         }
       }
@@ -1135,6 +1271,16 @@
         }
       }
     },
+    "Keep Photo Tidy open until this finishes." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫描完成前请保持 Photo Tidy 在前台打开。"
+          }
+        }
+      }
+    },
     "Keep this one" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1171,6 +1317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "语言"
+          }
+        }
+      }
+    },
+    "larger" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大"
           }
         }
       }
@@ -1574,6 +1730,7 @@
       }
     },
     "Nothing obvious to delete" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -1609,6 +1766,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好"
+          }
+        }
+      }
+    },
+    "Only small previews are used — your full-size photos are never downloaded.\nYou can start reviewing after the first few hundred photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读取缩小的预览图，不会下载你的原图。\n扫完前几百张就可以开始整理了。"
           }
         }
       }
@@ -1673,7 +1840,19 @@
         }
       }
     },
-    "Photo Tidy" : {},
+    "Photo Tidy" : {
+
+    },
+    "Photo Tidy can only see the photos you selected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Tidy 只能看到你选中的照片"
+          }
+        }
+      }
+    },
     "Photo Tidy can't see your photos" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1714,7 +1893,9 @@
         }
       }
     },
-    "photo-tidy export-deleted" : {},
+    "photo-tidy export-deleted" : {
+
+    },
     "Photos Library" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1985,6 +2166,16 @@
         }
       }
     },
+    "Switch between keep and delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换保留/删除"
+          }
+        }
+      }
+    },
     "Tap a group to go to it." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2118,6 +2309,16 @@
         }
       }
     },
+    "To find everything worth clearing, allow access to all photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问所有照片，才能找出全部可以清理的照片。"
+          }
+        }
+      }
+    },
     "Train Now" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2154,6 +2355,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "训练中…"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
           }
         }
       }
@@ -2214,6 +2425,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全屏查看"
+          }
+        }
+      }
+    },
+    "View larger" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大查看"
+          }
+        }
+      }
+    },
+    "View Larger" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大查看"
+          }
+        }
+      }
+    },
+    "View larger (Space)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大查看（空格）"
           }
         }
       }
@@ -2294,106 +2535,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入的历史删除记录对你的照片库没有帮助，暂时不使用。"
-          }
-        }
-      }
-    },
-    "Only small previews are used — your full-size photos are never downloaded.\nYou can start reviewing after the first few hundred photos." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只读取缩小的预览图，不会下载你的原图。\n扫完前几百张就可以开始整理了。"
-          }
-        }
-      }
-    },
-    "Keep Photo Tidy open until this finishes." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "扫描完成前请保持 Photo Tidy 在前台打开。"
-          }
-        }
-      }
-    },
-    "Deleted photos can be restored from Recently Deleted for 30 days" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删掉的照片会先进“最近删除”，30 天内都能恢复"
-          }
-        }
-      }
-    },
-    "Photo Tidy can only see the photos you selected" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo Tidy 只能看到你选中的照片"
-          }
-        }
-      }
-    },
-    "To find everything worth clearing, allow access to all photos." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许访问所有照片，才能找出全部可以清理的照片。"
-          }
-        }
-      }
-    },
-    "Choose More Photos" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择更多照片"
-          }
-        }
-      }
-    },
-    "Allow All Photos" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许访问所有照片"
-          }
-        }
-      }
-    },
-    "Couldn't load this photo" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法加载这张照片"
-          }
-        }
-      }
-    },
-    "Couldn't load this photo from iCloud" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法从 iCloud 加载这张照片"
-          }
-        }
-      }
-    },
-    "Try Again" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重试"
           }
         }
       }

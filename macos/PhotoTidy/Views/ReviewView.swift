@@ -5,15 +5,33 @@ import SwiftUI
 /// One photo at a time (← keep, → delete), or a whole group of similar shots at once.
 struct ReviewView: View {
     @Environment(AppModel.self) private var model
+    @State private var viewer: ViewerContext?
 
     var body: some View {
+        content
+            .photoViewer($viewer)
+            .onChange(of: model.position) { prefetch() }
+            .onAppear { prefetch() }
+    }
+
+    @ViewBuilder private var content: some View {
         if let candidate = model.current {
-            if let group = candidate.group, group.count > 1 {
-                GroupPickerView(candidate: candidate, ids: group)
+            Group {
+                if let group = candidate.group, group.count > 1 {
+                    GroupPickerView(candidate: candidate, ids: group) { id in
+                        viewer = ViewerContext(ids: group.filter { model.photo($0) != nil }, start: id, canToggle: false)
+                    }
                     .id(candidate.id)
-            } else {
-                SinglePhotoView(candidate: candidate)
+                    .transition(.opacity)
+                } else {
+                    SinglePhotoView(candidate: candidate) {
+                        viewer = ViewerContext(ids: [candidate.id], start: candidate.id, canToggle: false)
+                    }
+                    .transition(.opacity)
+                }
             }
+            // While the viewer is open, ← → belong to it.
+            .disabled(viewer != nil)
         } else {
             ContentUnavailableView {
                 Label("All caught up", systemImage: "checkmark.circle")
@@ -25,6 +43,12 @@ struct ReviewView: View {
             }
         }
     }
+
+    /// The next photos load while you look at this one, so ← and → never wait.
+    private func prefetch() {
+        let next = model.upcoming(3).dropFirst().map(\.photo)
+        ImageLoader.shared.prefetch(Array(next), side: PreviewSize.card)
+    }
 }
 
 // MARK: - Single photo
@@ -32,12 +56,24 @@ struct ReviewView: View {
 struct SinglePhotoView: View {
     @Environment(AppModel.self) private var model
     let candidate: Candidate
+    let open: () -> Void
+    /// Which way the last photo went (-1 keep / left, 1 delete / right), for its exit.
+    @State private var side: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 16) {
-            PhotoImage(photo: candidate.photo, side: 1600)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .id(candidate.id)
+            ZStack {
+                PhotoImage(photo: candidate.photo, side: PreviewSize.card)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: open)
+                    .help("Click or press Space to see it larger")
+                    .id(candidate.id)
+                    .transition(.asymmetric(
+                        insertion: .scale(scale: 0.94).combined(with: .opacity),
+                        removal: .offset(x: side * 500).combined(with: .opacity)))
+            }
+            .spaceToView(enabled: true, open: open)
 
             HStack(spacing: 8) {
                 ForEach(candidate.reasons, id: \.self) { ReasonChip(text: $0) }
@@ -50,7 +86,7 @@ struct SinglePhotoView: View {
             }
 
             HStack(spacing: 28) {
-                Button { model.decide(.keep) } label: {
+                Button { decide(.keep) } label: {
                     Label("Keep", systemImage: "arrow.left").font(.title3).frame(minWidth: 130)
                 }
                 .keyboardShortcut(.leftArrow, modifiers: [])
@@ -58,7 +94,7 @@ struct SinglePhotoView: View {
 
                 ProgressText()
 
-                Button(role: .destructive) { model.decide(.delete) } label: {
+                Button(role: .destructive) { decide(.delete) } label: {
                     Label("Delete", systemImage: "arrow.right").font(.title3).frame(minWidth: 130)
                 }
                 .keyboardShortcut(.rightArrow, modifiers: [])
@@ -67,9 +103,18 @@ struct SinglePhotoView: View {
                 .tint(.red)
             }
 
-            HintBar(items: [(key: "←", label: "keep"), (key: "→", label: "delete"), (key: "⌘Z", label: "undo")])
+            HintBar(items: [(key: "←", label: "keep"), (key: "→", label: "delete"), (key: "Space", label: "larger"), (key: "⌘Z", label: "undo")])
         }
         .padding(24)
+    }
+
+    /// The photo slides out to its side while the next one grows in. The side is set first, so
+    /// the leaving photo already knows which way to go when it's removed.
+    private func decide(_ decision: Decision) {
+        side = decision == .keep ? -1 : 1
+        DispatchQueue.main.async {
+            withAnimation(.smooth(duration: 0.3)) { model.decide(decision) }
+        }
     }
 }
 
@@ -81,6 +126,7 @@ struct GroupPickerView: View {
     @Environment(AppModel.self) private var model
     let candidate: Candidate
     let ids: [String]
+    let open: (String) -> Void
     @State private var keep: Set<String> = []
 
     var body: some View {
@@ -98,9 +144,8 @@ struct GroupPickerView: View {
                 HStack(spacing: 12) {
                     ForEach(Array(members.enumerated()), id: \.element) { index, id in
                         if let photo = model.photo(id) {
-                            GroupTile(photo: photo, number: index + 1, kept: keep.contains(id)) {
-                                toggle(id)
-                            }
+                            GroupTile(photo: photo, number: index + 1, kept: keep.contains(id),
+                                      action: { toggle(id) }, open: { open(id) })
                         }
                     }
                 }
@@ -110,11 +155,11 @@ struct GroupPickerView: View {
             .frame(maxHeight: .infinity)
 
             HStack(spacing: 20) {
-                Button("Keep All") { model.decideGroup(members, keep: Set(members)) }
+                Button("Keep All") { withAnimation(.smooth(duration: 0.3)) { model.decideGroup(members, keep: Set(members)) } }
                     .controlSize(.extraLarge)
                 ProgressText()
                 Button {
-                    model.decideGroup(members, keep: keep)
+                    withAnimation(.smooth(duration: 0.3)) { model.decideGroup(members, keep: keep) }
                 } label: {
                     Group {
                         if keep.isEmpty {
@@ -150,10 +195,12 @@ struct GroupTile: View {
     let number: Int
     let kept: Bool
     let action: () -> Void
+    let open: () -> Void
+    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            PhotoImage(photo: photo, side: 800)
+            PhotoImage(photo: photo, side: PreviewSize.card)
                 .frame(width: 300, height: 340)
                 .background(.quaternary)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -180,6 +227,21 @@ struct GroupTile: View {
                 }
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .bottomTrailing) {
+            if hovering {
+                Button(action: open) {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.callout.weight(.semibold))
+                        .frame(width: 30, height: 30)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .help("View larger")
+                .padding(10)
+            }
+        }
+        .onHover { hovering = $0 }
+        .animation(.snappy(duration: 0.18), value: kept)
         .modifier(NumberShortcut(number: number))
     }
 }
@@ -265,24 +327,41 @@ struct HintBar: View {
     }
 }
 
-/// Loads a downscaled preview (from Photos: never the full-size original).
+/// A downscaled preview (from Photos: never the full-size original), through the shared cache
+/// so moving between screens and photos doesn't reload it. `fallbackSide`: a smaller size to
+/// show while this one loads. `fill` crops to fill the frame (for small thumbnails).
 struct PhotoImage: View {
     let photo: PhotoItem
-    var side: CGFloat = 400
+    var side: CGFloat = PreviewSize.tile
+    var fallbackSide: CGFloat? = nil
+    var fill = false
     @State private var image: NSImage?
+    @State private var failed = false
 
     var body: some View {
+        let loader = ImageLoader.shared
         Group {
-            if let image {
+            if let image = image ?? loader.cached(photo, side: side)
+                ?? fallbackSide.flatMap({ loader.cached(photo, side: $0) }) {
                 Image(nsImage: image)
                     .resizable()
-                    .scaledToFit()
+                    .aspectRatio(contentMode: fill ? .fill : .fit)
+            } else if failed {
+                // Usually a photo kept only in iCloud, with no connection right now.
+                Image(systemName: "icloud.slash")
+                    .font(.title2)
+                    .foregroundStyle(.secondary)
+                    .help("Couldn't load this photo from iCloud")
             } else {
-                ProgressView()
+                ProgressView().controlSize(.small)
             }
         }
         .task(id: photo.id) {
-            image = await photo.image(side: side)
+            failed = false
+            let loaded = await loader.image(photo, side: side)
+            guard !Task.isCancelled else { return }
+            image = loaded
+            failed = loaded == nil
         }
     }
 }

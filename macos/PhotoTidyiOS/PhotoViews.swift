@@ -5,59 +5,6 @@ import UIKit
 // Shared building blocks for the iPhone screens: cached image loading, thumbnails, the
 // keep/delete toggle, the full-screen zoomable viewer and the "delete marked" bar.
 
-// MARK: - Image loading
-
-/// Loads previews once and keeps recent ones in memory, so scrolling back, swiping to the
-/// next card or opening the viewer shows a picture straight away instead of a spinner.
-/// Requests for the same picture while one is loading share that request.
-@MainActor
-final class ImageLoader {
-    static let shared = ImageLoader()
-
-    private let cache = NSCache<NSString, UIImage>()
-    private var loading: [String: Task<UIImage?, Never>] = [:]
-
-    private init() {
-        cache.totalCostLimit = 120 * 1024 * 1024   // ~120 MB of decoded pixels
-    }
-
-    private func key(_ photo: PhotoItem, _ side: CGFloat) -> String { "\(photo.id)#\(Int(side))" }
-
-    /// Already in memory (to show without a placeholder flash).
-    func cached(_ photo: PhotoItem, side: CGFloat) -> UIImage? {
-        cache.object(forKey: key(photo, side) as NSString)
-    }
-
-    func image(_ photo: PhotoItem, side: CGFloat) async -> UIImage? {
-        let key = key(photo, side)
-        if let image = cache.object(forKey: key as NSString) { return image }
-        if let task = loading[key] { return await task.value }
-        let task = Task { await photo.image(side: side) }
-        loading[key] = task
-        let image = await task.value
-        loading[key] = nil
-        if let image {
-            let cost = Int(image.size.width * image.size.height * image.scale * image.scale * 4)
-            cache.setObject(image, forKey: key as NSString, cost: cost)
-        }
-        return image
-    }
-
-    /// Starts loading pictures that are about to be shown.
-    func prefetch(_ photos: [PhotoItem], side: CGFloat) {
-        for photo in photos where cached(photo, side: side) == nil {
-            Task { _ = await image(photo, side: side) }
-        }
-    }
-}
-
-/// Preview sizes, so the cache is shared between screens.
-enum PreviewSize {
-    static let tile: CGFloat = 300
-    static let card: CGFloat = 1200
-    static let full: CGFloat = 2400
-}
-
 // MARK: - Pictures
 
 /// Fills its frame (cropping), for grid tiles and thumbnails.

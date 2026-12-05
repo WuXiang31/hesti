@@ -43,7 +43,7 @@ struct MarkedView: View {
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(ids, id: \.self) { id in
                             if let photo = model.photo(id) {
-                                PhotoImage(photo: photo, side: 400)
+                                PhotoImage(photo: photo, side: PreviewSize.tile)
                                     .frame(height: 150)
                                     .frame(maxWidth: .infinity)
                                     .background(.quaternary)

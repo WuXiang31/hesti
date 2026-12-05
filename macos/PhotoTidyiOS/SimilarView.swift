@@ -1,14 +1,6 @@
 import Photos
 import SwiftUI
 
-/// One group of similar shots: every photo in it, Photo Tidy's pick first.
-struct SimilarGroup: Identifiable, Hashable {
-    let id: String          // the group's best shot
-    let ids: [String]
-    let pick: String
-    let date: Date?
-}
-
 /// Similar shots as a feed: one group per screen with its photos side by side, swipe up for
 /// the next group (like short videos), swipe sideways through a group, tap a photo to see it
 /// full screen. Overview shows every group at once. What you set is what gets deleted, all
@@ -21,24 +13,7 @@ struct SimilarView: View {
     @State private var size: Int64?
     @State private var confirmingWholeGroups = false
 
-    private var groups: [SimilarGroup] {
-        var order: [String] = []
-        var members: [String: [String]] = [:]
-        var dates: [String: Date] = [:]
-        for candidate in model.sure where candidate.kind == .similar && model.decisions[candidate.id] == nil {
-            let key = candidate.group?.first ?? candidate.id
-            if members[key] == nil {
-                order.append(key)
-                members[key] = (candidate.keepers ?? []).filter { model.decisions[$0] == nil }
-                dates[key] = candidate.date
-            }
-            members[key]?.append(candidate.id)
-        }
-        return order.compactMap { key in
-            guard let ids = members[key], ids.count > 1 else { return nil }
-            return SimilarGroup(id: key, ids: ids, pick: key, date: dates[key])
-        }
-    }
+    private var groups: [SimilarGroup] { model.similarGroupsToReview }
 
     private var toDelete: [String] { model.toDelete(in: .similar) }
 
