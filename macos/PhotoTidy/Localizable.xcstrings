@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld" : {
-
-    },
+    "%lld" : {},
     "%lld · including accidental shots" : {
       "localizations" : {
         "zh-Hans" : {
@@ -224,9 +222,7 @@
         }
       }
     },
-    "%lld%%" : {
-
-    },
+    "%lld%%" : {},
     "About this much can go" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1617,16 +1613,6 @@
         }
       }
     },
-    "Only small previews are used, so nothing extra is downloaded or stored.\nYou can start reviewing after the first few hundred photos." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只使用小尺寸预览，不会额外下载或存储任何内容。\n扫描完前几百张后就可以开始审阅。"
-          }
-        }
-      }
-    },
     "Open “Marked to Delete” to free up the space." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1687,9 +1673,7 @@
         }
       }
     },
-    "Photo Tidy" : {
-
-    },
+    "Photo Tidy" : {},
     "Photo Tidy can't see your photos" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1730,9 +1714,7 @@
         }
       }
     },
-    "photo-tidy export-deleted" : {
-
-    },
+    "photo-tidy export-deleted" : {},
     "Photos Library" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2312,6 +2294,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入的历史删除记录对你的照片库没有帮助，暂时不使用。"
+          }
+        }
+      }
+    },
+    "Only small previews are used — your full-size photos are never downloaded.\nYou can start reviewing after the first few hundred photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读取缩小的预览图，不会下载你的原图。\n扫完前几百张就可以开始整理了。"
+          }
+        }
+      }
+    },
+    "Keep Photo Tidy open until this finishes." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫描完成前请保持 Photo Tidy 在前台打开。"
+          }
+        }
+      }
+    },
+    "Deleted photos can be restored from Recently Deleted for 30 days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删掉的照片会先进“最近删除”，30 天内都能恢复"
+          }
+        }
+      }
+    },
+    "Photo Tidy can only see the photos you selected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Tidy 只能看到你选中的照片"
+          }
+        }
+      }
+    },
+    "To find everything worth clearing, allow access to all photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问所有照片，才能找出全部可以清理的照片。"
+          }
+        }
+      }
+    },
+    "Choose More Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择更多照片"
+          }
+        }
+      }
+    },
+    "Allow All Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问所有照片"
+          }
+        }
+      }
+    },
+    "Couldn't load this photo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载这张照片"
+          }
+        }
+      }
+    },
+    "Couldn't load this photo from iCloud" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法从 iCloud 加载这张照片"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
           }
         }
       }

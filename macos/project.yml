@@ -82,6 +82,8 @@ targets:
         CFBundleLocalizations: [en, zh-Hans]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Photo Tidy shows its own "choose more photos" banner with Selected Photos access.
+        PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         NSPhotoLibraryUsageDescription: "Photo Tidy looks at your photos on this iPhone to find blurry, dark and duplicate shots. Nothing leaves your iPhone, and nothing is deleted unless you confirm."
     settings:
       base:

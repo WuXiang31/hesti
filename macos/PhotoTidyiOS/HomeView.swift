@@ -17,6 +17,7 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+                    if model.limitedAccess { limitedBanner }
                     summary
                     VStack(spacing: 10) {
                         card(.similar, icon: "square.on.square", tint: .blue,
@@ -186,6 +187,32 @@ struct HomeView: View {
             byKind.mapValues { pairs in pairs.reduce(Int64(0)) { $0 + $1.1.fileSize } }
         }.value
         withAnimation { sizes = result }
+    }
+
+    /// With "Selected Photos" access Photo Tidy only sees what you picked — say so, or people
+    /// wonder why it found so little.
+    private var limitedBanner: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Photo Tidy can only see the photos you selected", systemImage: "photo.badge.exclamationmark")
+                .font(.subheadline.weight(.semibold))
+            Text("To find everything worth clearing, allow access to all photos.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack {
+                Button("Choose More Photos") { PhotoLibrary.chooseMorePhotos() }
+                    .buttonStyle(.bordered)
+                Button("Allow All Photos") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .font(.footnote.weight(.semibold))
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
     }
 }
 

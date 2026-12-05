@@ -22,6 +22,19 @@ enum PhotoLibrary {
         await PHPhotoLibrary.requestAuthorization(for: .readWrite)
     }
 
+    #if os(iOS)
+    /// With "Selected Photos" access: lets you add (or remove) photos Photo Tidy may see.
+    @MainActor
+    static func chooseMorePhotos() {
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+        guard var top = scene?.keyWindow?.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: top)
+    }
+    #endif
+
     /// All still photos (videos excluded), oldest first.
     static func fetchPhotos() -> [PHAsset] {
         let options = PHFetchOptions()
@@ -341,5 +354,33 @@ extension PlatformImage {
         #else
         cgImage
         #endif
+    }
+}
+
+/// Tells Photo Tidy when the Photos library changes (new photos, deletions, edits, or a change
+/// to which photos it may see). Bursts of changes are combined into one call.
+final class LibraryWatcher: NSObject, PHPhotoLibraryChangeObserver, @unchecked Sendable {
+    private let onChange: @MainActor () -> Void
+    private var pending: DispatchWorkItem?
+
+    init(onChange: @escaping @MainActor () -> Void) {
+        self.onChange = onChange
+        super.init()
+        PHPhotoLibrary.shared().register(self)
+    }
+
+    deinit {
+        PHPhotoLibrary.shared().unregisterChangeObserver(self)
+    }
+
+    func photoLibraryDidChange(_ changeInstance: PHChange) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.pending?.cancel()
+            let onChange = self.onChange
+            let work = DispatchWorkItem { MainActor.assumeIsolated { onChange() } }
+            self.pending = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
+        }
     }
 }

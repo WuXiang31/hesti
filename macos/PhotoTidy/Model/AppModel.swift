@@ -77,6 +77,11 @@ final class AppModel {
     @ObservationIgnored private var itemsByID: [String: PhotoItem] = [:]
     @ObservationIgnored private var allItems: [PhotoItem] = []
     @ObservationIgnored private var scanning = false
+    /// iPhone "Selected Photos" access: Photo Tidy only sees the photos you picked.
+    var limitedAccess = false
+    @ObservationIgnored private var libraryWatcher: LibraryWatcher?
+    /// The library changed while a scan was running: look again once it's done.
+    @ObservationIgnored private var rescanQueued = false
     @ObservationIgnored private let store = Store()
     @ObservationIgnored private var imported: [String: PhotoFeatures] = [:]
 
@@ -192,8 +197,12 @@ final class AppModel {
 
     func refreshAuthorization() {
         guard !isFolder else { return }
-        switch PhotoLibrary.authorizationStatus() {
-        case .authorized, .limited: phase = .idle
+        let status = PhotoLibrary.authorizationStatus()
+        limitedAccess = status == .limited
+        switch status {
+        case .authorized, .limited:
+            phase = .idle
+            watchLibrary()
         case .notDetermined: phase = .needsAccess
         default: phase = .denied
         }
@@ -204,6 +213,27 @@ final class AppModel {
         refreshAuthorization()
     }
 
+    /// Photos taken, deleted or edited elsewhere, or a change to which photos Photo Tidy may
+    /// see: look again. Only new photos get measured, so this is cheap. Without this, a photo
+    /// deleted in Photos would still be suggested here, and deleting it would fail.
+    private func watchLibrary() {
+        guard libraryWatcher == nil else { return }
+        libraryWatcher = LibraryWatcher { [weak self] in self?.libraryChanged() }
+    }
+
+    private func libraryChanged() {
+        guard !isFolder else { return }
+        limitedAccess = PhotoLibrary.authorizationStatus() == .limited
+        guard case .ready = phase else { return }   // the first scan picks everything up anyway
+        if scanning { rescanQueued = true } else { rescan() }
+    }
+
+    /// Writes what's been measured so far (e.g. when the app goes to the background and may
+    /// be closed by the system), so the next launch carries on instead of starting over.
+    func saveProgress() {
+        saveFeatures()
+    }
+
     // MARK: - Scanning
 
     /// Measures every photo not measured yet (from small previews). You can start reviewing
@@ -211,7 +241,13 @@ final class AppModel {
     func scan() async {
         guard !scanning else { return }
         scanning = true
-        defer { scanning = false }
+        defer {
+            scanning = false
+            if rescanQueued {
+                rescanQueued = false
+                rescan()
+            }
+        }
 
         let source = self.source
         let assets = await AppModel.offMain {

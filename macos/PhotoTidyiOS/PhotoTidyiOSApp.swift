@@ -6,11 +6,28 @@ import SwiftUI
 @main
 struct PhotoTidyiOSApp: App {
     @State private var model = AppModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(model)
+                // Keep the screen on while measuring, so a long first scan isn't paused by
+                // auto-lock (iOS stops apps soon after they leave the screen).
+                .onChange(of: model.scanProgress != nil, initial: true) { _, busy in
+                    UIApplication.shared.isIdleTimerDisabled = busy
+                }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background:
+                model.saveProgress()
+            case .active:
+                // Back from Settings after allowing access.
+                if case .denied = model.phase { model.refreshAuthorization() }
+            default:
+                break
+            }
         }
     }
 }
@@ -52,6 +69,7 @@ struct WelcomeView: View {
                 Label("Finds blurry, dark, accidental and duplicate shots", systemImage: "sparkle.magnifyingglass")
                 Label("Everything runs on this iPhone — nothing is uploaded", systemImage: "lock.shield")
                 Label("Never deletes anything without asking you first", systemImage: "hand.raised")
+                Label("Deleted photos can be restored from Recently Deleted for 30 days", systemImage: "arrow.uturn.backward.circle")
             }
             .foregroundStyle(.secondary)
             Spacer()
@@ -96,11 +114,17 @@ struct ScanningView: View {
             ProgressView(value: Double(done), total: Double(max(total, 1)))
             Text("Looking at your photos… \(done) of \(total)")
                 .font(.headline)
-            Text("Only small previews are used, so nothing extra is downloaded or stored.\nYou can start reviewing after the first few hundred photos.")
+            Text("Only small previews are used — your full-size photos are never downloaded.\nYou can start reviewing after the first few hundred photos.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .padding(32)
+        .overlay(alignment: .bottom) {
+            Text("Keep Photo Tidy open until this finishes.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.bottom, 24)
+        }
     }
 }

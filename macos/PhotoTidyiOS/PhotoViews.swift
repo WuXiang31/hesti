@@ -65,6 +65,7 @@ struct Thumbnail: View {
     let photo: PhotoItem
     var side: CGFloat = PreviewSize.tile
     @State private var image: UIImage?
+    @State private var failed = false
 
     var body: some View {
         Color(.secondarySystemFill)
@@ -73,11 +74,23 @@ struct Thumbnail: View {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
+                } else if failed {
+                    // Usually a photo kept only in iCloud, with no connection right now.
+                    Image(systemName: "icloud.slash")
+                        .font(side >= PreviewSize.card ? .largeTitle : .body)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(Text("Couldn't load this photo"))
+                } else if side >= PreviewSize.card {
+                    ProgressView()
                 }
             }
             .clipped()
             .task(id: photo.id) {
-                image = await ImageLoader.shared.image(photo, side: side)
+                failed = false
+                let loaded = await ImageLoader.shared.image(photo, side: side)
+                guard !Task.isCancelled else { return }
+                image = loaded
+                failed = loaded == nil
             }
     }
 }
@@ -87,6 +100,8 @@ struct FitImage: View {
     let photo: PhotoItem
     var side: CGFloat = PreviewSize.card
     @State private var image: UIImage?
+    @State private var failed = false
+    @State private var attempt = 0
 
     var body: some View {
         ZStack {
@@ -94,14 +109,41 @@ struct FitImage: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
+            } else if failed {
+                CantLoad { attempt += 1 }
             } else {
                 ProgressView()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task(id: photo.id) {
-            image = await ImageLoader.shared.image(photo, side: side)
+        .task(id: "\(photo.id)#\(attempt)") {
+            failed = false
+            let loaded = await ImageLoader.shared.image(photo, side: side)
+            guard !Task.isCancelled else { return }
+            image = loaded
+            failed = loaded == nil
         }
+    }
+}
+
+/// For a photo that couldn't be loaded — almost always one kept only in iCloud, with no
+/// connection right now.
+struct CantLoad: View {
+    var dark = false
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "icloud.slash")
+                .font(.largeTitle)
+            Text("Couldn't load this photo from iCloud")
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+            Button("Try Again", action: retry)
+                .buttonStyle(.bordered)
+        }
+        .foregroundStyle(dark ? Color.white.opacity(0.85) : Color.secondary)
+        .padding()
     }
 }
 
@@ -272,12 +314,29 @@ struct PhotoViewer: View {
 struct ZoomablePhoto: View {
     let photo: PhotoItem
     @State private var image: UIImage?
+    @State private var failed = false
+    @State private var attempt = 0
 
     var body: some View {
-        ZoomableImage(image: image ?? ImageLoader.shared.cached(photo, side: PreviewSize.full)
-                      ?? ImageLoader.shared.cached(photo, side: PreviewSize.card))
-            .task(id: photo.id) {
-                image = await ImageLoader.shared.image(photo, side: PreviewSize.full)
+        // Show the smaller preview straight away (usually already loaded), then the sharp one.
+        let shown = image ?? ImageLoader.shared.cached(photo, side: PreviewSize.full)
+            ?? ImageLoader.shared.cached(photo, side: PreviewSize.card)
+        ZoomableImage(image: shown)
+            .overlay {
+                if shown == nil {
+                    if failed {
+                        CantLoad(dark: true) { attempt += 1 }
+                    } else {
+                        ProgressView().tint(.white)
+                    }
+                }
+            }
+            .task(id: "\(photo.id)#\(attempt)") {
+                failed = false
+                let loaded = await ImageLoader.shared.image(photo, side: PreviewSize.full)
+                guard !Task.isCancelled else { return }
+                image = loaded
+                failed = loaded == nil
             }
     }
 }
