@@ -11,7 +11,7 @@ Photo Tidy 有 Mac 版和 iPhone 版，会找出模糊、太暗、误拍的照�
 
 在我自己 17,000 张照片的图库里，它找出了 500 组相似照片；我清掉了 7,000 张，腾出了 50 GB。
 
-[English](https://github.com/WuXiang31/photo-tidy/blob/main/README.md)
+**网站：** [wuxiang31.github.io/photo-tidy](https://wuxiang31.github.io/photo-tidy/) · [English](https://github.com/WuXiang31/photo-tidy/blob/main/README.md)
 
 ## 下载
 

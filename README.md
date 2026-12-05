@@ -11,7 +11,7 @@ Photo Tidy for Mac and iPhone finds blurry, dark and accidental shots, near-dupl
 
 On my own library of 17,000 photos it found 500 groups of similar shots; I cleared 7,000 photos and freed 50 GB.
 
-[中文说明](https://github.com/WuXiang31/photo-tidy/blob/main/README.zh-CN.md)
+**Website:** [wuxiang31.github.io/photo-tidy](https://wuxiang31.github.io/photo-tidy/) · [中文说明](https://github.com/WuXiang31/photo-tidy/blob/main/README.zh-CN.md)
 
 ## Download
 
