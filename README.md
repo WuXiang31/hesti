@@ -1,22 +1,53 @@
-# photo-tidy
+# Photo Tidy
 
 [![PyPI](https://img.shields.io/pypi/v/photo-tidy)](https://pypi.org/project/photo-tidy/)
 [![CI](https://github.com/WuXiang31/photo-tidy/actions/workflows/ci.yml/badge.svg)](https://github.com/WuXiang31/photo-tidy/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/pypi/pyversions/photo-tidy)](https://pypi.org/project/photo-tidy/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/WuXiang31/photo-tidy/blob/main/LICENSE)
-[![macOS](https://img.shields.io/badge/platform-macOS-lightgrey)](#)
+[![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20iOS-lightgrey)](#download)
 
-**Teach your Mac which photos you consider junk — then let it sort the rest of your library for you.**
+**Clear out thousands of junk photos in minutes, without picking them one by one.**
+
+Photo Tidy for Mac and iPhone finds blurry, dark and accidental shots, near-duplicate bursts and throwaway screenshots. It keeps the best shot of every group and lets you skim and delete the rest. Everything runs on your device.
+
+On my own library of 17,000 photos it found 500 groups of similar shots; I cleared 7,000 photos and freed 50 GB.
 
 [中文说明](https://github.com/WuXiang31/photo-tidy/blob/main/README.zh-CN.md)
 
-photo-tidy looks at the photos you've already put into a "to delete" album in Apple Photos, learns *your* idea of junk — blurry shots, black frames, pocket/floor/finger-on-lens accidents, burst duplicates, throwaway screenshots — and then queues up new photos for you to check.
+## Download
 
-- **It never deletes anything.** It only *adds* photos to albums; you delete them yourself.
-- **Videos are always skipped.**
-- **Everything runs locally.** No photo leaves your Mac.
+- **Mac** (macOS 15 or later): download the `.dmg` from [Releases](https://github.com/WuXiang31/photo-tidy/releases/tag/mac-v0.2.0) and drag Photo Tidy to Applications. The app isn't notarised yet, so the first time macOS blocks it: open **System Settings › Privacy & Security** and click **Open Anyway**.
+- **iPhone** (iOS 18 or later): not on the App Store yet. You can build it from source with Xcode, see [macos/README.md](macos/README.md).
+- **Command line** (Python, Mac): `pip install "photo-tidy[mac]"`, see [Command-line tool](#command-line-tool) below.
 
-## Quick start
+## What it finds
+
+| | |
+|---|---|
+| **Similar shots** | Groups bursts and near-duplicates (perceptual hashes plus Apple Vision image embeddings) and keeps the best one to three by sharpness, exposure and faces. Click any photo to swap. |
+| **Blurry or dark** | Pocket shots, black frames, finger-on-lens accidents. |
+| **Throwaway screenshots** | Order numbers, verification codes, delivery and payment screens older than three weeks, read with on-device OCR (English and Chinese) and barcode detection. |
+| **Not sure** | The ones it can't decide on: swipe left to keep, right to delete. |
+| **Like photos you deleted** | Learns from what you keep and delete. On my library it ranks junk at 0.41 average precision, about 10× random. |
+
+**Safe by design**
+
+- Nothing is deleted until you confirm, and deleted photos stay in *Recently Deleted* for 30 days.
+- Only small previews are read; your full-size photos are never downloaded, and nothing leaves your device.
+- Videos are skipped. English and 简体中文, switchable in the app.
+
+**On the Mac:** <kbd>Space</kbd> shows the photo under the pointer full size, <kbd>←</kbd> <kbd>→</kbd> move between photos (or keep / delete in *Not Sure*), <kbd>Return</kbd> switches keep / delete, <kbd>⌘Z</kbd> undoes.
+
+## How it's built
+
+- Swift and SwiftUI with Apple's own frameworks only (PhotoKit, Vision, ImageIO), so the app stays a few MB. The Mac and iPhone apps share one core for analysis, rules and learning.
+- Tests use Swift Testing and draw fake screenshots to check the screenshot rules end to end. Build instructions are in [macos/README.md](macos/README.md).
+- Built with Claude Code: I designed the features and checked every change, Claude wrote most of the code.
+
+## Command-line tool
+
+The original Python tool, for people comfortable with the terminal. It works through albums in Apple Photos and uses a CLIP model.
+
+### Quick start
 
 ```bash
 python3 -m venv ~/.photo-tidy-venv && source ~/.photo-tidy-venv/bin/activate
@@ -43,7 +74,7 @@ It removes the finished review album (photos stay in your library), learns from 
 
 Want different album names, thresholds or keep rules? Copy [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) to `~/.photo-tidy/config.toml` and edit it.
 
-## How it works
+### How it works
 
 | signal | source |
 |---|---|
@@ -62,7 +93,7 @@ A logistic regression and a gradient-boosted model are compared with day-grouped
 - **Stale-result guard** — `apply` refuses a prediction made with an older model or one that was already applied.
 - **Leak warning** — if accuracy comes out suspiciously high (≥ 0.98), `train` warns you: that usually means something other than the photo gives the answer away.
 
-## Commands
+### Commands
 
 | command | what it does |
 |---|---|
@@ -75,14 +106,14 @@ A logistic regression and a gradient-boosted model are compared with day-grouped
 
 Useful options: `train --precision 0.95` (more conservative), `--disable-rule saved_image` (repeatable, also on `predict`), `train --train-from/--train-until`, `--delete-album/--review-album/--work-dir/--library`.
 
-## Reading the training report
+### Reading the training report
 
 - **average precision** — how well the model ranks your junk above your keepers. Compare it with each month's junk share: a model that guesses at random scores about the junk share.
 - **A month with much lower precision** usually means mixed criteria (e.g. you also deleted ordinary-looking photos you just didn't want) or photos you didn't actually review.
 - **A rule conflict** (`← conflicts with your past choices`) means you often deleted photos that rule protects.
 - `train_errors.html` shows where the model disagrees with you. Many of the "model says junk, you kept it" photos are junk you missed — `photo-tidy suspects` puts them in front of you.
 
-## Troubleshooting
+### Troubleshooting
 
 | symptom | fix |
 |---|---|
@@ -94,9 +125,13 @@ Useful options: `train --precision 0.95` (more conservative), `--disable-rule sa
 
 ## Roadmap
 
-- [ ] Native macOS app (SwiftUI + PhotoKit + Core ML) with a swipe-to-confirm review screen
-- [ ] Publish to PyPI
-- [ ] Optional local vision-language model (e.g. via Ollama) for borderline photos
+- [x] Native Mac app (SwiftUI + PhotoKit + Vision)
+- [x] Publish the command-line tool to PyPI
+- [x] iPhone app, being tested with friends
+- [ ] TestFlight / App Store
+- [ ] Videos
+- [ ] Learn which shot you prefer in a group of similar shots
+- [ ] Optional local vision-language model for borderline photos
 
 ## Contributing
 
