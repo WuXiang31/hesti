@@ -1,4 +1,4 @@
-// Photo Tidy website: the only script on the page.
+// Hesti website: the only script on the page.
 // The video autoplays muted (browsers block sound until you interact); this button turns sound on and off.
 document.addEventListener('DOMContentLoaded', () => {
   const video = document.getElementById('film-video');

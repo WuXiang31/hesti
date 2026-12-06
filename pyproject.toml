@@ -36,9 +36,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/WuXiang31/photo-tidy"
-Issues = "https://github.com/WuXiang31/photo-tidy/issues"
-Changelog = "https://github.com/WuXiang31/photo-tidy/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/WuXiang31/hesti"
+Issues = "https://github.com/WuXiang31/hesti/issues"
+Changelog = "https://github.com/WuXiang31/hesti/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Everything needed to run against a real Photos library on a Mac.

@@ -1,6 +1,6 @@
-# Photo Tidy for Mac and iPhone
+# Hesti for Mac and iPhone
 
-Native Mac and iPhone apps for [Photo Tidy](../README.md): find blurry, dark, accidental and
+Native Mac and iPhone apps for [Hesti](../README.md): find blurry, dark, accidental and
 duplicate photos and throwaway screenshots, keep the best of each group, and free the space.
 The two apps share one core (`PhotoTidy/Analysis`, `Model`, `Photos`); only the screens differ.
 

@@ -1,21 +1,23 @@
-# Photo Tidy
+# Hesti
 
 [![PyPI](https://img.shields.io/pypi/v/photo-tidy)](https://pypi.org/project/photo-tidy/)
-[![CI](https://github.com/WuXiang31/photo-tidy/actions/workflows/ci.yml/badge.svg)](https://github.com/WuXiang31/photo-tidy/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/WuXiang31/photo-tidy/blob/main/LICENSE)
+[![CI](https://github.com/WuXiang31/hesti/actions/workflows/ci.yml/badge.svg)](https://github.com/WuXiang31/hesti/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/WuXiang31/hesti/blob/main/LICENSE)
 [![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20iOS-lightgrey)](#download)
 
 **Clear out thousands of junk photos in minutes, without picking them one by one.**
 
-Photo Tidy for Mac and iPhone finds blurry, dark and accidental shots, near-duplicate bursts and throwaway screenshots. It keeps the best shot of every group and lets you skim and delete the rest. Everything runs on your device.
+*Named after Hestia, Greek goddess of the hearth: settlers carried one flame to a new home, not the whole fire. Hesti keeps the one photo worth carrying. (Formerly Photo Tidy; the command-line tool is still `photo-tidy`.)*
+
+Hesti for Mac and iPhone finds blurry, dark and accidental shots, near-duplicate bursts and throwaway screenshots. It keeps the best shot of every group and lets you skim and delete the rest. Everything runs on your device.
 
 On my own library of 17,000 photos it found 500 groups of similar shots; I cleared 7,000 photos and freed 50 GB.
 
-**Website:** [wuxiang31.github.io/photo-tidy](https://wuxiang31.github.io/photo-tidy/) · [中文说明](https://github.com/WuXiang31/photo-tidy/blob/main/README.zh-CN.md)
+**Website:** [wuxiang31.github.io/hesti](https://wuxiang31.github.io/hesti/) · [中文说明](https://github.com/WuXiang31/hesti/blob/main/README.zh-CN.md)
 
 ## Download
 
-- **Mac** (macOS 15 or later): download the `.dmg` from [Releases](https://github.com/WuXiang31/photo-tidy/releases/tag/mac-v0.2.0) and drag Photo Tidy to Applications. The app isn't notarised yet, so the first time macOS blocks it: open **System Settings › Privacy & Security** and click **Open Anyway**.
+- **Mac** (macOS 15 or later): download the `.dmg` from [Releases](https://github.com/WuXiang31/hesti/releases/tag/mac-v0.2.0) and drag Hesti to Applications. The app isn't notarised yet, so the first time macOS blocks it: open **System Settings › Privacy & Security** and click **Open Anyway**.
 - **iPhone** (iOS 18 or later): not on the App Store yet. You can build it from source with Xcode, see [macos/README.md](macos/README.md).
 - **Command line** (Python, Mac): `pip install "photo-tidy[mac]"`, see [Command-line tool](#command-line-tool) below.
 
@@ -54,7 +56,7 @@ python3 -m venv ~/.photo-tidy-venv && source ~/.photo-tidy-venv/bin/activate
 pip install "photo-tidy[mac]"    # first run also downloads the CLIP model (~600 MB)
 ```
 
-(From source: `git clone https://github.com/WuXiang31/photo-tidy.git && cd photo-tidy && pip install -e ".[mac]"`.)
+(From source: `git clone https://github.com/WuXiang31/hesti.git && cd hesti && pip install -e ".[mac]"`.)
 
 1. Give your terminal app **Full Disk Access** (System Settings → Privacy & Security), then restart it.
 2. In Photos, make an album called **To Delete** and drag in a few hundred photos you don't want from a period you've gone through carefully. That's what photo-tidy learns from.
@@ -72,7 +74,7 @@ photo-tidy run
 
 It removes the finished review album (photos stay in your library), learns from what you chose, and queues up the photos taken since last time. Delete the contents of **To Delete** whenever you like.
 
-Want different album names, thresholds or keep rules? Copy [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) to `~/.photo-tidy/config.toml` and edit it.
+Want different album names, thresholds or keep rules? Copy [`examples/config.toml`](https://github.com/WuXiang31/hesti/blob/main/examples/config.toml) to `~/.photo-tidy/config.toml` and edit it.
 
 ### How it works
 
@@ -135,8 +137,8 @@ Useful options: `train --precision 0.95` (more conservative), `--disable-rule sa
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/WuXiang31/photo-tidy/blob/main/CONTRIBUTING.md). Tests run on any OS with a synthetic library: `pip install -e ".[test]" && pytest`.
+See [CONTRIBUTING.md](https://github.com/WuXiang31/hesti/blob/main/CONTRIBUTING.md). Tests run on any OS with a synthetic library: `pip install -e ".[test]" && pytest`.
 
 ## License
 
-[MIT](https://github.com/WuXiang31/photo-tidy/blob/main/LICENSE)
+[MIT](https://github.com/WuXiang31/hesti/blob/main/LICENSE)

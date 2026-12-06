@@ -1,4 +1,4 @@
-/* Photo Tidy website
+/* Hesti website
    Layout: one page of full-width sections, each with a centred .container.
    Photos in the mock-ups are drawn with CSS gradients (.photo), not real images. */
 
@@ -196,7 +196,7 @@ section[id] { scroll-margin-top: 56px; }
 .photo--lake   { background: linear-gradient(170deg, #d6e6f5 0%, #9cc0de 40%, #3f6b8f 100%); }
 .photo--dark   { background: #232327; }
 
-/* Photo Tidy's pick: green ring. Everything else in a group fades out. */
+/* Hesti's pick: green ring. Everything else in a group fades out. */
 .photo.is-kept { outline: 3px solid var(--green); outline-offset: -3px; }
 .photo.is-dropped { filter: saturate(0.6); opacity: 0.6; }
 .photo.is-blurry { filter: blur(2px) saturate(0.6); opacity: 0.6; }
@@ -560,6 +560,11 @@ section[id] { scroll-margin-top: 56px; }
 .card p { font-size: 16px; line-height: 1.5; color: var(--text-muted); }
 
 /* ---------- Download ---------- */
+/* Why Hesti: the name's story */
+.name { padding: 120px 24px 0; text-align: center; }
+.name .lead { max-width: 640px; margin-left: auto; margin-right: auto; }
+.name__icon { display: block; margin: 0 auto 24px; border-radius: 22%; }
+
 .download { padding: 140px 24px 120px; text-align: center; }
 .download__title {
   font-size: clamp(40px, 5.6vw, 72px);

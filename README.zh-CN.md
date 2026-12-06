@@ -1,21 +1,23 @@
-# Photo Tidy（中文说明）
+# Hesti（中文说明）
 
 [![PyPI](https://img.shields.io/pypi/v/photo-tidy)](https://pypi.org/project/photo-tidy/)
-[![CI](https://github.com/WuXiang31/photo-tidy/actions/workflows/ci.yml/badge.svg)](https://github.com/WuXiang31/photo-tidy/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/WuXiang31/photo-tidy/blob/main/LICENSE)
+[![CI](https://github.com/WuXiang31/hesti/actions/workflows/ci.yml/badge.svg)](https://github.com/WuXiang31/hesti/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/WuXiang31/hesti/blob/main/LICENSE)
 [![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20iOS-lightgrey)](#download)
 
 **几分钟清掉几千张废片，不用一张一张挑。**
 
-Photo Tidy 有 Mac 版和 iPhone 版，会找出模糊、太暗、误拍的照片，连拍和相似照片，还有没用的截图。每组相似照片会自动留下拍得最好的那张，其余的让你快速看一眼再删。全部在你自己的设备上运行。
+*名字来自希腊神话里守护炉火的女神 Hestia：古希腊人迁去新家时，只从旧炉里带走一缕火种。Hesti 也一样，在一堆相似照片里只留下最值得带走的那张。（原名 Photo Tidy；命令行工具仍叫 `photo-tidy`。）*
+
+Hesti 有 Mac 版和 iPhone 版，会找出模糊、太暗、误拍的照片，连拍和相似照片，还有没用的截图。每组相似照片会自动留下拍得最好的那张，其余的让你快速看一眼再删。全部在你自己的设备上运行。
 
 在我自己 17,000 张照片的图库里，它找出了 500 组相似照片；我清掉了 7,000 张，腾出了 50 GB。
 
-**网站：** [wuxiang31.github.io/photo-tidy](https://wuxiang31.github.io/photo-tidy/) · [English](https://github.com/WuXiang31/photo-tidy/blob/main/README.md)
+**网站：** [wuxiang31.github.io/hesti](https://wuxiang31.github.io/hesti/) · [English](https://github.com/WuXiang31/hesti/blob/main/README.md)
 
 ## 下载
 
-- **Mac**（macOS 15 或更新）：到 [Releases](https://github.com/WuXiang31/photo-tidy/releases/tag/mac-v0.2.0) 下载 `.dmg`，把 Photo Tidy 拖进「应用程序」。App 还没经过苹果公证，第一次打开会被拦下：打开 **系统设置 › 隐私与安全性**，点 **仍要打开**。
+- **Mac**（macOS 15 或更新）：到 [Releases](https://github.com/WuXiang31/hesti/releases/tag/mac-v0.2.0) 下载 `.dmg`，把 Hesti 拖进「应用程序」。App 还没经过苹果公证，第一次打开会被拦下：打开 **系统设置 › 隐私与安全性**，点 **仍要打开**。
 - **iPhone**（iOS 18 或更新）：还没上 App Store，可以用 Xcode 从源码装到自己手机上，见 [macos/README.md](macos/README.md)。
 - **命令行**（Python，Mac）：`pip install "photo-tidy[mac]"`，见下面的 [命令行工具](#命令行工具)。
 
@@ -54,10 +56,10 @@ python3 -m venv ~/.photo-tidy-venv && source ~/.photo-tidy-venv/bin/activate
 pip install "photo-tidy[mac]"    # 第一次运行还会下载 CLIP 模型（约 600MB）
 ```
 
-（从源码安装：`git clone https://github.com/WuXiang31/photo-tidy.git && cd photo-tidy && pip install -e ".[mac]"`）
+（从源码安装：`git clone https://github.com/WuXiang31/hesti.git && cd hesti && pip install -e ".[mac]"`）
 
 1. 给你用的终端 App 打开 **完全磁盘访问权限**（系统设置 → 隐私与安全性），然后重启终端。
-2. （可选）想改相册名、阈值或保留规则，把 [`examples/config.toml`](https://github.com/WuXiang31/photo-tidy/blob/main/examples/config.toml) 复制到 `~/.photo-tidy/config.toml` 再修改。默认相册名是 **To Delete** 和 **To Review**。
+2. （可选）想改相册名、阈值或保留规则，把 [`examples/config.toml`](https://github.com/WuXiang31/hesti/blob/main/examples/config.toml) 复制到 `~/.photo-tidy/config.toml` 再修改。默认相册名是 **To Delete** 和 **To Review**。
 3. 在「照片」里建一个 **To Delete** 相册，把一段你认真整理过的时间里不要的照片拖进去（几百张就够），这是它学习的材料。
 4. 运行：
 
@@ -122,4 +124,4 @@ photo-tidy run
 
 ## 许可证
 
-[MIT](https://github.com/WuXiang31/photo-tidy/blob/main/LICENSE)
+[MIT](https://github.com/WuXiang31/hesti/blob/main/LICENSE)
