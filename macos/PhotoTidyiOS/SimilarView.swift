@@ -221,7 +221,7 @@ struct PhotoCard: View {
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(kept ? Color.green : .clear, lineWidth: 3))
         .overlay(alignment: .topLeading) {
             if isPick {
-                Label("Photo Tidy's pick", systemImage: "star.fill")
+                Label("Hesti's pick", systemImage: "star.fill")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
@@ -270,7 +270,7 @@ struct SimilarOverview: View {
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Reset") {
-                        // Back to Photo Tidy's picks in every group.
+                        // Back to Hesti's picks in every group.
                         let ids = Set(groups.flatMap(\.ids))
                         model.spared.subtract(ids)
                         model.dropped.subtract(ids)

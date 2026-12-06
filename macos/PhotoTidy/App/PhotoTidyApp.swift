@@ -5,7 +5,7 @@ struct PhotoTidyApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
-        WindowGroup("Photo Tidy") {
+        WindowGroup("Hesti") {
             ContentView()
                 .environment(model)
                 .frame(minWidth: 880, minHeight: 600)

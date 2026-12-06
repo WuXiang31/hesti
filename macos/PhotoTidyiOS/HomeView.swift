@@ -42,7 +42,7 @@ struct HomeView: View {
             }
             .background(Color(.systemGroupedBackground))
             .safeAreaInset(edge: .bottom) { MarkedBar() }
-            .navigationTitle("Photo Tidy")
+            .navigationTitle("Hesti")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -64,7 +64,7 @@ struct HomeView: View {
                     .accessibilityLabel(Text("Language"))
                 }
             }
-            // iPhone apps change language the iOS way (Settings › Photo Tidy › Language); apps
+            // iPhone apps change language the iOS way (Settings › Hesti › Language); apps
             // can't open that row directly, so say where it is before going there.
             .sheet(isPresented: $showingSettings) { SettingsSheet() }
             .alert("Change Language", isPresented: $askingLanguage) {
@@ -75,7 +75,7 @@ struct HomeView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("In Settings, tap Photo Tidy › Language and pick English or 简体中文. Photo Tidy reopens in that language.")
+                Text("In Settings, tap Hesti › Language and pick English or 简体中文. Hesti reopens in that language.")
             }
             .refreshable { model.rescan() }
             .task(id: model.sure.count) { await measureSizes() }
@@ -189,11 +189,11 @@ struct HomeView: View {
         withAnimation { sizes = result }
     }
 
-    /// With "Selected Photos" access Photo Tidy only sees what you picked — say so, or people
+    /// With "Selected Photos" access Hesti only sees what you picked — say so, or people
     /// wonder why it found so little.
     private var limitedBanner: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Photo Tidy can only see the photos you selected", systemImage: "photo.badge.exclamationmark")
+            Label("Hesti can only see the photos you selected", systemImage: "photo.badge.exclamationmark")
                 .font(.subheadline.weight(.semibold))
             Text("To find everything worth clearing, allow access to all photos.")
                 .font(.footnote)

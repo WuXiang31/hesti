@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// How many suggestions, what's never suggested, and what Photo Tidy has learned — the same
+/// How many suggestions, what's never suggested, and what Hesti has learned — the same
 /// settings as the Mac app, without the technical numbers.
 struct SettingsSheet: View {
     @Environment(AppModel.self) private var model
@@ -50,7 +50,7 @@ struct SettingsSheet: View {
                         if let learned = model.junkModel?.positives, learned > 0 {
                             Text("Learned from \(learned) photos you deleted. Suggestions get better the more you use it.")
                         } else {
-                            Text("Photo Tidy learns from what you keep and delete. Delete a few dozen photos and its suggestions start to follow your taste.")
+                            Text("Hesti learns from what you keep and delete. Delete a few dozen photos and its suggestions start to follow your taste.")
                         }
                     } icon: {
                         Image(systemName: "brain")

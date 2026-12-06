@@ -62,9 +62,9 @@ struct DeniedView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Photo Tidy can't see your photos", systemImage: "photo.badge.exclamationmark")
+            Label("Hesti can't see your photos", systemImage: "photo.badge.exclamationmark")
         } description: {
-            Text("Turn on Photo Tidy in System Settings → Privacy & Security → Photos, then come back.")
+            Text("Turn on Hesti in System Settings → Privacy & Security → Photos, then come back.")
         } actions: {
             Button("Open System Settings") {
                 if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Photos") {
@@ -202,7 +202,7 @@ struct MainView: View {
                 }
             }
         }
-        .alert("Photo Tidy", isPresented: Binding(
+        .alert("Hesti", isPresented: Binding(
             get: { model.message != nil },
             set: { if !$0 { model.message = nil } }
         )) {

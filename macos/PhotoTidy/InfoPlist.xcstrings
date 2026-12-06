@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Photo Tidy"
+            "value" : "Hesti"
           }
         }
       }
@@ -20,7 +20,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Photo Tidy"
+            "value" : "Hesti"
           }
         }
       }
@@ -44,13 +44,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Photo Tidy looks at your photos on this Mac to find blurry, dark and duplicate shots. Nothing leaves your Mac, and nothing is deleted unless you confirm."
+            "value" : "Hesti looks at your photos on this Mac to find blurry, dark and duplicate shots. Nothing leaves your Mac, and nothing is deleted unless you confirm."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Photo Tidy 会在这台 Mac 上查看你的照片，找出模糊、过暗和重复的照片。照片不会离开你的 Mac，未经你确认也不会删除任何照片。"
+            "value" : "Hesti 会在这台 Mac 上查看你的照片，找出模糊、过暗和重复的照片。照片不会离开你的 Mac，未经你确认也不会删除任何照片。"
           }
         }
       }

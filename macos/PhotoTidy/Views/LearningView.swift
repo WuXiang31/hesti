@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// How well Photo Tidy has learned your taste, and ways to teach it more.
+/// How well Hesti has learned your taste, and ways to teach it more.
 struct LearningView: View {
     @Environment(AppModel.self) private var model
     @State private var sensitivity = 0.4
@@ -74,7 +74,7 @@ struct LearningView: View {
                     .font(.callout)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("Not trained yet. Review a few hundred photos (or import your past deletions below) and Photo Tidy will learn what you don't want.")
+                    Text("Not trained yet. Review a few hundred photos (or import your past deletions below) and Hesti will learn what you don't want.")
                         .font(.body)
                 }
                 Button(model.training ? LocalizedStringKey("Training…") : LocalizedStringKey("Train Now")) {
@@ -125,7 +125,7 @@ struct LearningView: View {
     @ViewBuilder private var importSection: some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Used the photo-tidy command-line tool before? Photos in Recently Deleted can't be seen by apps, but the tool can export small previews of them for Photo Tidy to learn from.")
+                Text("Used the photo-tidy command-line tool before? Photos in Recently Deleted can't be seen by apps, but the tool can export small previews of them for Hesti to learn from.")
                     .font(.body)
                 Text("Step 1 — in the Terminal app, run:")
                     .font(.body.weight(.semibold))

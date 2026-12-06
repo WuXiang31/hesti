@@ -1,7 +1,7 @@
 import Photos
 import SwiftUI
 
-/// Suggestions Photo Tidy isn't sure about, as a stack of cards: swipe left (or tap ✓) to keep,
+/// Suggestions Hesti isn't sure about, as a stack of cards: swipe left (or tap ✓) to keep,
 /// right (or tap the bin) to mark for deletion. A short flick is enough. Tap the photo to see it
 /// full screen. Marked photos are deleted together at the end.
 ///

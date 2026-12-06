@@ -53,7 +53,7 @@ enum Decision: String, Codable {
     case delete
 }
 
-/// How sure Photo Tidy is that you don't want a photo.
+/// How sure Hesti is that you don't want a photo.
 enum Confidence {
     /// Shown in "Suggested to Delete", already selected: you only skim and rescue.
     case sure
@@ -102,21 +102,21 @@ struct Candidate: Identifiable {
     let confidence: Confidence
     /// For sure suggestions: which section of the grid it goes in.
     let kind: SuggestionKind?
-    /// For similar shots: the photos of its group that Photo Tidy keeps, best first.
+    /// For similar shots: the photos of its group that Hesti keeps, best first.
     let keepers: [String]?
     var date: Date? { photo.creationDate }
 }
 
-/// You overrode Photo Tidy's pick in a group of similar shots. Kept for learning your taste.
+/// You overrode Hesti's pick in a group of similar shots. Kept for learning your taste.
 struct GroupChoice: Codable {
-    /// Every photo of the group, Photo Tidy's best first.
+    /// Every photo of the group, Hesti's best first.
     var group: [String]
     var suggestedKeep: [String]
     var kept: [String]
     var date: Date
 }
 
-/// One group of similar shots to review: every photo in it, Photo Tidy's pick first.
+/// One group of similar shots to review: every photo in it, Hesti's pick first.
 struct SimilarGroup: Identifiable, Hashable {
     let id: String          // the group's best shot
     let ids: [String]

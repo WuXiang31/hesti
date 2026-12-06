@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Photo Tidy ▸ Settings… (⌘,)
+/// Hesti ▸ Settings… (⌘,)
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var language = AppLanguage.current
@@ -44,7 +44,7 @@ struct SettingsView: View {
             }
 
             Section("Storage") {
-                LabeledContent("Photo Tidy's own data") {
+                LabeledContent("Hesti's own data") {
                     Text(ByteCountFormatter.string(fromByteCount: model.cacheSize, countStyle: .file))
                 }
                 Button("Clear Measurements and Rescan") { model.clearCache() }

@@ -23,7 +23,7 @@ struct SimilarShotsView: View {
         VStack(spacing: 0) {
             SuggestionHeader(
                 title: Text(SuggestionKind.similar.shortTitle),
-                subtitle: Text("\(groups.count) groups. Photo Tidy keeps the best shot of each (green); the rest are deleted. Click any photo to switch it."),
+                subtitle: Text("\(groups.count) groups. Hesti keeps the best shot of each (green); the rest are deleted. Click any photo to switch it."),
                 warning: wholeGroups > 0
                     ? Text("\(wholeGroups) groups of similar shots will be deleted completely — no photo of them is kept.")
                     : nil,
@@ -146,12 +146,12 @@ struct SimilarOverview: View {
                 Text("All Groups").font(.title2.bold())
                 Spacer()
                 Button("Reset") {
-                    // Back to Photo Tidy's picks in every group.
+                    // Back to Hesti's picks in every group.
                     let ids = Set(groups.flatMap(\.ids))
                     model.spared.subtract(ids)
                     model.dropped.subtract(ids)
                 }
-                .help("Go back to Photo Tidy's picks in every group")
+                .help("Go back to Hesti's picks in every group")
                 Button("Done") { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
@@ -386,7 +386,7 @@ struct SuggestedCell: View {
                 }
                 .overlay(alignment: .topLeading) {
                     if pick {
-                        Label("Photo Tidy's pick", systemImage: "star.fill")
+                        Label("Hesti's pick", systemImage: "star.fill")
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)

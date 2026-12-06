@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds Photo Tidy (Release) and packs it into a .dmg for friends to try.
+# Builds Hesti (Release) and packs it into a .dmg for friends to try.
 #
 #   cd macos && ./scripts/make-dmg.sh
 #
@@ -12,7 +12,7 @@ VERSION=$(sed -n 's/.*CFBundleShortVersionString: *"\(.*\)".*/\1/p' project.yml 
 OUT="build/release"
 DMG="$OUT/PhotoTidy-$VERSION.dmg"
 
-echo "==> Photo Tidy $VERSION"
+echo "==> Hesti $VERSION"
 mkdir -p "$OUT"
 xcodegen --quiet
 
@@ -20,9 +20,9 @@ echo "==> Building (Release, Apple silicon + Intel)…"
 xcodebuild -project PhotoTidy.xcodeproj -scheme PhotoTidy -configuration Release \
     -destination "generic/platform=macOS" -derivedDataPath "$OUT/DerivedData" ONLY_ACTIVE_ARCH=NO -quiet build
 
-APP="$OUT/DerivedData/Build/Products/Release/Photo Tidy.app"
+APP="$OUT/DerivedData/Build/Products/Release/Hesti.app"
 codesign --verify --deep "$APP"
-echo "    $(du -sh "$APP" | cut -f1) app, $(lipo -archs "$APP/Contents/MacOS/Photo Tidy")"
+echo "    $(du -sh "$APP" | cut -f1) app, $(lipo -archs "$APP/Contents/MacOS/Hesti")"
 
 echo "==> Packing the .dmg…"
 if ! command -v create-dmg >/dev/null; then
@@ -38,15 +38,15 @@ rm -f "$DMG"
 # Positions match the background: app on the left, Applications on the right of the arrow.
 # (The first run asks to let Terminal control Finder: allow it, it lays out the window.)
 create-dmg \
-    --volname "Photo Tidy" \
+    --volname "Hesti" \
     --volicon "$APP/Contents/Resources/AppIcon.icns" \
     --background "$BACKGROUND" \
     --window-pos 200 120 \
     --window-size 660 440 \
     --icon-size 128 \
     --text-size 13 \
-    --icon "Photo Tidy.app" 170 200 \
-    --hide-extension "Photo Tidy.app" \
+    --icon "Hesti.app" 170 200 \
+    --hide-extension "Hesti.app" \
     --app-drop-link 490 200 \
     "$DMG" "$STAGE" >/dev/null
 rm -rf "$STAGE"

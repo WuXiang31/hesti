@@ -3,7 +3,7 @@ import CoreImage
 import CoreImage.CIFilterBuiltins
 import CoreText
 import Testing
-@testable import Photo_Tidy
+@testable import Hesti
 
 /// Draws fake screenshots and runs them through the same text recognition the app uses, so
 /// the throwaway-screenshot rules are checked end to end (including Chinese).

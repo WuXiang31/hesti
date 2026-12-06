@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import Testing
 import UniformTypeIdentifiers
-@testable import Photo_Tidy
+@testable import Hesti
 
 /// Reading a folder of image files: what's picked up, and what's known about each file.
 @Suite("Folder of photos")

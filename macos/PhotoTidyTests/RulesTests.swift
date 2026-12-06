@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Photo_Tidy
+@testable import Hesti
 
 /// The parts of the rules that don't need a real photo library: when two shots count as
 /// similar, and which of them is the better one.

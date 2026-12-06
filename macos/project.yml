@@ -29,14 +29,14 @@ targets:
     info:
       path: PhotoTidy/Info.plist
       properties:
-        CFBundleDisplayName: Photo Tidy
+        CFBundleDisplayName: Hesti
         CFBundleShortVersionString: "0.2.0"
         CFBundleVersion: "3"
         LSApplicationCategoryType: public.app-category.photography
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, zh-Hans]
         NSHumanReadableCopyright: "MIT License"
-        NSPhotoLibraryUsageDescription: "Photo Tidy looks at your photos on this Mac to find blurry, dark and duplicate shots. Nothing leaves your Mac, and nothing is deleted unless you confirm."
+        NSPhotoLibraryUsageDescription: "Hesti looks at your photos on this Mac to find blurry, dark and duplicate shots. Nothing leaves your Mac, and nothing is deleted unless you confirm."
     entitlements:
       path: PhotoTidy/PhotoTidy.entitlements
       properties:
@@ -47,8 +47,8 @@ targets:
         com.apple.security.files.bookmarks.app-scope: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.phototidy
-        PRODUCT_NAME: Photo Tidy
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.hesti
+        PRODUCT_NAME: Hesti
   PhotoTidyTests:
     type: bundle.unit-test
     platform: macOS
@@ -57,10 +57,10 @@ targets:
       - target: PhotoTidy
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.phototidy.tests
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.hesti.tests
         GENERATE_INFOPLIST_FILE: YES
-        # The app's product name has a space ("Photo Tidy"), so point at it explicitly.
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Photo Tidy.app/Contents/MacOS/Photo Tidy"
+        # Point the tests at the app binary explicitly.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Hesti.app/Contents/MacOS/Hesti"
         BUNDLE_LOADER: "$(TEST_HOST)"
   PhotoTidyiOS:
     type: application
@@ -75,7 +75,7 @@ targets:
     info:
       path: PhotoTidyiOS/Info.plist
       properties:
-        CFBundleDisplayName: Photo Tidy
+        CFBundleDisplayName: Hesti
         CFBundleShortVersionString: "1.0.0"
         CFBundleVersion: "3"
         CFBundleDevelopmentRegion: en
@@ -84,13 +84,13 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        # Photo Tidy shows its own "choose more photos" banner with Selected Photos access.
+        # Hesti shows its own "choose more photos" banner with Selected Photos access.
         PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
-        NSPhotoLibraryUsageDescription: "Photo Tidy looks at your photos on this iPhone to find blurry, dark and duplicate shots. Nothing leaves your iPhone, and nothing is deleted unless you confirm."
+        NSPhotoLibraryUsageDescription: "Hesti looks at your photos on this iPhone to find blurry, dark and duplicate shots. Nothing leaves your iPhone, and nothing is deleted unless you confirm."
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.phototidy
-        PRODUCT_NAME: Photo Tidy
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.wuxiang31.hesti
+        PRODUCT_NAME: Hesti
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Your free Apple ID ("Personal Team"). Kept here so `xcodegen` doesn't forget it;

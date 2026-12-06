@@ -57,13 +57,13 @@ final class AppModel {
     var phase: Phase = .needsAccess
     /// Non-nil while a scan is running in the background.
     var scanProgress: ScanProgress?
-    /// Suggestions Photo Tidy isn't sure about, reviewed one at a time ("Not Sure").
+    /// Suggestions Hesti isn't sure about, reviewed one at a time ("Not Sure").
     var candidates: [Candidate] = []
     /// Suggestions it is sure about, shown all at once and pre-selected ("Suggested to Delete").
     var sure: [Candidate] = []
     /// Sure suggestions you clicked to keep. They're saved as "keep" when you delete the rest.
     var spared: Set<String> = []
-    /// Photos Photo Tidy chose to keep from a group of similar shots, that you clicked to
+    /// Photos Hesti chose to keep from a group of similar shots, that you clicked to
     /// delete instead (because you prefer another shot of the group).
     var dropped: Set<String> = []
     var position = 0
@@ -77,7 +77,7 @@ final class AppModel {
     @ObservationIgnored private var itemsByID: [String: PhotoItem] = [:]
     @ObservationIgnored private var allItems: [PhotoItem] = []
     @ObservationIgnored private var scanning = false
-    /// iPhone "Selected Photos" access: Photo Tidy only sees the photos you picked.
+    /// iPhone "Selected Photos" access: Hesti only sees the photos you picked.
     var limitedAccess = false
     @ObservationIgnored private var libraryWatcher: LibraryWatcher?
     /// The library changed while a scan was running: look again once it's done.
@@ -213,7 +213,7 @@ final class AppModel {
         refreshAuthorization()
     }
 
-    /// Photos taken, deleted or edited elsewhere, or a change to which photos Photo Tidy may
+    /// Photos taken, deleted or edited elsewhere, or a change to which photos Hesti may
     /// see: look again. Only new photos get measured, so this is cheap. Without this, a photo
     /// deleted in Photos would still be suggested here, and deleting it would fail.
     private func watchLibrary() {
@@ -317,7 +317,7 @@ final class AppModel {
         await train()
     }
 
-    /// Photos measured before Photo Tidy looked at faces and blown-out highlights: measure
+    /// Photos measured before Hesti looked at faces and blown-out highlights: measure
     /// those for the ones in a group of similar shots (only they need it, to pick the best).
     private func measureGroupExtras() async {
         let assets = allItems
@@ -417,7 +417,7 @@ final class AppModel {
         }
         // Where the time goes, in Xcode's console (to know what's worth speeding up).
         let total = ContinuousClock.now - started
-        print("[Photo Tidy] Read \(todo.count) old screenshots (skipped \(old.count - todo.count) protected) "
+        print("[Hesti] Read \(todo.count) old screenshots (skipped \(old.count - todo.count) protected) "
               + "in \(total.formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1)))) "
               + "with \(parallel) at a time · per screenshot: getting the image \(timing.averageFetch) ms, "
               + "reading it \(timing.averageRead) ms")
@@ -698,7 +698,7 @@ final class AppModel {
     /// Sure suggestions that will be deleted (everything you didn't click to keep).
     var sureToDelete: [String] { toDelete(in: nil) }
 
-    /// Sure suggestions of one kind (nil: all kinds) that will be deleted. Photo Tidy's picks
+    /// Sure suggestions of one kind (nil: all kinds) that will be deleted. Hesti's picks
     /// you clicked away belong to similar shots.
     func toDelete(in kind: SuggestionKind?) -> [String] {
         let suggested = sure.filter { (kind == nil || $0.kind == kind) && !spared.contains($0.id) }.map(\.id)
@@ -706,7 +706,7 @@ final class AppModel {
     }
 
     /// Groups of similar shots (by their first photo) where every photo is going to be deleted,
-    /// because you also clicked away Photo Tidy's pick. Allowed, but worth a warning.
+    /// because you also clicked away Hesti's pick. Allowed, but worth a warning.
     var wholeGroupsDeleted: Set<String> {
         let deleting = Set(sureToDelete)
         var result = Set<String>()
@@ -720,7 +720,7 @@ final class AppModel {
     }
 
     /// Groups of similar shots with something suggested, each with every photo still
-    /// undecided (Photo Tidy's picks first), in the order they were taken.
+    /// undecided (Hesti's picks first), in the order they were taken.
     var similarGroupsToReview: [SimilarGroup] {
         var order: [String] = []
         var members: [String: [String]] = [:]
@@ -754,13 +754,13 @@ final class AppModel {
     /// The photos kept from groups of similar shots that have something suggested.
     var keeperIDs: Set<String> { Set(sure.compactMap(\.keepers).joined()) }
 
-    /// Switch a suggested photo between keep and delete, whether it's Photo Tidy's pick in a
+    /// Switch a suggested photo between keep and delete, whether it's Hesti's pick in a
     /// group of similar shots or a photo it suggested deleting.
     func toggleKeep(_ id: String) {
         if keeperIDs.contains(id) { toggleDropped(id) } else { toggleSpared(id) }
     }
 
-    /// Click a photo Photo Tidy kept from a group to delete it instead, and again to keep it.
+    /// Click a photo Hesti kept from a group to delete it instead, and again to keep it.
     func toggleDropped(_ id: String) {
         if dropped.contains(id) { dropped.remove(id) } else { dropped.insert(id) }
     }
@@ -771,7 +771,7 @@ final class AppModel {
     }
 
     /// Deletes every sure suggestion you didn't rescue, and remembers the rescued ones as
-    /// "keep" so they aren't suggested again (and so Photo Tidy learns from them).
+    /// "keep" so they aren't suggested again (and so Hesti learns from them).
     /// Only one kind (nil: everything): on iPhone each kind has its own screen, and deleting
     /// there shouldn't touch suggestions you haven't seen.
     func deleteSuggested(kind: SuggestionKind? = nil) async {
@@ -789,7 +789,7 @@ final class AppModel {
         if kind == nil || kind == .similar { dropped = [] }
     }
 
-    /// For each group of similar shots where you overrode Photo Tidy's pick: what you kept
+    /// For each group of similar shots where you overrode Hesti's pick: what you kept
     /// and what you deleted. Saved for later, so it can learn which shot you prefer.
     private func groupChoices(deleting: Set<String>) -> [GroupChoice] {
         var seen = Set<String>()
@@ -977,7 +977,7 @@ final class AppModel {
         }
         store.save(imported, as: "imported.json")
         importProgress = nil
-        message = String(localized: "Imported \(imported.count) past deletions. Photo Tidy is learning from them now — you can delete that folder.")
+        message = String(localized: "Imported \(imported.count) past deletions. Hesti is learning from them now — you can delete that folder.")
         await train()
     }
 

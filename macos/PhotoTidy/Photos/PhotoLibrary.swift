@@ -23,7 +23,7 @@ enum PhotoLibrary {
     }
 
     #if os(iOS)
-    /// With "Selected Photos" access: lets you add (or remove) photos Photo Tidy may see.
+    /// With "Selected Photos" access: lets you add (or remove) photos Hesti may see.
     @MainActor
     static func chooseMorePhotos() {
         let scene = UIApplication.shared.connectedScenes
@@ -129,7 +129,7 @@ enum PhotoLibrary {
     }
 }
 
-/// One photo Photo Tidy looks at: from the Photos library, or an image file in a folder.
+/// One photo Hesti looks at: from the Photos library, or an image file in a folder.
 /// Everything outside this file works with these and doesn't care where a photo comes from.
 struct PhotoItem: Identifiable {
     /// What's known about an image file without opening it fully (read while listing).
@@ -357,7 +357,7 @@ extension PlatformImage {
     }
 }
 
-/// Tells Photo Tidy when the Photos library changes (new photos, deletions, edits, or a change
+/// Tells Hesti when the Photos library changes (new photos, deletions, edits, or a change
 /// to which photos it may see). Bursts of changes are combined into one call.
 final class LibraryWatcher: NSObject, PHPhotoLibraryChangeObserver, @unchecked Sendable {
     private let onChange: @MainActor () -> Void

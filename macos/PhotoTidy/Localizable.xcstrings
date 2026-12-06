@@ -138,7 +138,7 @@
         }
       }
     },
-    "%lld groups. Photo Tidy keeps the best shot of each (green); the rest are deleted. Click any photo to switch it." : {
+    "%lld groups. Hesti keeps the best shot of each (green); the rest are deleted. Click any photo to switch it." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -376,12 +376,12 @@
         }
       }
     },
-    "Allow access in Settings › Photo Tidy › Photos, then come back." : {
+    "Allow access in Settings › Hesti › Photos, then come back." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在「设置 › Photo Tidy › 照片」里允许访问，然后回来。"
+            "value" : "请在「设置 › Hesti › 照片」里允许访问，然后回来。"
           }
         }
       }
@@ -951,13 +951,13 @@
         }
       }
     },
-    "Everything here is selected. Click the photos you want to keep, then delete the rest. In a group of similar shots, click Photo Tidy’s pick to swap it for another." : {
+    "Everything here is selected. Click the photos you want to keep, then delete the rest. In a group of similar shots, click Hesti’s pick to swap it for another." : {
       "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这里的照片都已选中。点一下想保留的，其余的一次删掉。相似照片组里，点一下 Photo Tidy 选的那张，就能换成别的。"
+            "value" : "这里的照片都已选中。点一下想保留的，其余的一次删掉。相似照片组里，点一下 Hesti 选的那张，就能换成别的。"
           }
         }
       }
@@ -1062,12 +1062,12 @@
         }
       }
     },
-    "Go back to Photo Tidy's picks in every group" : {
+    "Go back to Hesti's picks in every group" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每组都恢复成 Photo Tidy 的选择"
+            "value" : "每组都恢复成 Hesti 的选择"
           }
         }
       }
@@ -1153,7 +1153,7 @@
         }
       }
     },
-    "Imported %lld past deletions. Photo Tidy is learning from them now — you can delete that folder." : {
+    "Imported %lld past deletions. Hesti is learning from them now — you can delete that folder." : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -1161,13 +1161,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Imported %lld past deletion. Photo Tidy is learning from it now — you can delete that folder."
+                  "value" : "Imported %lld past deletion. Hesti is learning from it now — you can delete that folder."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Imported %lld past deletions. Photo Tidy is learning from them now — you can delete that folder."
+                  "value" : "Imported %lld past deletions. Hesti is learning from them now — you can delete that folder."
                 }
               }
             }
@@ -1176,7 +1176,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已导入 %lld 张历史删除照片。Photo Tidy 正在学习，你可以删除那个文件夹了。"
+            "value" : "已导入 %lld 张历史删除照片。Hesti 正在学习，你可以删除那个文件夹了。"
           }
         }
       }
@@ -1191,12 +1191,12 @@
         }
       }
     },
-    "In Settings, tap Photo Tidy › Language and pick English or 简体中文. Photo Tidy reopens in that language." : {
+    "In Settings, tap Hesti › Language and pick English or 简体中文. Hesti reopens in that language." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「设置」里点 Photo Tidy › 语言，选 English 或简体中文。Photo Tidy 会用新的语言重新打开。"
+            "value" : "在「设置」里点 Hesti › 语言，选 English 或简体中文。Hesti 会用新的语言重新打开。"
           }
         }
       }
@@ -1271,12 +1271,12 @@
         }
       }
     },
-    "Keep Photo Tidy open until this finishes." : {
+    "Keep Hesti open until this finishes." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "扫描完成前请保持 Photo Tidy 在前台打开。"
+            "value" : "扫描完成前请保持 Hesti 在前台打开。"
           }
         }
       }
@@ -1689,12 +1689,12 @@
         }
       }
     },
-    "Not trained yet. Review a few hundred photos (or import your past deletions below) and Photo Tidy will learn what you don't want." : {
+    "Not trained yet. Review a few hundred photos (or import your past deletions below) and Hesti will learn what you don't want." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还没有训练。审阅几百张照片（或在下方导入历史删除记录）后，Photo Tidy 就会学会你不要哪些照片。"
+            "value" : "还没有训练。审阅几百张照片（或在下方导入历史删除记录）后，Hesti 就会学会你不要哪些照片。"
           }
         }
       }
@@ -1840,55 +1840,55 @@
         }
       }
     },
-    "Photo Tidy" : {
+    "Hesti" : {
 
     },
-    "Photo Tidy can only see the photos you selected" : {
+    "Hesti can only see the photos you selected" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo Tidy 只能看到你选中的照片"
+            "value" : "Hesti 只能看到你选中的照片"
           }
         }
       }
     },
-    "Photo Tidy can't see your photos" : {
+    "Hesti can't see your photos" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo Tidy 无法访问你的照片"
+            "value" : "Hesti 无法访问你的照片"
           }
         }
       }
     },
-    "Photo Tidy learns from what you keep and delete. Delete a few dozen photos and its suggestions start to follow your taste." : {
+    "Hesti learns from what you keep and delete. Delete a few dozen photos and its suggestions start to follow your taste." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo Tidy 会从你保留和删除的照片里学习。删掉几十张以后，建议就会开始贴近你的习惯。"
+            "value" : "Hesti 会从你保留和删除的照片里学习。删掉几十张以后，建议就会开始贴近你的习惯。"
           }
         }
       }
     },
-    "Photo Tidy's own data" : {
+    "Hesti's own data" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo Tidy 自身数据"
+            "value" : "Hesti 自身数据"
           }
         }
       }
     },
-    "Photo Tidy's pick" : {
+    "Hesti's pick" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo Tidy 选的"
+            "value" : "Hesti 选的"
           }
         }
       }
@@ -2369,12 +2369,12 @@
         }
       }
     },
-    "Turn on Photo Tidy in System Settings → Privacy & Security → Photos, then come back." : {
+    "Turn on Hesti in System Settings → Privacy & Security → Photos, then come back." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在“系统设置 → 隐私与安全性 → 照片”中打开 Photo Tidy，然后回到这里。"
+            "value" : "请在“系统设置 → 隐私与安全性 → 照片”中打开 Hesti，然后回到这里。"
           }
         }
       }
@@ -2399,12 +2399,12 @@
         }
       }
     },
-    "Used the photo-tidy command-line tool before? Photos in Recently Deleted can't be seen by apps, but the tool can export small previews of them for Photo Tidy to learn from." : {
+    "Used the photo-tidy command-line tool before? Photos in Recently Deleted can't be seen by apps, but the tool can export small previews of them for Hesti to learn from." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用过 photo-tidy 命令行工具吗？App 无法访问“最近删除”里的照片，但命令行工具可以导出它们的小预览，供 Photo Tidy 学习。"
+            "value" : "用过 photo-tidy 命令行工具吗？App 无法访问“最近删除”里的照片，但命令行工具可以导出它们的小预览，供 Hesti 学习。"
           }
         }
       }

@@ -1,7 +1,7 @@
 import Photos
 import SwiftUI
 
-/// Photo Tidy for iPhone. Shares the analysis, rules, learning and model with the Mac app
+/// Hesti for iPhone. Shares the analysis, rules, learning and model with the Mac app
 /// (PhotoTidy/Analysis, Model, Photos); only the screens here are iPhone-specific.
 @main
 struct PhotoTidyiOSApp: App {
@@ -91,9 +91,9 @@ struct DeniedView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Photo Tidy can't see your photos", systemImage: "photo.badge.exclamationmark")
+            Label("Hesti can't see your photos", systemImage: "photo.badge.exclamationmark")
         } description: {
-            Text("Allow access in Settings › Photo Tidy › Photos, then come back.")
+            Text("Allow access in Settings › Hesti › Photos, then come back.")
         } actions: {
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -121,7 +121,7 @@ struct ScanningView: View {
         }
         .padding(32)
         .overlay(alignment: .bottom) {
-            Text("Keep Photo Tidy open until this finishes.")
+            Text("Keep Hesti open until this finishes.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 24)
