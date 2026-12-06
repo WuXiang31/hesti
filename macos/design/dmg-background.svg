@@ -5,8 +5,8 @@
     </linearGradient>
   </defs>
   <rect width="660" height="440" fill="url(#g)"/>
-  <text x="330" y="62" text-anchor="middle" font-family="Inter" font-weight="600" font-size="21" fill="#1D1D1F">Drag Photo Tidy into Applications</text>
-  <text x="330" y="90" text-anchor="middle" font-family="Noto Sans CJK SC" font-weight="500" font-size="15" fill="#6E6E73">把 Photo Tidy 拖进「应用程序」即可安装</text>
+  <text x="330" y="62" text-anchor="middle" font-family="Inter" font-weight="600" font-size="21" fill="#1D1D1F">Drag Hesti into Applications</text>
+  <text x="330" y="90" text-anchor="middle" font-family="Noto Sans CJK SC" font-weight="500" font-size="15" fill="#6E6E73">把 Hesti 拖进「应用程序」即可安装</text>
   <g fill="none" stroke="#0A84FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M268 200 H384"/>
     <path d="M366 182 L388 200 L366 218"/>

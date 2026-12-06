@@ -17,7 +17,7 @@ Hesti 有 Mac 版和 iPhone 版，会找出模糊、太暗、误拍的照片，�
 
 ## 下载
 
-- **Mac**（macOS 15 或更新）：到 [Releases](https://github.com/WuXiang31/hesti/releases/tag/mac-v0.2.0) 下载 `.dmg`，把 Hesti 拖进「应用程序」。App 还没经过苹果公证，第一次打开会被拦下：打开 **系统设置 › 隐私与安全性**，点 **仍要打开**。
+- **Mac**（macOS 15 或更新）：到 [Releases](https://github.com/WuXiang31/hesti/releases/tag/mac-v1.0.0) 下载 `.dmg`，把 Hesti 拖进「应用程序」。App 还没经过苹果公证，第一次打开会被拦下：打开 **系统设置 › 隐私与安全性**，点 **仍要打开**。
 - **iPhone**（iOS 18 或更新）：还没上 App Store，可以用 Xcode 从源码装到自己手机上，见 [macos/README.md](macos/README.md)。
 - **命令行**（Python，Mac）：`pip install "photo-tidy[mac]"`，见下面的 [命令行工具](#命令行工具)。
 

@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION=$(sed -n 's/.*CFBundleShortVersionString: *"\(.*\)".*/\1/p' project.yml | head -1)
 OUT="build/release"
-DMG="$OUT/PhotoTidy-$VERSION.dmg"
+DMG="$OUT/Hesti-$VERSION.dmg"
 
 echo "==> Hesti $VERSION"
 mkdir -p "$OUT"

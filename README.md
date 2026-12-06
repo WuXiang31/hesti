@@ -17,7 +17,7 @@ On my own library of 17,000 photos it found 500 groups of similar shots; I clear
 
 ## Download
 
-- **Mac** (macOS 15 or later): download the `.dmg` from [Releases](https://github.com/WuXiang31/hesti/releases/tag/mac-v0.2.0) and drag Hesti to Applications. The app isn't notarised yet, so the first time macOS blocks it: open **System Settings › Privacy & Security** and click **Open Anyway**.
+- **Mac** (macOS 15 or later): download the `.dmg` from [Releases](https://github.com/WuXiang31/hesti/releases/tag/mac-v1.0.0) and drag Hesti to Applications. The app isn't notarised yet, so the first time macOS blocks it: open **System Settings › Privacy & Security** and click **Open Anyway**.
 - **iPhone** (iOS 18 or later): not on the App Store yet. You can build it from source with Xcode, see [macos/README.md](macos/README.md).
 - **Command line** (Python, Mac): `pip install "photo-tidy[mac]"`, see [Command-line tool](#command-line-tool) below.
 

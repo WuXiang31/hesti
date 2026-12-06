@@ -30,8 +30,8 @@ targets:
       path: PhotoTidy/Info.plist
       properties:
         CFBundleDisplayName: Hesti
-        CFBundleShortVersionString: "0.2.0"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "4"
         LSApplicationCategoryType: public.app-category.photography
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, zh-Hans]
