@@ -31,7 +31,7 @@ targets:
       properties:
         CFBundleDisplayName: Photo Tidy
         CFBundleShortVersionString: "0.2.0"
-        CFBundleVersion: "2"
+        CFBundleVersion: "3"
         LSApplicationCategoryType: public.app-category.photography
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, zh-Hans]
@@ -76,10 +76,12 @@ targets:
       path: PhotoTidyiOS/Info.plist
       properties:
         CFBundleDisplayName: Photo Tidy
-        CFBundleShortVersionString: "0.2.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "3"
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, zh-Hans]
+        # Only Apple's own system encryption (HTTPS etc.) is used: skips the export-compliance question on every upload.
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Photo Tidy shows its own "choose more photos" banner with Selected Photos access.
