@@ -76,7 +76,7 @@ struct WelcomeView: View {
             Button {
                 Task { await model.requestAccess() }
             } label: {
-                Text("Allow Access to Photos")
+                Text("Continue")
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
@@ -90,6 +90,19 @@ struct DeniedView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        if model.accessRestricted {
+            // Screen Time or a device profile: there's no switch to flip in Settings › Hesti.
+            ContentUnavailableView {
+                Label("Access to Photos is restricted", systemImage: "lock")
+            } description: {
+                Text("Screen Time or a profile on this iPhone doesn't allow apps to see your photos. Whoever manages it can change that.")
+            }
+        } else {
+            denied
+        }
+    }
+
+    private var denied: some View {
         ContentUnavailableView {
             Label("Hesti can't see your photos", systemImage: "photo.badge.exclamationmark")
         } description: {

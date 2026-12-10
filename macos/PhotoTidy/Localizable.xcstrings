@@ -267,6 +267,16 @@
         }
       }
     },
+    "Access to Photos is restricted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片访问受到限制"
+          }
+        }
+      }
+    },
     "accuracy (average precision)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -387,6 +397,7 @@
       }
     },
     "Allow Access to Photos" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -673,6 +684,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "确认"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
           }
         }
       }
@@ -1109,6 +1130,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "剩下的去「待确认」里看看。"
+          }
+        }
+      }
+    },
+    "Hesti" : {
+
+    },
+    "Hesti can only see the photos you selected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesti 只能看到你选中的照片"
+          }
+        }
+      }
+    },
+    "Hesti can't see your photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesti 无法访问你的照片"
+          }
+        }
+      }
+    },
+    "Hesti learns from what you keep and delete. Delete a few dozen photos and its suggestions start to follow your taste." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesti 会从你保留和删除的照片里学习。删掉几十张以后，建议就会开始贴近你的习惯。"
+          }
+        }
+      }
+    },
+    "Hesti's own data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesti 自身数据"
+          }
+        }
+      }
+    },
+    "Hesti's pick" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesti 选的"
           }
         }
       }
@@ -1651,6 +1725,16 @@
         }
       }
     },
+    "No photos yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有照片"
+          }
+        }
+      }
+    },
     "Not enough to learn from yet: %lld photos you didn't want (it needs at least 20, ideally a few hundred). Import your past deletions, or review and delete more photos first." : {
       "localizations" : {
         "en" : {
@@ -1840,59 +1924,6 @@
         }
       }
     },
-    "Hesti" : {
-
-    },
-    "Hesti can only see the photos you selected" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesti 只能看到你选中的照片"
-          }
-        }
-      }
-    },
-    "Hesti can't see your photos" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesti 无法访问你的照片"
-          }
-        }
-      }
-    },
-    "Hesti learns from what you keep and delete. Delete a few dozen photos and its suggestions start to follow your taste." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesti 会从你保留和删除的照片里学习。删掉几十张以后，建议就会开始贴近你的习惯。"
-          }
-        }
-      }
-    },
-    "Hesti's own data" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesti 自身数据"
-          }
-        }
-      }
-    },
-    "Hesti's pick" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesti 选的"
-          }
-        }
-      }
-    },
     "photo-tidy export-deleted" : {
 
     },
@@ -2002,6 +2033,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在扫描 %1$lld / %2$lld…"
+          }
+        }
+      }
+    },
+    "Screen Time or a profile on this iPhone doesn't allow apps to see your photos. Whoever manages it can change that." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 iPhone 的屏幕使用时间或描述文件不允许 app 访问照片，需要由管理它的人来修改。"
           }
         }
       }
@@ -2459,6 +2500,16 @@
         }
       }
     },
+    "When there are photos in your library, Hesti will find the ones worth clearing. Pull down to look again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图库里有照片后，Hesti 会找出值得清理的那些。下拉可以重新查看。"
+          }
+        }
+      }
+    },
     "Will be deleted" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2505,6 +2556,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "30 天内仍可在“照片”的“最近删除”中恢复。"
+          }
+        }
+      }
+    },
+    "You haven't selected any photos for Hesti yet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你还没有给 Hesti 选择任何照片。"
           }
         }
       }

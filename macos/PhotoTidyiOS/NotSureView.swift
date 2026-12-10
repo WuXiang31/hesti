@@ -15,6 +15,8 @@ import SwiftUI
 /// - Undo brings the card back in from the side it left.
 struct NotSureView: View {
     @Environment(AppModel.self) private var model
+    /// With Reduce Motion on, cards fade instead of flying off the screen.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var offset: CGSize = .zero
     @State private var flying: [FlyingCard.Throw] = []
     /// Which side cards left from, newest last — so undo can bring them back the same way.
@@ -188,10 +190,12 @@ struct NotSureView: View {
     private func decide(_ decision: Decision, velocity: CGSize = .zero) {
         guard let candidate = model.current else { return }
         let side: CGFloat = decision == .keep ? -1 : 1
-        flying.append(.init(candidate: candidate, start: offset, side: side, velocity: velocity))
+        if !reduceMotion {
+            flying.append(.init(candidate: candidate, start: offset, side: side, velocity: velocity))
+        }
         thrownSides.append(side)
         thrownCount += 1
-        withAnimation(.smooth(duration: 0.32)) {
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.32)) {
             offset = .zero
             model.decide(decision)
         }
@@ -201,7 +205,9 @@ struct NotSureView: View {
         guard model.canUndo else { return }
         returnSide = thrownSides.popLast() ?? -1
         offset = .zero
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.8)) { model.undo() }
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.8)) {
+            model.undo()
+        }
     }
 }
 

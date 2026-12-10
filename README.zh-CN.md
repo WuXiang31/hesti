@@ -1,7 +1,8 @@
 # Hesti（中文说明）
 
 [![PyPI](https://img.shields.io/pypi/v/photo-tidy)](https://pypi.org/project/photo-tidy/)
-[![CI](https://github.com/WuXiang31/hesti/actions/workflows/ci.yml/badge.svg)](https://github.com/WuXiang31/hesti/actions/workflows/ci.yml)
+[![Python CI](https://github.com/WuXiang31/hesti/actions/workflows/ci.yml/badge.svg)](https://github.com/WuXiang31/hesti/actions/workflows/ci.yml)
+[![Apple apps](https://github.com/WuXiang31/hesti/actions/workflows/apple.yml/badge.svg)](https://github.com/WuXiang31/hesti/actions/workflows/apple.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/WuXiang31/hesti/blob/main/LICENSE)
 [![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20iOS-lightgrey)](#download)
 

@@ -300,6 +300,8 @@ struct SimilarOverview: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            // VoiceOver reads the row as "Group 3, 12 May, Keep 1 · Delete 3"; the thumbnails
+            // themselves say nothing a listener can use.
             HStack(spacing: 4) {
                 ForEach(group.ids.prefix(6), id: \.self) { id in
                     if let photo = model.photo(id) {
@@ -319,8 +321,10 @@ struct SimilarOverview: View {
                         .frame(width: 40)
                 }
             }
+            .accessibilityHidden(true)
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

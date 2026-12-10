@@ -4,6 +4,8 @@ import AppKit
 typealias PlatformImage = NSImage
 #else
 import UIKit
+// presentLimitedLibraryPicker(from:) lives in PhotosUI, not Photos.
+import PhotosUI
 typealias PlatformImage = UIImage
 #endif
 import ImageIO

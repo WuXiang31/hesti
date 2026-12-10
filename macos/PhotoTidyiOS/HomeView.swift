@@ -7,6 +7,8 @@ struct HomeView: View {
     @State private var sizes: [SuggestionKind: Int64] = [:]
     @State private var askingLanguage = false
     @State private var showingSettings = false
+    /// The big "can go" number grows with the text size people choose.
+    @ScaledMetric(relativeTo: .largeTitle) private var totalSize: CGFloat = 40
 
     /// The language the app is showing, as a short label for the language button.
     private var languageLabel: String {
@@ -18,19 +20,10 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if model.limitedAccess { limitedBanner }
-                    summary
-                    VStack(spacing: 10) {
-                        card(.similar, icon: "square.on.square", tint: .blue,
-                             detail: Text("\(similarGroups) groups · best kept"))
-                        card(.screenshot, icon: "iphone", tint: .orange,
-                             detail: Text("\(count(.screenshot)) · order numbers, codes…"))
-                        card(.poor, icon: "camera.metering.unknown", tint: .gray,
-                             detail: Text("\(count(.poor)) · including accidental shots"))
-                        if count(.learned) > 0 {
-                            card(.learned, icon: "brain", tint: .purple,
-                                 detail: Text("\(count(.learned)) · like photos you deleted"))
-                        }
-                        notSureCard
+                    if model.photoCount == 0 && model.scanProgress == nil {
+                        emptyLibrary
+                    } else {
+                        suggestions
                     }
                     Label("Everything is analysed on this iPhone — nothing is uploaded", systemImage: "lock")
                         .font(.footnote)
@@ -43,27 +36,7 @@ struct HomeView: View {
             .background(Color(.systemGroupedBackground))
             .safeAreaInset(edge: .bottom) { MarkedBar() }
             .navigationTitle("Hesti")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        askingLanguage = true
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "translate")
-                            Text(verbatim: languageLabel)
-                                .font(.subheadline.weight(.semibold))
-                        }
-                    }
-                    .accessibilityLabel(Text("Language"))
-                }
-            }
+            .toolbar { toolbarItems }
             // iPhone apps change language the iOS way (Settings › Hesti › Language); apps
             // can't open that row directly, so say where it is before going there.
             .sheet(isPresented: $showingSettings) { SettingsSheet() }
@@ -82,6 +55,61 @@ struct HomeView: View {
         }
     }
 
+    /// No photos to look at: a new or empty library, only videos, or none selected.
+    private var emptyLibrary: some View {
+        ContentUnavailableView {
+            Label("No photos yet", systemImage: "photo.on.rectangle.angled")
+        } description: {
+            if model.limitedAccess {
+                Text("You haven't selected any photos for Hesti yet.")
+            } else {
+                Text("When there are photos in your library, Hesti will find the ones worth clearing. Pull down to look again.")
+            }
+        }
+        .padding(.vertical, 40)
+    }
+
+    @ViewBuilder
+    private var suggestions: some View {
+        summary
+        VStack(spacing: 10) {
+            card(.similar, icon: "square.on.square", tint: .blue,
+                 detail: Text("\(similarGroups) groups · best kept"))
+            card(.screenshot, icon: "iphone", tint: .orange,
+                 detail: Text("\(count(.screenshot)) · order numbers, codes…"))
+            card(.poor, icon: "camera.metering.unknown", tint: .gray,
+                 detail: Text("\(count(.poor)) · including accidental shots"))
+            if count(.learned) > 0 {
+                card(.learned, icon: "brain", tint: .purple,
+                     detail: Text("\(count(.learned)) · like photos you deleted"))
+            }
+            notSureCard
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarItems: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                showingSettings = true
+            } label: {
+                Label("Settings", systemImage: "gearshape")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                askingLanguage = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "translate")
+                    Text(verbatim: languageLabel)
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
+            .accessibilityLabel(Text("Language"))
+        }
+    }
+
     // MARK: - Summary
 
     private var total: Int64 { sizes.values.reduce(0, +) }
@@ -93,7 +121,7 @@ struct HomeView: View {
                 .foregroundStyle(.secondary)
             if total > 0 {
                 Text(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))
-                    .font(.system(size: 40, weight: .bold))
+                    .font(.system(size: totalSize, weight: .bold))
                     .contentTransition(.numericText())
             } else {
                 Text("Nothing to clear right now")

@@ -41,7 +41,7 @@ struct OnboardingView: View {
                 Label("Learns from what you keep and delete, so suggestions get better over time", systemImage: "brain")
             }
             .foregroundStyle(.secondary)
-            Button("Allow Access to Photos") {
+            Button("Continue") {
                 Task { await model.requestAccess() }
             }
             .buttonStyle(.borderedProminent)

@@ -1,0 +1,27 @@
+Hesti clears out the photos you don't need, so the ones you love are easier to find.
+
+Your camera roll fills up with ten near-identical tries of the same moment, blurry and dark shots, pocket photos, and screenshots of pickup numbers and verification codes you only needed once. Hesti finds them for you and keeps the best of every group, so you can clear thousands in minutes instead of picking through them one by one.
+
+TEN TRIES. ONE KEEPER.
+Bursts and near-duplicates are grouped by how they look and when they were taken. Hesti keeps the sharpest, best-exposed shot of each, faces in focus. Disagree? Tap any photo to swap.
+
+THROWAWAY SCREENSHOTS
+Pickup numbers, verification codes, delivery updates and payment receipts are read on your iPhone, in English and Chinese, and suggested once they're three weeks old. Screenshots you saved on purpose stay.
+
+THE HARD CALLS TAKE A FLICK
+Photos Hesti isn't sure about come one at a time. Swipe left to keep, right to delete. Changed your mind? Undo brings it straight back.
+
+LEARNS FROM YOU
+Every photo you keep or delete teaches Hesti a little more, so its suggestions start to look like the ones you already threw away.
+
+PRIVATE BY DESIGN
+• Everything is analysed on your iPhone with Apple's Vision framework. Nothing is uploaded.
+• No account, no ads, no tracking. Hesti collects no data.
+• Only small previews are read, so your full-size photos in iCloud are never downloaded.
+• Nothing is deleted until you confirm, and deleted photos stay in Recently Deleted for 30 days.
+
+Works with all photos or only the ones you select. English and 简体中文.
+
+Why "Hesti"? It's named after Hestia, Greek goddess of the hearth. When settlers left for a new home, they didn't take the whole fire; they carried one flame. Hesti keeps the one photo worth carrying.
+
+Hesti is free and open source.

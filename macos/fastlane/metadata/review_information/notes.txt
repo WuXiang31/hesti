@@ -1,0 +1,10 @@
+Hesti needs access to the photo library; there is no account or sign-in.
+
+To try it:
+1. Tap Continue, then allow access (all photos or selected photos both work).
+2. Hesti measures small previews of each photo on the device. With a small library this takes a few seconds.
+3. The home screen groups suggestions: Similar shots, Screenshots, Blurry or dark, and Not Sure. Open any card to review; nothing is deleted until you tap Delete and confirm in the system dialog. Deleted photos go to Recently Deleted.
+
+Tip: suggestions need something to suggest. A library with a few near-identical shots of the same thing, a blurry photo and a few screenshots shows every feature; a completely empty library shows the "No photos yet" screen.
+
+All analysis runs on device with Apple's Vision framework. The app makes no network requests of its own and collects no data.

@@ -1,0 +1,48 @@
+name: Apple apps
+on:
+  push:
+    branches: [main]
+    paths: ["macos/**", ".github/workflows/apple.yml"]
+  pull_request:
+    paths: ["macos/**", ".github/workflows/apple.yml"]
+
+# One run per branch: a new push cancels the one still running.
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: Mac app + tests
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: macos
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the Xcode project
+        run: brew install xcodegen xcbeautify && xcodegen
+      - name: Build and run the tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project PhotoTidy.xcodeproj -scheme PhotoTidy \
+            -destination "platform=macOS" -derivedDataPath build/ci \
+            CODE_SIGN_IDENTITY=- | xcbeautify --renderer github-actions
+
+  iphone:
+    name: iPhone app builds
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: macos
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the Xcode project
+        run: brew install xcodegen xcbeautify && xcodegen
+      - name: Build for the simulator
+        # No signing on CI: the simulator doesn't need it.
+        run: |
+          set -o pipefail
+          xcodebuild build -project PhotoTidy.xcodeproj -scheme PhotoTidyiOS \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build/ci \
+            CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions

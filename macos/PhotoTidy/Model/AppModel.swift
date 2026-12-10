@@ -75,7 +75,14 @@ final class AppModel {
 
     @ObservationIgnored private var features: [String: PhotoFeatures] = [:]
     @ObservationIgnored private var itemsByID: [String: PhotoItem] = [:]
-    @ObservationIgnored private var allItems: [PhotoItem] = []
+    @ObservationIgnored private var allItems: [PhotoItem] = [] {
+        didSet { if photoCount != allItems.count { photoCount = allItems.count } }
+    }
+    /// How many photos Hesti can see. 0: the library is empty (or only has videos), or no
+    /// photos were selected with "Selected Photos" access.
+    private(set) var photoCount = 0
+    /// Screen Time or a device profile blocks access to Photos, so it can't be allowed here.
+    private(set) var accessRestricted = false
     @ObservationIgnored private var scanning = false
     /// iPhone "Selected Photos" access: Hesti only sees the photos you picked.
     var limitedAccess = false
@@ -199,6 +206,7 @@ final class AppModel {
         guard !isFolder else { return }
         let status = PhotoLibrary.authorizationStatus()
         limitedAccess = status == .limited
+        accessRestricted = status == .restricted
         switch status {
         case .authorized, .limited:
             phase = .idle
