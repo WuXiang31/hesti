@@ -66,7 +66,7 @@ struct SimilarShotsView: View {
         }
         .spaceToView(enabled: viewer == nil && !groups.isEmpty) {
             let group = groups.first { $0.ids.contains(hovered ?? "") } ?? groups[0]
-            viewer = ViewerContext(ids: group.ids, start: hovered.flatMap { group.ids.contains($0) ? $0 : nil } ?? group.ids[0])
+            viewer = ViewerContext(ids: group.ids, start: hovered.flatMap { group.ids.contains($0) ? $0 : nil } ?? group.pick)
         }
         .photoViewer($viewer)
         .sheet(isPresented: $showingOverview) {

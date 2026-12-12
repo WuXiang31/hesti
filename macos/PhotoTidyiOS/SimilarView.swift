@@ -86,7 +86,10 @@ struct SimilarView: View {
             }
             .scrollTargetLayout()
         }
-        .scrollTargetBehavior(.paging)
+        // One group per swipe, snapping to each group's own page. (.paging moves by the scroll
+        // view's height, which isn't quite a page here because of the bars at the top and
+        // bottom, so the error added up and a swipe could skip a group.)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: $current)
         .scrollIndicators(.hidden)
         .onChange(of: current) { _, id in prefetch(after: id, in: groups) }
@@ -110,6 +113,7 @@ struct GroupPage: View {
     let total: Int
     let isLast: Bool
     let open: (String) -> Void
+    /// The photo in front (nil until you swipe: the first, Hesti's pick).
     @State private var focused: String?
 
     var body: some View {
@@ -121,7 +125,7 @@ struct GroupPage: View {
                 LazyHStack(spacing: 12) {
                     ForEach(group.ids, id: \.self) { id in
                         if let photo = model.photo(id) {
-                            PhotoCard(photo: photo, isPick: id == group.pick, kept: model.isKept(id),
+                            PhotoCard(photo: photo, pickOf: id == group.pick ? group.ids.count : nil, kept: model.isKept(id),
                                       toggle: { model.toggleKeep(id) }, open: { open(id) })
                                 .containerRelativeFrame(.horizontal, count: 10, span: 8, spacing: 12)
                                 .id(id)
@@ -171,13 +175,22 @@ struct GroupPage: View {
         .padding(.horizontal, 24)
     }
 
-    /// Every photo of the group, small: tap to jump to it.
+    /// Every photo of the group, small: tap to jump to it. Scrolls sideways when the group is
+    /// wider than the screen, so no thumbnail is cut off out of reach.
     private var strip: some View {
+        ViewThatFits(in: .horizontal) {
+            stripRow   // fits: centred, as before
+            ScrollView(.horizontal) { stripRow }
+                .scrollIndicators(.hidden)
+        }
+    }
+
+    private var stripRow: some View {
         HStack(spacing: 6) {
             ForEach(group.ids, id: \.self) { id in
                 if let photo = model.photo(id) {
                     let kept = model.isKept(id)
-                    let isFocused = (focused ?? group.ids.first) == id
+                    let isFocused = (focused ?? group.pick) == id
                     Button {
                         withAnimation { focused = id }
                     } label: {
@@ -203,20 +216,23 @@ struct GroupPage: View {
 /// tall white frame.
 struct PhotoCard: View {
     let photo: PhotoItem
-    let isPick: Bool
+    /// For Hesti's pick: how many photos it was chosen from.
+    let pickOf: Int?
     let kept: Bool
     let toggle: () -> Void
     let open: () -> Void
 
     var body: some View {
+        // The photo and its labels stay together, centred in the space: a landscape shot
+        // doesn't leave its labels stranded at the bottom of the screen.
         VStack(spacing: 12) {
             card
                 // Unknown shape (e.g. an image file from a folder): fill the space instead.
                 .aspectRatio(photo.aspectRatio, contentMode: .fit)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             HStack(spacing: 8) {
-                if isPick {
-                    Label("Hesti's pick", systemImage: "star.fill")
+                if let pickOf {
+                    // "Best of 8" says Hesti compared them, not just kept the first one.
+                    Label("Best of \(pickOf)", systemImage: "star.fill")
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 9)
@@ -225,6 +241,7 @@ struct PhotoCard: View {
                 KeepToggle(kept: kept, action: toggle)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.snappy(duration: 0.2), value: kept)
     }
 
@@ -271,19 +288,26 @@ struct SimilarOverview: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-                        Button {
-                            jump(group.id)
-                        } label: {
-                            row(group, number: index + 1)
+            ScrollViewReader { proxy in
+                List {
+                    Section {
+                        ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+                            Button {
+                                jump(group.id)
+                            } label: {
+                                row(group, number: index + 1)
+                            }
+                            .buttonStyle(.plain)
+                            .listRowBackground(group.id == current ? Color.accentColor.opacity(0.12) : nil)
+                            .id(group.id)
                         }
-                        .buttonStyle(.plain)
-                        .listRowBackground(group.id == current ? Color.accentColor.opacity(0.12) : nil)
+                    } footer: {
+                        Text("Tap a group to go to it.")
                     }
-                } footer: {
-                    Text("Tap a group to go to it.")
+                }
+                // Open where you are, not at group 1.
+                .onAppear {
+                    if let current { proxy.scrollTo(current, anchor: .center) }
                 }
             }
             .navigationTitle(Text("All Groups"))

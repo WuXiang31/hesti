@@ -2599,6 +2599,16 @@
           }
         }
       }
+    },
+    "Best of %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张里最好的"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
