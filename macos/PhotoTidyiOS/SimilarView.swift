@@ -197,7 +197,10 @@ struct GroupPage: View {
     }
 }
 
-/// One large photo with its keep/delete switch. Tap the photo to see it full screen.
+/// One large photo, and under it whether it's Hesti's pick and whether it's kept.
+/// Tap the photo to switch keep/delete (like the grids); the small corner button opens it
+/// full screen. The card takes the photo's own shape, so a landscape shot isn't lost in a
+/// tall white frame.
 struct PhotoCard: View {
     let photo: PhotoItem
     let isPick: Bool
@@ -206,34 +209,55 @@ struct PhotoCard: View {
     let open: () -> Void
 
     var body: some View {
+        VStack(spacing: 12) {
+            card
+                // Unknown shape (e.g. an image file from a folder): fill the space instead.
+                .aspectRatio(photo.aspectRatio, contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack(spacing: 8) {
+                if isPick {
+                    Label("Hesti's pick", systemImage: "star.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(Color(.tertiarySystemFill), in: Capsule())
+                }
+                KeepToggle(kept: kept, action: toggle)
+            }
+        }
+        .animation(.snappy(duration: 0.2), value: kept)
+    }
+
+    private var card: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 18)
                 .fill(Color(.secondarySystemGroupedBackground))
-            Button(action: open) {
+            Button(action: toggle) {
                 FitImage(photo: photo)
                     .padding(6)
                     .saturation(kept ? 1 : 0.4)
                     .opacity(kept ? 1 : 0.7)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("View Full Screen"))
+            .sensoryFeedback(.selection, trigger: kept)
+            .accessibilityLabel(kept ? Text("Keeping") : Text("Will be deleted"))
+            .accessibilityHint(Text("Double-tap to change"))
         }
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(kept ? Color.green : .clear, lineWidth: 3))
-        .overlay(alignment: .topLeading) {
-            if isPick {
-                Label("Hesti's pick", systemImage: "star.fill")
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .padding(12)
+        .overlay(alignment: .topTrailing) {
+            Button(action: open) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.footnote.weight(.semibold))
+                    .frame(width: 32, height: 32)
+                    .background(.ultraThinMaterial, in: Circle())
+                    // A bigger target than it looks.
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .padding(4)
+            .accessibilityLabel(Text("View Full Screen"))
         }
-        .overlay(alignment: .bottom) {
-            KeepToggle(kept: kept, action: toggle)
-                .padding(.bottom, 14)
-        }
-        .animation(.snappy(duration: 0.2), value: kept)
     }
 }
 

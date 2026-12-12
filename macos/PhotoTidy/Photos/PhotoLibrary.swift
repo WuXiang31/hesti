@@ -177,6 +177,12 @@ struct PhotoItem: Identifiable {
         return nil
     }
 
+    /// Width ÷ height, when it's known without loading the image (library photos).
+    var aspectRatio: CGFloat? {
+        guard let asset, asset.pixelWidth > 0, asset.pixelHeight > 0 else { return nil }
+        return CGFloat(asset.pixelWidth) / CGFloat(asset.pixelHeight)
+    }
+
     var creationDate: Date? {
         switch source {
         case .library(let asset): return asset.creationDate
