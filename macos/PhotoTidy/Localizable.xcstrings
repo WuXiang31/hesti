@@ -417,6 +417,16 @@
         }
       }
     },
+    "Best of %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张里最好的"
+          }
+        }
+      }
+    },
     "Best shot · keeping" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1904,6 +1914,16 @@
         }
       }
     },
+    "Order numbers, codes, parcels and payment screens. All selected — tap the ones you want to keep." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取餐号、验证码、快递和付款截图。已全部选中，点一下想留的。"
+          }
+        }
+      }
+    },
     "Order or pickup number" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2048,6 +2068,7 @@
       }
     },
     "Screenshot older than 3 weeks" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2057,7 +2078,18 @@
         }
       }
     },
+    "Screenshot with little to read" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没什么内容的截图"
+          }
+        }
+      }
+    },
     "Screenshots older than 3 weeks: order numbers, codes, parcels. All selected — tap the ones you want to keep." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2260,11 +2292,22 @@
       }
     },
     "They go to Recently Deleted first, and can be restored there for 30 days. Press and hold a photo to see it larger." : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "会先移到「最近删除」，30 天内都能恢复。按住一张照片可以看大图。"
+          }
+        }
+      }
+    },
+    "They go to Recently Deleted first, and can be restored there for 30 days. Tap ⤢ on a photo to see it full screen." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会先移到「最近删除」，30 天内都能恢复。点照片上的 ⤢ 可以全屏看。"
           }
         }
       }
@@ -2331,6 +2374,7 @@
       }
     },
     "Throwaway screenshots (older than 3 weeks)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2596,16 +2640,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入的历史删除记录对你的照片库没有帮助，暂时不使用。"
-          }
-        }
-      }
-    },
-    "Best of %lld" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 张里最好的"
           }
         }
       }

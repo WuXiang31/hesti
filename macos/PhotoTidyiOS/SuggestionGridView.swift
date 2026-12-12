@@ -2,7 +2,7 @@ import Photos
 import SwiftUI
 
 /// One kind of sure suggestion (screenshots, blurry, …) as a grid. Everything starts selected;
-/// tap the ones to keep (press and hold for a large preview), then delete the rest of this kind
+/// tap the ones to keep (⤢ opens one full screen), then delete the rest of this kind
 /// in one go.
 struct SuggestionGridView: View {
     @Environment(AppModel.self) private var model
@@ -58,7 +58,7 @@ struct SuggestionGridView: View {
 
     private var explanation: LocalizedStringKey {
         switch kind {
-        case .screenshot: return "Screenshots older than 3 weeks: order numbers, codes, parcels. All selected — tap the ones you want to keep."
+        case .screenshot: return "Order numbers, codes, parcels and payment screens. All selected — tap the ones you want to keep."
         case .poor: return "Blurry, very dark or accidental shots. All selected — tap the ones you want to keep."
         case .learned: return "These look like photos you deleted before. All selected — tap the ones you want to keep."
         case .similar: return "All selected — tap the ones you want to keep."
@@ -71,7 +71,7 @@ struct SuggestionGridView: View {
             DeleteButton(count: toDelete.count, bytes: size) {
                 Task { await model.deleteSuggested(kind: kind) }
             }
-            Text("They go to Recently Deleted first, and can be restored there for 30 days. Press and hold a photo to see it larger.")
+            Text("They go to Recently Deleted first, and can be restored there for 30 days. Tap ⤢ on a photo to see it full screen.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

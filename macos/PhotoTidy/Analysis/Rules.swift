@@ -43,9 +43,9 @@ struct Rules {
     /// With people in the shot, a weaker photo is only "sure" if its faces are clearly worse.
     var faceQualityGap: Float = 0.1
 
-    /// Screenshots are only suggested once they're this old (3 weeks): a pickup number or a
-    /// code is useless by then, but might still be needed today.
-    var screenshotAge: TimeInterval = 21 * 24 * 3600
+    /// Screenshots are only suggested once they're this old. 0: as soon as they're read —
+    /// nothing is deleted without your say-so, and the review screen shows each one first.
+    var screenshotAge: TimeInterval = 0
 
     /// The blurriest this share of your library counts as blurry.
     var blurShare = 0.05
@@ -114,7 +114,7 @@ struct Rules {
             if let score = x.aesthetics, score < accidentalAesthetics, x.isUtility != true {
                 result.reasons[id, default: []].append("Looks accidental")
             }
-            // Old screenshots: throwaway ones (codes, order numbers…) are sure; ones with
+            // Screenshots: throwaway ones (codes, order numbers…) are sure; ones with
             // little to read go to "Not Sure"; mostly-text ones (chats, notes) are left alone.
             if isOldScreenshot(asset), let topic = x.screenshotTopic {
                 switch topic {

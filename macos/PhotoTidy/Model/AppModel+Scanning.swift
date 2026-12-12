@@ -134,8 +134,8 @@ extension AppModel {
         await refreshSuggestions()
     }
 
-    /// Reads screenshots older than three weeks (on this Mac, with Apple's text recognition)
-    /// to find throwaway ones. Newer screenshots aren't read at all.
+    /// Reads screenshots (on this device, with Apple's text recognition) to find throwaway
+    /// ones. Only screenshots old enough to suggest (Rules.screenshotAge) are read.
     func readOldScreenshots() async {
         let rules = self.rules
         let inLibrary = !isFolder

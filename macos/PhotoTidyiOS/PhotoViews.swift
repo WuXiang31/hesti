@@ -122,7 +122,8 @@ struct KeepToggle: View {
     }
 }
 
-/// A square tile: tap to switch keep/delete, press and hold for a large preview.
+/// A square tile: tap to switch keep/delete; the corner button opens it full screen (press and
+/// hold also shows a large preview).
 struct GridTile: View {
     @Environment(AppModel.self) private var model
     let photo: PhotoItem
@@ -148,6 +149,21 @@ struct GridTile: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: kept)
+        .overlay(alignment: .bottomTrailing) {
+            if let onOpen {
+                Button(action: onOpen) {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.caption2.weight(.bold))
+                        .frame(width: 26, height: 26)
+                        .background(.ultraThinMaterial, in: Circle())
+                        // A bigger target than it looks.
+                        .frame(width: 40, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("View Full Screen"))
+            }
+        }
         .contextMenu {
             Button {
                 model.toggleKeep(photo.id)

@@ -8,7 +8,7 @@ enum Reason {
         case "Nearly black": return String(localized: "Nearly black")
         case "Blurry": return String(localized: "Blurry")
         case "Looks accidental": return String(localized: "Looks accidental")
-        case "Old screenshot": return String(localized: "Screenshot older than 3 weeks")
+        case "Old screenshot": return String(localized: "Screenshot with little to read")
         case "Screenshot · verification": return String(localized: "Verification code")
         case "Screenshot · order": return String(localized: "Order or pickup number")
         case "Screenshot · delivery": return String(localized: "Delivery or parcel")

@@ -28,7 +28,7 @@ On my own library of 17,000 photos it found 500 groups of similar shots; I clear
 |---|---|
 | **Similar shots** | Groups bursts and near-duplicates (perceptual hashes plus Apple Vision image embeddings) and keeps the best one to three by sharpness, exposure and faces. Click any photo to swap. |
 | **Blurry or dark** | Pocket shots, black frames, finger-on-lens accidents. |
-| **Throwaway screenshots** | Order numbers, verification codes, delivery and payment screens older than three weeks, read with on-device OCR (English and Chinese) and barcode detection. |
+| **Throwaway screenshots** | Order numbers, verification codes, delivery and payment screens, read with on-device OCR (English and Chinese) and barcode detection. |
 | **Not sure** | The ones it can't decide on: swipe left to keep, right to delete. |
 | **Like photos you deleted** | Learns from what you keep and delete. On my library it ranks junk at 0.41 average precision, about 10× random. |
 

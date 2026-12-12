@@ -84,7 +84,7 @@ enum SuggestionKind: Int, CaseIterable, Comparable {
         switch self {
         case .similar: return "Similar shots (the best one is kept)"
         case .poor: return "Blurry or dark"
-        case .screenshot: return "Throwaway screenshots (older than 3 weeks)"
+        case .screenshot: return "Throwaway screenshots"
         case .learned: return "Like photos you deleted"
         }
     }
