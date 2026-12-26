@@ -237,6 +237,76 @@
     "%lld%%" : {
 
     },
+    "A profile or Screen Time on this Mac doesn't allow apps to see your photos. Whoever manages this Mac can change that." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 的描述文件或屏幕使用时间不允许 app 访问照片，需要由管理这台 Mac 的人来修改。"
+          }
+        }
+      }
+    },
+    "Blurry, very dark or accidental shots." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模糊、太暗或误拍的照片。"
+          }
+        }
+      }
+    },
+    "Clean Up a Folder of Photos…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理一个照片文件夹…"
+          }
+        }
+      }
+    },
+    "Order numbers, codes, parcels and payment screens." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取餐号、验证码、快递和付款截图。"
+          }
+        }
+      }
+    },
+    "These look like photos you deleted before." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些看起来像你以前删过的照片。"
+          }
+        }
+      }
+    },
+    "This folder has no photos Hesti can read. Choose another folder, or switch back to the Photos library." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个文件夹里没有 Hesti 能读取的照片。换一个文件夹，或者切换回照片图库。"
+          }
+        }
+      }
+    },
+    "When there are photos in your library, Hesti will find the ones worth clearing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图库里有照片后，Hesti 会找出值得清理的那些。"
+          }
+        }
+      }
+    },
     "← → next photo · Return switches keep / delete · Space closes · pinch or double-click to zoom" : {
       "localizations" : {
         "zh-Hans" : {

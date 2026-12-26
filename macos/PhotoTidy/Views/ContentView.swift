@@ -61,6 +61,23 @@ struct DeniedView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        if model.accessRestricted {
+            // A device profile or Screen Time: there's no switch to flip in System Settings.
+            ContentUnavailableView {
+                Label("Access to Photos is restricted", systemImage: "lock")
+            } description: {
+                Text("A profile or Screen Time on this Mac doesn't allow apps to see your photos. Whoever manages this Mac can change that.")
+            } actions: {
+                Button("Clean Up a Folder Instead…") {
+                    if let url = FolderPicker.choose() { model.useFolder(url) }
+                }
+            }
+        } else {
+            denied
+        }
+    }
+
+    private var denied: some View {
         ContentUnavailableView {
             Label("Hesti can't see your photos", systemImage: "photo.badge.exclamationmark")
         } description: {
@@ -187,12 +204,16 @@ struct MainView: View {
             }
             .navigationSplitViewColumnWidth(min: 210, ideal: 230)
         } detail: {
-            switch selection ?? .kind(.similar) {
-            case .kind(.similar): SimilarShotsView()
-            case .kind(let kind): SuggestionGridView(kind: kind)
-            case .review: ReviewView()
-            case .marked: MarkedView()
-            case .learning: LearningView()
+            if model.photoCount == 0 && model.scanProgress == nil && selection != .learning {
+                EmptyLibraryView()
+            } else {
+                switch selection ?? .kind(.similar) {
+                case .kind(.similar): SimilarShotsView()
+                case .kind(let kind): SuggestionGridView(kind: kind)
+                case .review: ReviewView()
+                case .marked: MarkedView()
+                case .learning: LearningView()
+                }
             }
         }
         .toolbar {
@@ -213,6 +234,27 @@ struct MainView: View {
     }
 }
 
+/// No photos to look at: a new or empty library (or only videos), or a folder without images.
+struct EmptyLibraryView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("No photos yet", systemImage: "photo.on.rectangle.angled")
+        } description: {
+            if model.isFolder {
+                Text("This folder has no photos Hesti can read. Choose another folder, or switch back to the Photos library.")
+            } else {
+                Text("When there are photos in your library, Hesti will find the ones worth clearing.")
+            }
+        } actions: {
+            Button("Scan for New Photos") { model.rescan() }
+            Button("Clean Up a Folder of Photos…") {
+                if let url = FolderPicker.choose() { model.useFolder(url) }
+            }
+        }
+    }
+}
 
 /// Switch between the Photos library and a folder of image files.
 struct SourcePicker: View {

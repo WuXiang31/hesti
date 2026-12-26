@@ -15,6 +15,8 @@ struct SimilarShotsView: View {
     @State private var showingOverview = false
     @State private var confirming = false
     @State private var jumpTo: String?
+    /// The group at the top of the list, so the overview opens where you are.
+    @State private var visibleGroup: String?
 
     var body: some View {
         let groups = model.similarGroupsToReview
@@ -54,8 +56,10 @@ struct SimilarShotsView: View {
                                 .id(group.id)
                             }
                         }
+                        .scrollTargetLayout()
                         .padding(20)
                     }
+                    .scrollPosition(id: $visibleGroup, anchor: .top)
                     .onChange(of: jumpTo) { _, id in
                         guard let id else { return }
                         withAnimation(.smooth) { proxy.scrollTo(id, anchor: .top) }
@@ -70,7 +74,7 @@ struct SimilarShotsView: View {
         }
         .photoViewer($viewer)
         .sheet(isPresented: $showingOverview) {
-            SimilarOverview(groups: groups) { id in
+            SimilarOverview(groups: groups, current: visibleGroup ?? groups.first?.id) { id in
                 showingOverview = false
                 jumpTo = id
             }
@@ -89,6 +93,15 @@ struct SimilarRow: View {
     let total: Int
     @Binding var hovered: String?
     let open: (String) -> Void
+
+    private let cardHeight: CGFloat = 240
+
+    /// Each card takes its photo's shape, so a landscape shot isn't lost in a narrow frame
+    /// (and a tall one doesn't float in a wide one). Unknown shape (a folder file): 4:3.
+    private func cardWidth(_ photo: PhotoItem) -> CGFloat {
+        let ratio = photo.aspectRatio ?? 4.0 / 3.0
+        return min(max(cardHeight * ratio, 140), 430)
+    }
 
     var body: some View {
         let kept = group.ids.filter { model.isKept($0) }.count
@@ -113,8 +126,9 @@ struct SimilarRow: View {
                 LazyHStack(spacing: 12) {
                     ForEach(group.ids, id: \.self) { id in
                         if let photo = model.photo(id) {
-                            SuggestedCell(photo: photo, kept: model.isKept(id), pick: id == group.pick,
-                                          reason: "", width: 260, height: 240,
+                            SuggestedCell(photo: photo, kept: model.isKept(id),
+                                          pickOf: id == group.pick ? group.ids.count : nil,
+                                          reason: "", width: cardWidth(photo), height: cardHeight,
                                           toggle: { model.toggleKeep(id) },
                                           open: { open(id) },
                                           hover: { if $0 { hovered = id } else if hovered == id { hovered = nil } })
@@ -136,6 +150,8 @@ struct SimilarOverview: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let groups: [SimilarGroup]
+    /// The group you were looking at: highlighted, and the overview opens there.
+    let current: String?
     let jump: (String) -> Void
 
     private let columns = [GridItem(.adaptive(minimum: 300), spacing: 12)]
@@ -157,14 +173,21 @@ struct SimilarOverview: View {
             }
             .padding(16)
             Divider()
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-                        Button { jump(group.id) } label: { tile(group, number: index + 1) }
-                            .buttonStyle(.plain)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+                            Button { jump(group.id) } label: { tile(group, number: index + 1) }
+                                .buttonStyle(.plain)
+                                .id(group.id)
+                        }
                     }
+                    .padding(16)
                 }
-                .padding(16)
+                // Open where you are, not at group 1.
+                .onAppear {
+                    if let current { proxy.scrollTo(current, anchor: .center) }
+                }
             }
             Text("Click a group to go to it.")
                 .font(.callout)
@@ -195,6 +218,7 @@ struct SimilarOverview: View {
                     if let photo = model.photo(id) {
                         let isKept = model.isKept(id)
                         PhotoImage(photo: photo, side: PreviewSize.tile, fill: true)
+                            .accessibilityHidden(true)
                             .frame(width: 52, height: 52)
                             .clipShape(RoundedRectangle(cornerRadius: 6))
                             .overlay(RoundedRectangle(cornerRadius: 6)
@@ -210,8 +234,13 @@ struct SimilarOverview: View {
             }
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 10)
+            .fill(group.id == current ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 10)
+            .stroke(group.id == current ? Color.accentColor : .clear, lineWidth: 2))
         .contentShape(Rectangle())
+        // Read as one: "Group 3, 12 May, Keep 1 · Delete 3".
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -227,13 +256,23 @@ struct SuggestionGridView: View {
 
     private let columns = [GridItem(.adaptive(minimum: 160, maximum: 230), spacing: 10)]
 
+    private var kindExplanation: Text {
+        switch kind {
+        case .screenshot: return Text("Order numbers, codes, parcels and payment screens.")
+        case .poor: return Text("Blurry, very dark or accidental shots.")
+        case .learned: return Text("These look like photos you deleted before.")
+        case .similar: return Text(verbatim: "")
+        }
+    }
+
     var body: some View {
         let items = model.sure.filter { $0.kind == kind }
         let toDelete = model.toDelete(in: kind)
         VStack(spacing: 0) {
             SuggestionHeader(
                 title: Text(kind.title),
-                subtitle: Text("Everything here will be deleted. Click the photos you want to keep. Press Space to see the one under the pointer larger."),
+                subtitle: kindExplanation + Text(verbatim: " ")
+                    + Text("Everything here will be deleted. Click the photos you want to keep. Press Space to see the one under the pointer larger."),
                 warning: nil,
                 count: toDelete.count,
                 confirming: $confirming
@@ -247,7 +286,7 @@ struct SuggestionGridView: View {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(items) { item in
-                            SuggestedCell(photo: item.photo, kept: model.isKept(item.id), pick: false,
+                            SuggestedCell(photo: item.photo, kept: model.isKept(item.id),
                                           reason: Reason.localized(item.reasons.first ?? ""),
                                           toggle: { model.toggleSpared(item.id) },
                                           open: { viewer = ViewerContext(ids: items.map(\.id), start: item.id) },
@@ -357,7 +396,8 @@ struct DeleteConfirmation: ViewModifier {
 struct SuggestedCell: View {
     let photo: PhotoItem
     let kept: Bool
-    let pick: Bool
+    /// For Hesti's pick of a group of similar shots: how many photos it was chosen from.
+    var pickOf: Int? = nil
     let reason: String
     var width: CGFloat? = nil
     var height: CGFloat = 150
@@ -365,6 +405,8 @@ struct SuggestedCell: View {
     let open: () -> Void
     var hover: (Bool) -> Void = { _ in }
     @State private var hovering = false
+
+    private var pick: Bool { pickOf != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -385,8 +427,9 @@ struct SuggestedCell: View {
                         .padding(6)
                 }
                 .overlay(alignment: .topLeading) {
-                    if pick {
-                        Label("Hesti's pick", systemImage: "star.fill")
+                    if let pickOf {
+                        // "Best of 8" says Hesti compared them, not just kept the first one.
+                        Label("Best of \(pickOf)", systemImage: "star.fill")
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)

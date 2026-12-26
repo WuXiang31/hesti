@@ -59,6 +59,8 @@ struct SinglePhotoView: View {
     let open: () -> Void
     /// Which way the last photo went (-1 keep / left, 1 delete / right), for its exit.
     @State private var side: CGFloat = 0
+    /// With Reduce Motion on, photos fade instead of sliding away.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 16) {
@@ -69,7 +71,7 @@ struct SinglePhotoView: View {
                     .onTapGesture(perform: open)
                     .help("Click or press Space to see it larger")
                     .id(candidate.id)
-                    .transition(.asymmetric(
+                    .transition(reduceMotion ? .opacity : .asymmetric(
                         insertion: .scale(scale: 0.94).combined(with: .opacity),
                         removal: .offset(x: side * 500).combined(with: .opacity)))
             }
@@ -113,7 +115,7 @@ struct SinglePhotoView: View {
     private func decide(_ decision: Decision) {
         side = decision == .keep ? -1 : 1
         DispatchQueue.main.async {
-            withAnimation(.smooth(duration: 0.3)) { model.decide(decision) }
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.3)) { model.decide(decision) }
         }
     }
 }
